@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Transactions - Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-graph-up"></i> Inventory Transactions
+    </h1>
+    <a href="/transaction/new" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> New Transaction
+    </a>
+</div>
+
+<!-- Transactions Table Card -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="bi bi-list-check"></i> Transaction History
+            </h5>
+            {% if transactions.items %}
+                <span class="badge bg-light text-primary">
+                    Total: {{ transactions.total }}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="card-body">
+        {% if transactions.items %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th><i class="bi bi-hash"></i> Record ID</th>
+                            <th><i class="bi bi-box-seam"></i> Product</th>
+                            <th><i class="bi bi-arrow-left-right"></i> Type</th>
+                            <th><i class="bi bi-123"></i> Quantity</th>
+                            <th><i class="bi bi-person"></i> Staff</th>
+                            <th><i class="bi bi-calendar-event"></i> Date</th>
+                            <th><i class="bi bi-chat-left-text"></i> Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions.items %}
+                        <tr>
+                            <td>
+                                <span class="text-muted">#{{ transaction.RecordID }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ transaction.product.ProductName if transaction.product else 'N/A' }}</strong>
+                                {% if transaction.product and transaction.product.category %}
+                                    <br>
+                                    <small class="text-muted">{{ transaction.product.category.CategoryName }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if transaction.TransactionType == 'IN' %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-arrow-down-circle"></i> IN
+                                    </span>
+                                {% elif transaction.TransactionType == 'OUT' %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-arrow-up-circle"></i> OUT
+                                    </span>
+                                {% elif transaction.TransactionType == 'ADJUSTMENT' %}
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-pencil-square"></i> ADJUSTMENT
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ transaction.TransactionType }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if transaction.TransactionType == 'IN' %}
+                                    <span class="text-success fw-bold">+{{ transaction.Quantity }}</span>
+                                {% elif transaction.TransactionType == 'OUT' %}
+                                    <span class="text-danger fw-bold">-{{ transaction.Quantity }}</span>
+                                {% else %}
+                                    <span class="fw-bold">{{ transaction.Quantity }}</span>
+                                {% endif %}
+                                {% if transaction.product and transaction.product.unit %}
+                                    <small class="text-muted">{{ transaction.product.unit.Units }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if transaction.staff %}
+                                    <span class="badge bg-info text-white">
+                                        {{ transaction.staff.StaffInitials }}
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">{{ transaction.staff.FullName }}</small>
+                                {% else %}
+                                    <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ transaction.TransactionDate.strftime('%Y-%m-%d') if transaction.TransactionDate else 'N/A' }}
+                                <br>
+                                <small class="text-muted">{{ transaction.TransactionDate.strftime('%H:%M:%S') if transaction.TransactionDate else '' }}</small>
+                            </td>
+                            <td>
+                                {% if transaction.Notes %}
+                                    <span title="{{ transaction.Notes }}">
+                                        {{ transaction.Notes[:50] }}{% if transaction.Notes|length > 50 %}...{% endif %}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if transactions.pages > 1 %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center mb-0">
+                    <!-- First Page Button -->
+                    {% if transactions.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1">
+                                <i class="bi bi-chevron-double-left"></i> First
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ transactions.prev_num }}">
+                                <i class="bi bi-chevron-left"></i> Previous
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="bi bi-chevron-double-left"></i> First</span>
+                        </li>
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="bi bi-chevron-left"></i> Previous</span>
+                        </li>
+                    {% endif %}
+
+                    <!-- Page Numbers -->
+                    {% for page_num in transactions.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num == transactions.page %}
+                                <li class="page-item active">
+                                    <span class="page-link">
+                                        {{ page_num }}
+                                        <span class="visually-hidden">(current)</span>
+                                    </span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_num }}">
+                                        {{ page_num }}
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    <!-- Next Page Button -->
+                    {% if transactions.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ transactions.next_num }}">
+                                Next <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ transactions.pages }}">
+                                Last <i class="bi bi-chevron-double-right"></i>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Next <i class="bi bi-chevron-right"></i></span>
+                        </li>
+                        <li class="page-item disabled">
+                            <span class="page-link">Last <i class="bi bi-chevron-double-right"></i></span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            <!-- Page Info -->
+            <div class="text-center text-muted small mt-3">
+                Showing {{ transactions.start }} to {{ transactions.end }} of {{ transactions.total }} transactions
+            </div>
+
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-5">
+                <i class="bi bi-inbox" style="font-size: 4rem; color: #bdc3c7;"></i>
+                <h5 class="mt-3 text-muted">No Transactions Found</h5>
+                <p class="text-muted mb-3">
+                    Start tracking inventory movements by recording your first transaction.
+                </p>
+                <a href="/transaction/new" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Record First Transaction
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Transaction Statistics -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Total Transactions</h6>
+                <h3 style="color: #3498db;">{{ transactions.total }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Current Page</h6>
+                <h3 style="color: #27ae60;">{{ transactions.page }} of {{ transactions.pages }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">Items Per Page</h6>
+                <h3 style="color: #f39c12;">20</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transaction Type Legend -->
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0">
+            <i class="bi bi-info-circle"></i> Transaction Types
+        </h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <span class="badge bg-success me-2">
+                    <i class="bi bi-arrow-down-circle"></i> IN
+                </span>
+                <strong>Stock In:</strong> Items added to inventory (purchases, returns, etc.)
+            </div>
+            <div class="col-md-4 mb-3">
+                <span class="badge bg-danger me-2">
+                    <i class="bi bi-arrow-up-circle"></i> OUT
+                </span>
+                <strong>Stock Out:</strong> Items removed from inventory (sales, usage, etc.)
+            </div>
+            <div class="col-md-4 mb-3">
+                <span class="badge bg-warning text-dark me-2">
+                    <i class="bi bi-pencil-square"></i> ADJUSTMENT
+                </span>
+                <strong>Adjustment:</strong> Corrections or physical count updates
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .badge {
+        padding: 6px 10px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .fw-bold {
+        font-weight: 600;
+    }
+    
+    .pagination {
+        flex-wrap: wrap;
+    }
+    
+    .page-link {
+        border-radius: 4px;
+        margin: 2px;
+    }
+    
+    .page-item.active .page-link {
+        background-color: #3498db;
+        border-color: #3498db;
+    }
+    
+    tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+    
+    @media (max-width: 768px) {
+        .table {
+            font-size: 0.85rem;
+        }
+        
+        .table th, .table td {
+            padding: 0.75rem 0.5rem;
+        }
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,603 @@
+{% extends "base.html" %}
+
+{% block title %}Sample Reception — Sample Review
+{% endblock %}
+{% block breadcrumb %}Sample Review{% endblock %}
+
+{% block content %}
+
+<div class="ph">
+    <div>
+        <div class="ph-title">Sample Review</div>
+    </div>
+    <!-- Reviewer identity pill -->
+    <div style="display:flex; align-items:center; gap:10px;
+                background:var(--b5); border:1px solid var(--b4);
+                padding:10px 18px; border-radius:10px;">
+        <div style="width:36px; height:36px; border-radius:50%;
+                    background:linear-gradient(135deg,var(--b1),var(--b2));
+                    display:flex; align-items:center; justify-content:center;
+                    font-size:13px; font-weight:700; color:#fff; flex-shrink:0;">
+            {{ current_user.initials }}
+        </div>
+        <div>
+            <div style="font-size:12px; font-weight:700; color:var(--b1);">Reviewing as</div>
+            <div style="font-size:13px; font-weight:600; color:var(--text);">{{ current_user.full_name }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Stat Cards ── -->
+<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px;">
+    <div class="stat-card">
+        <div class="stat-label">Total Samples</div>
+        <div class="stat-value">{{ samples|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending Review</div>
+        <div class="stat-value" style="color:var(--warn);">
+            {{ samples|selectattr('is_reviewed','equalto',False)|list|length }}
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Reviewed</div>
+        <div class="stat-value" style="color:var(--g1);">
+            {{ samples|selectattr('is_reviewed','equalto',True)|list|length }}
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Reviewed by Me</div>
+        <div class="stat-value" style="color:var(--b1);">
+            {{ samples|selectattr('reviewer_id','equalto',current_user.id)|list|length }}
+        </div>
+    </div>
+</div>
+
+<!-- ── Filter Tabs ── -->
+<div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center;">
+    <button class="filter-tab active" onclick="setFilter('all', this)">All Samples</button>
+    <button class="filter-tab" onclick="setFilter('pending', this)">Pending Review</button>
+    <button class="filter-tab" onclick="setFilter('reviewed', this)">Reviewed</button>
+    <button class="filter-tab" onclick="setFilter('mine', this)">Reviewed by Me</button>
+    <div style="margin-left:auto;">
+        <input class="search-input" type="text" id="reviewSearch"
+               placeholder="Search samples…" oninput="filterReviewTable()">
+    </div>
+</div>
+
+<style>
+.filter-tab {
+    padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border-hi);
+    background: var(--white); color: var(--muted); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all .18s ease; font-family: 'Outfit', sans-serif;
+}
+.filter-tab:hover { background: var(--bg-alt); color: var(--text); }
+.filter-tab.active {
+    background: linear-gradient(135deg, var(--g1), var(--b1));
+    color: #fff; border-color: transparent;
+    box-shadow: 0 2px 8px rgba(0,135,90,.25);
+}
+
+/* Review modal section divider */
+.review-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    padding: 10px 0 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+}
+
+/* Full-detail grid inside modal */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 20px;
+    margin-bottom: 6px;
+}
+.detail-grid .full { grid-column: 1 / -1; }
+.detail-item { display: flex; flex-direction: column; gap: 2px; }
+.detail-label { font-size: 10px; font-weight: 600; text-transform: uppercase;
+                letter-spacing: .06em; color: var(--muted); }
+.detail-value { font-size: 13px; color: var(--text); font-weight: 500; }
+.detail-value.mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+</style>
+
+<!-- ── Main Table ── -->
+<div class="table-wrap" style="overflow-x:auto;">
+    <div class="table-header">
+        <span class="table-title" id="tableLabel">All Samples</span>
+        <span style="font-size:11px; color:var(--muted);" id="rowCount"></span>
+    </div>
+    <table id="reviewTable" style="min-width:900px;">
+        <thead>
+            <tr style="text-align:center;">
+                <th>SN / Lab ID</th>
+                <th>Sample ID</th>
+                <th>Type</th>
+                <th>Sender</th>
+                <th>Received</th>
+                <th>Progress</th>
+                <th>Review Status</th>
+                <th>Reviewer</th>
+                <th style="width:110px;">Action</th>
+            </tr>
+        </thead>
+        <tbody id="reviewTableBody">
+            {% for sample in samples %}
+            <tr
+                data-reviewed="{{ 'true' if sample.is_reviewed else 'false' }}"
+                data-mine="{{ 'true' if sample.reviewer_id == current_user.id else 'false' }}"
+                data-id="{{ sample.id }}"
+            >
+                <td>
+                    <div class="mono td-primary" style="font-size:12px;">{{ sample.sn }}</div>
+                    <div class="mono" style="font-size:11px; color:var(--muted);">{{ sample.lab_id }}</div>
+                </td>
+                <td class="mono" style="font-size:12px;">{{ sample.sample_id }}</td>
+                <td>{{ sample.sample_type }}</td>
+                <td>
+                    <div style="font-size:13px; font-weight:500;">{{ sample.sender_name }}</div>
+                    {% if sample.received_by_initials %}
+                    <div style="font-size:11px; color:var(--muted);">Recv: {{ sample.received_by_initials }}</div>
+                    {% endif %}
+                </td>
+                <td class="mono" style="font-size:11px; color:var(--muted);">
+                    {{ sample.date_received.strftime('%d %b %Y') if sample.date_received else
+                       sample.received_at.strftime('%d %b %Y') if sample.received_at else '—' }}
+                </td>
+                <td style="text-transform:uppercase;"><strong>{{ sample.progress }}</strong></td>
+                <td>
+                    {% if sample.is_reviewed %}
+                        <span class="badge badge-reviewed">✓ Reviewed</span>
+                    {% else %}
+                        <span class="badge badge-pending-review">● Pending</span>
+                    {% endif %}
+                </td>
+                <td style="font-size:12px; color:var(--muted);">
+                    {% if sample.reviewer %}
+                        <div style="font-weight:600; color:var(--text);">{{ sample.reviewer.full_name }}</div>
+                        {% if sample.reviewed_at %}
+                        <div style="font-size:10px; color:var(--muted2);">
+                            {{ sample.reviewed_at.strftime('%d %b %Y') }}
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn btn-pr btn-sm" onclick="openReviewModal({{ sample.id }})">
+                        <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M10.97 4.97a.75.75 0 011.07 1.05l-3.99 4.99a.75.75 0 01-1.08.02L4.324 8.384a.75.75 0 111.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 01.02-.022z"/>
+                            <path d="M1 2.5A1.5 1.5 0 012.5 1h11A1.5 1.5 0 0115 2.5v11a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 011 13.5v-11zm1.5 0a.5.5 0 00-.5.5v11a.5.5 0 00.5.5h11a.5.5 0 00.5-.5V3a.5.5 0 00-.5-.5H2.5z"/>
+                        </svg>
+                        Review
+                    </button>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="9">
+                    <div class="empty-state">
+                        <svg width="40" height="40" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M5 10.5a.5.5 0 01.5-.5h2a.5.5 0 010 1h-2a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5z"/>
+                            <path d="M3 0h10a2 2 0 012 2v12a2 2 0 01-2 2H3a2 2 0 01-2-2V2a2 2 0 012-2zm0 1a1 1 0 00-1 1v12a1 1 0 001 1h10a1 1 0 001-1V2a1 1 0 00-1-1H3z"/>
+                        </svg>
+                        <p>No samples registered yet.</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     COMBINED REVIEW MODAL
+     (full sample details + review form)
+══════════════════════════════════════════ -->
+<div class="modal" id="reviewModal">
+    <div class="modal-card" style="max-width:820px;">
+        <div class="modal-head">
+            <div>
+                <div class="modal-head-title" id="review-modal-title">Sample Review</div>
+                <div class="modal-head-sub" id="review-modal-sub">Loading…</div>
+            </div>
+            <button class="close-btn" onclick="closeModal('reviewModal')">✕</button>
+        </div>
+
+        <!-- Scrollable body -->
+        <div class="modal-body" id="review-modal-body" style="max-height:72vh; overflow-y:auto;">
+
+            <!-- ── Loading state ── -->
+            <div id="review-loading" class="empty-state"><p>Loading sample details…</p></div>
+
+            <!-- ── Full details (hidden until loaded) ── -->
+            <div id="review-details" style="display:none;">
+
+                <!-- IDENTIFICATION -->
+                <div class="review-section-title">Identification</div>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">Serial No.</span><span class="detail-value mono td-primary" id="rd-sn">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Lab ID</span><span class="detail-value mono" id="rd-lab-id">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Sample ID</span><span class="detail-value mono" id="rd-sample-id">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Origin</span><span class="detail-value" id="rd-origin">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Date Received</span><span class="detail-value" id="rd-date-received">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Received By</span><span class="detail-value" id="rd-received-by">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Status</span><span class="detail-value" id="rd-progress">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Section Assigned</span><span class="detail-value" id="rd-section">—</span></div>
+                </div>
+
+                <!-- SENDER & OWNER -->
+                <div class="review-section-title" style="margin-top:18px;">Sender &amp; Owner</div>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">Sender Name</span><span class="detail-value" id="rd-sender-name">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Sender Contact</span><span class="detail-value mono" id="rd-sender-contact">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Owner Name</span><span class="detail-value" id="rd-owner-name">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Owner Contact</span><span class="detail-value mono" id="rd-owner-contact">—</span></div>
+                    <div class="detail-item full"><span class="detail-label">Owner Email</span><span class="detail-value" id="rd-owner-email">—</span></div>
+                </div>
+
+                <!-- LOCATION -->
+                <div class="review-section-title" style="margin-top:18px;">Collection Location</div>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">Country</span><span class="detail-value" id="rd-country">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Region</span><span class="detail-value" id="rd-region">—</span></div>
+                    <div class="detail-item"><span class="detail-label">MMDA</span><span class="detail-value" id="rd-mmda">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Town</span><span class="detail-value" id="rd-town">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Place of Collection</span><span class="detail-value" id="rd-place">—</span></div>
+                    <div class="detail-item"><span class="detail-label">GPS Address</span><span class="detail-value mono" id="rd-gps">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Latitude</span><span class="detail-value mono" id="rd-lat">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Longitude</span><span class="detail-value mono" id="rd-lng">—</span></div>
+                </div>
+
+                <!-- SAMPLE DETAILS -->
+                <div class="review-section-title" style="margin-top:18px;">Sample Details</div>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">Sample Type</span><span class="detail-value" id="rd-sample-type">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Descriptor</span><span class="detail-value" id="rd-descriptor">—</span></div>
+                    <div class="detail-item"><span class="detail-label">No. of Samples</span><span class="detail-value mono" id="rd-num-samples">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Temperature (°C)</span><span class="detail-value mono" id="rd-temperature">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Sampling Plan</span><span class="detail-value" id="rd-sampling-plan">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Pooled Sample</span><span class="detail-value" id="rd-pooled-sample">—</span></div>
+                </div>
+
+                <!-- PRODUCT DETAILS (shown only when descriptor == Product) -->
+                <div id="rd-product-section" style="display:none;">
+                    <div class="review-section-title" style="margin-top:18px;">Product Details</div>
+                    <div class="detail-grid">
+                        <div class="detail-item"><span class="detail-label">Product Category</span><span class="detail-value" id="rd-product-category">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Product Name</span><span class="detail-value" id="rd-product-name">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Brand Name</span><span class="detail-value" id="rd-brand-name">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Manufacturer</span><span class="detail-value" id="rd-manufacturer">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Best Before Date</span><span class="detail-value" id="rd-best-before">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Lot Number</span><span class="detail-value mono" id="rd-lot-number">—</span></div>
+                    </div>
+                </div>
+
+                <!-- SPECIMEN DETAILS (shown only when descriptor == Specimen) -->
+                <div id="rd-specimen-section" style="display:none;">
+                    <div class="review-section-title" style="margin-top:18px;">Specimen Details</div>
+                    <div class="detail-grid">
+                        <div class="detail-item"><span class="detail-label">Species</span><span class="detail-value" id="rd-species">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Age / Stage</span><span class="detail-value" id="rd-age-stage">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Total Stock</span><span class="detail-value mono" id="rd-total-stock">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Farm Type</span><span class="detail-value" id="rd-farm-type">—</span></div>
+                        <div class="detail-item full"><span class="detail-label">Specimen Description</span><span class="detail-value" id="rd-specimen-desc">—</span></div>
+                        <div class="detail-item full"><span class="detail-label">Clinical History</span><span class="detail-value" id="rd-clinical-history">—</span></div>
+                    </div>
+                </div>
+
+                <!-- EXAMINATION -->
+                <div class="review-section-title" style="margin-top:18px;">Reason for Examination</div>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">Reason</span><span class="detail-value" id="rd-reason">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Purpose</span><span class="detail-value" id="rd-purpose">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Surveillance Type</span><span class="detail-value" id="rd-surv-type">—</span></div>
+                    <div class="detail-item"><span class="detail-label">Surveillance Level</span><span class="detail-value" id="rd-surv-level">—</span></div>
+                    <div class="detail-item full"><span class="detail-label">Surveillance Section</span><span class="detail-value" id="rd-surv-section">—</span></div>
+                    <div class="detail-item full"><span class="detail-label">Tests Requested</span><span class="detail-value" id="rd-test-request">—</span></div>
+                    <div class="detail-item full"><span class="detail-label">Remarks</span><span class="detail-value" id="rd-remarks">—</span></div>
+                </div>
+
+                <!-- LAB REFERRAL (shown only when send_to_other_lab == true) -->
+                <div id="rd-referral-section" style="display:none;">
+                    <div class="review-section-title" style="margin-top:18px; border-color:var(--warn); color:var(--warn);">
+                        Lab Referral
+                    </div>
+                    <div class="detail-grid">
+                        <div class="detail-item"><span class="detail-label">Referral Lab</span><span class="detail-value" id="rd-referral-lab-name">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Referral Tests</span><span class="detail-value" id="rd-referral-tests">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Requester Name</span><span class="detail-value" id="rd-referral-requester">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Date of Request</span><span class="detail-value" id="rd-referral-date">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Time of Request</span><span class="detail-value mono" id="rd-referral-time">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Contact Person</span><span class="detail-value" id="rd-referral-contact">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Received By (Lab)</span><span class="detail-value" id="rd-referral-received-by">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Turnaround Time</span><span class="detail-value" id="rd-referral-tat">—</span></div>
+                        <div class="detail-item full"><span class="detail-label">Lab Address</span><span class="detail-value" id="rd-referral-lab-address">—</span></div>
+                        <div class="detail-item full"><span class="detail-label">Handling Instructions</span><span class="detail-value" id="rd-referral-handling">—</span></div>
+                        <div class="detail-item full"><span class="detail-label">Description</span><span class="detail-value" id="rd-referral-description">—</span></div>
+                    </div>
+
+                    <!-- Referral Technical Review sub-section -->
+                    <div class="review-section-title" style="margin-top:18px;">Referral Technical Review</div>
+                    <div class="detail-grid">
+                        <div class="detail-item"><span class="detail-label">Results Received Date</span><span class="detail-value" id="rd-referral-results-date">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Reviewed By</span><span class="detail-value" id="rd-referral-reviewed-by">—</span></div>
+                        <div class="detail-item"><span class="detail-label">Review Date</span><span class="detail-value" id="rd-referral-review-date">—</span></div>
+                        <div class="detail-item full"><span class="detail-label">Technical Review</span><span class="detail-value" id="rd-referral-technical-review">—</span></div>
+                        <div class="detail-item full"><span class="detail-label">Review Comments</span><span class="detail-value" id="rd-referral-review-comments">—</span></div>
+                    </div>
+                </div>
+
+                <!-- ══ REVIEW FORM ══ -->
+                <div class="review-section-title" style="margin-top:24px; border-color:var(--b4); color:var(--b1);">
+                    Review Action
+                </div>
+
+                <input type="hidden" id="r-sample-id">
+
+                <!-- Reviewer auto-assign notice -->
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;
+                            background:var(--b5); border:1px solid var(--b4);
+                            border-radius:8px; padding:11px 14px;">
+                    <div style="width:30px; height:30px; border-radius:50%; flex-shrink:0;
+                                background:linear-gradient(135deg,var(--b1),var(--b2));
+                                display:flex; align-items:center; justify-content:center;
+                                font-size:11px; font-weight:700; color:#fff;">
+                        {{ current_user.initials }}
+                    </div>
+                    <div style="font-size:12px; color:var(--b1);">
+                        <strong>{{ current_user.full_name }}</strong> will be recorded as the reviewer.
+                    </div>
+                </div>
+
+                <!-- Comment -->
+                <div class="form-group" style="margin-bottom:18px;">
+                    <label class="form-label">Reviewer Comment</label>
+                    <textarea class="form-control" id="r-comment" rows="4"
+                              placeholder="Enter your findings, observations or notes about this sample…"></textarea>
+                </div>
+
+                <!-- Mark as reviewed checkbox -->
+                <div style="display:flex; align-items:center; gap:14px;
+                            background:var(--g5); border:1px solid var(--g4);
+                            border-radius:10px; padding:14px 18px;">
+                    <div style="position:relative; flex-shrink:0;">
+                        <input type="checkbox" id="r-is-reviewed"
+                               style="width:20px; height:20px; cursor:pointer; accent-color:var(--g1);">
+                    </div>
+                    <div>
+                        <div style="font-size:13px; font-weight:700; color:var(--text);">
+                            Mark as Reviewed
+                        </div>
+                        <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+                            Ticking this box confirms the sample has been reviewed.
+                            A reviewed badge will appear on the sample registry.
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /#review-details -->
+        </div><!-- /.modal-body -->
+
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeModal('reviewModal')">Cancel</button>
+            <button class="btn btn-pr" id="saveReviewBtn" style="display:none;" onclick="submitReview()">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M10.97 4.97a.75.75 0 011.07 1.05l-3.99 4.99a.75.75 0 01-1.08.02L4.324 8.384a.75.75 0 111.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 01.02-.022z"/>
+                    <path d="M1 2.5A1.5 1.5 0 012.5 1h11A1.5 1.5 0 0115 2.5v11a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 011 13.5v-11zm1.5 0a.5.5 0 00-.5.5v11a.5.5 0 00.5.5h11a.5.5 0 00.5-.5V3a.5.5 0 00-.5-.5H2.5z"/>
+                </svg>
+                Save Review
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+/* ── Modal helpers ── */
+function openModal(id)  { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+});
+
+const fmt     = v => (v !== null && v !== undefined && v !== '') ? v : '—';
+const fmtDate = v => v ? new Date(v).toLocaleDateString('en-GB',
+    { day:'2-digit', month:'short', year:'numeric' }) : '—';
+
+/* ── Filter tabs ── */
+let activeFilter = 'all';
+
+function setFilter(filter, btn) {
+    activeFilter = filter;
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const labels = { all:'All Samples', pending:'Pending Review', reviewed:'Reviewed', mine:'Reviewed by Me' };
+    document.getElementById('tableLabel').textContent = labels[filter];
+    applyFilters();
+}
+
+function filterReviewTable() { applyFilters(); }
+
+function applyFilters() {
+    const q = document.getElementById('reviewSearch').value.toLowerCase();
+    let visible = 0;
+    document.querySelectorAll('#reviewTableBody tr[data-id]').forEach(row => {
+        const reviewed = row.dataset.reviewed === 'true';
+        const mine     = row.dataset.mine     === 'true';
+        const text     = row.textContent.toLowerCase();
+        let show = text.includes(q);
+        if (show) {
+            if (activeFilter === 'pending')  show = !reviewed;
+            if (activeFilter === 'reviewed') show = reviewed;
+            if (activeFilter === 'mine')     show = mine;
+        }
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
+    document.getElementById('rowCount').textContent =
+        `${visible} record${visible !== 1 ? 's' : ''}`;
+}
+
+/* ── Open review modal — fetches full sample then shows details + form ── */
+async function openReviewModal(id) {
+    // Reset state
+    document.getElementById('review-loading').style.display    = '';
+    document.getElementById('review-details').style.display    = 'none';
+    document.getElementById('saveReviewBtn').style.display     = 'none';
+    document.getElementById('rd-product-section').style.display  = 'none';
+    document.getElementById('rd-specimen-section').style.display = 'none';
+    document.getElementById('rd-referral-section').style.display = 'none';
+    document.getElementById('review-modal-title').textContent  = 'Sample Review';
+    document.getElementById('review-modal-sub').textContent    = 'Loading…';
+    document.getElementById('r-comment').value = '';
+    document.getElementById('r-is-reviewed').checked = false;
+    openModal('reviewModal');
+
+    try {
+        const resp = await fetch(`/api/samples/${id}`);
+        const s    = await resp.json();
+
+        // Header
+        document.getElementById('review-modal-title').textContent = s.sn;
+        document.getElementById('review-modal-sub').textContent   = `Lab ID: ${s.lab_id}  ·  ${s.sample_id}`;
+
+        // Hidden ID
+        document.getElementById('r-sample-id').value = s.id;
+
+        // ── Identification ──
+        document.getElementById('rd-sn').textContent           = fmt(s.sn);
+        document.getElementById('rd-lab-id').textContent       = fmt(s.lab_id);
+        document.getElementById('rd-sample-id').textContent    = fmt(s.sample_id);
+        document.getElementById('rd-origin').textContent       = fmt(s.origin);
+        document.getElementById('rd-date-received').textContent= fmtDate(s.date_received);
+        document.getElementById('rd-received-by').textContent  = fmt(s.received_by_name || s.received_by_initials);
+        document.getElementById('rd-progress').textContent     = fmt(s.progress);
+        document.getElementById('rd-section').textContent      = fmt(s.section_assigned);
+
+        // ── Sender & Owner ──
+        document.getElementById('rd-sender-name').textContent    = fmt(s.sender_name);
+        document.getElementById('rd-sender-contact').textContent = fmt(s.sender_contact);
+        document.getElementById('rd-owner-name').textContent     = fmt(s.owner_name);
+        document.getElementById('rd-owner-contact').textContent  = fmt(s.owner_contact);
+        document.getElementById('rd-owner-email').textContent    = fmt(s.owner_email);
+
+        // ── Location ──
+        document.getElementById('rd-country').textContent = fmt(s.country);
+        document.getElementById('rd-region').textContent  = fmt(s.region);
+        document.getElementById('rd-mmda').textContent    = fmt(s.mmda);
+        document.getElementById('rd-town').textContent    = fmt(s.town);
+        document.getElementById('rd-place').textContent   = fmt(s.place_of_collection);
+        document.getElementById('rd-gps').textContent     = fmt(s.gps_address);
+        document.getElementById('rd-lat').textContent     = fmt(s.latitude);
+        document.getElementById('rd-lng').textContent     = fmt(s.longitude);
+
+        // ── Sample Details ──
+        document.getElementById('rd-sample-type').textContent   = fmt(s.sample_type);
+        document.getElementById('rd-descriptor').textContent    = fmt(s.sample_descriptor);
+        document.getElementById('rd-num-samples').textContent   = fmt(s.num_samples);
+        document.getElementById('rd-temperature').textContent   = fmt(s.sample_temperature);  // was s.temperature
+        document.getElementById('rd-sampling-plan').textContent = fmt(s.sampling_plan);
+        document.getElementById('rd-pooled-sample').textContent = fmt(s.pooled_sample);
+
+        // ── Product section (conditional) ──
+        if (s.sample_descriptor === 'Product') {
+            document.getElementById('rd-product-section').style.display = '';
+            document.getElementById('rd-product-category').textContent  = fmt(s.product_category);
+            document.getElementById('rd-product-name').textContent      = fmt(s.product_name);
+            document.getElementById('rd-brand-name').textContent        = fmt(s.brand_name);
+            document.getElementById('rd-manufacturer').textContent      = fmt(s.manufacturer);
+            document.getElementById('rd-best-before').textContent       = fmtDate(s.best_before_date);
+            document.getElementById('rd-lot-number').textContent        = fmt(s.lot_number);
+        }
+
+        // ── Specimen section (conditional) ──
+        if (s.sample_descriptor === 'Specimen') {
+            document.getElementById('rd-specimen-section').style.display  = '';
+            document.getElementById('rd-species').textContent             = fmt(s.species);
+            document.getElementById('rd-age-stage').textContent           = fmt(s.age_stage);
+            document.getElementById('rd-total-stock').textContent         = fmt(s.total_stock);
+            document.getElementById('rd-farm-type').textContent           = fmt(s.farm_type);
+            document.getElementById('rd-specimen-desc').textContent       = fmt(s.specimen_description);
+            document.getElementById('rd-clinical-history').textContent    = fmt(s.clinical_history);
+        }
+
+        // ── Examination ──
+        document.getElementById('rd-reason').textContent       = fmt(s.reason);
+        document.getElementById('rd-purpose').textContent      = fmt(s.purpose);
+        document.getElementById('rd-surv-type').textContent    = fmt(s.surveillance_type);
+        document.getElementById('rd-surv-level').textContent   = fmt(s.surveillance_level);
+        document.getElementById('rd-surv-section').textContent = fmt(s.surveillance_section);  // new field
+        document.getElementById('rd-test-request').textContent = fmt(s.test_request);
+        document.getElementById('rd-remarks').textContent      = fmt(s.remarks);
+
+        // ── Lab Referral section (conditional) ──
+        if (s.send_to_other_lab) {
+            document.getElementById('rd-referral-section').style.display      = '';
+            document.getElementById('rd-referral-lab-name').textContent       = fmt(s.referral_lab_name);
+            document.getElementById('rd-referral-tests').textContent          = fmt(s.referral_tests);
+            document.getElementById('rd-referral-requester').textContent      = fmt(s.referral_requester_name);
+            document.getElementById('rd-referral-date').textContent           = fmtDate(s.referral_date_of_request);
+            document.getElementById('rd-referral-time').textContent           = fmt(s.referral_time_of_request);
+            document.getElementById('rd-referral-contact').textContent        = fmt(s.referral_contact_person);
+            document.getElementById('rd-referral-received-by').textContent    = fmt(s.referral_received_by);
+            document.getElementById('rd-referral-tat').textContent            = fmt(s.referral_tat);
+            document.getElementById('rd-referral-lab-address').textContent    = fmt(s.referral_lab_address);
+            document.getElementById('rd-referral-handling').textContent       = fmt(s.referral_handling);
+            document.getElementById('rd-referral-description').textContent    = fmt(s.referral_description);
+            // Technical review
+            document.getElementById('rd-referral-results-date').textContent   = fmtDate(s.referral_results_received_date);
+            document.getElementById('rd-referral-reviewed-by').textContent    = fmt(s.referral_reviewed_by);
+            document.getElementById('rd-referral-review-date').textContent    = fmtDate(s.referral_review_date);
+            document.getElementById('rd-referral-technical-review').textContent = fmt(s.referral_technical_review);
+            document.getElementById('rd-referral-review-comments').textContent  = fmt(s.referral_review_comments);
+        }
+
+        // ── Pre-fill review form ──
+        document.getElementById('r-comment').value       = s.reviewer_comment || '';
+        document.getElementById('r-is-reviewed').checked = s.is_reviewed || false;
+
+        // Show everything
+        document.getElementById('review-loading').style.display = 'none';
+        document.getElementById('review-details').style.display = '';
+        document.getElementById('saveReviewBtn').style.display  = '';
+
+    } catch(e) {
+        document.getElementById('review-modal-sub').textContent = 'Failed to load sample details.';
+    }
+}
+
+/* ── Submit review ── */
+function submitReview() {
+    const id         = document.getElementById('r-sample-id').value;
+    const comment    = document.getElementById('r-comment').value.trim();
+    const isReviewed = document.getElementById('r-is-reviewed').checked;
+
+    fetch(`/api/samples/${id}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reviewer_comment: comment, is_reviewed: isReviewed })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast(isReviewed ? 'Sample marked as reviewed!' : 'Review saved (not yet marked as reviewed).');
+        closeModal('reviewModal');
+        setTimeout(() => location.reload(), 1200);
+    })
+    .catch(() => showToast('Request failed. Please try again.', 'error'));
+}
+
+/* Initialise row count on load */
+document.addEventListener('DOMContentLoaded', () => applyFilters());
+</script>
+{% endblock %}

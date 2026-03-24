@@ -1,0 +1,4228 @@
+[
+  {
+    "id": 1,
+    "name": "Nose",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 2,
+    "name": "Throat",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 3,
+    "name": "Sputum",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 4,
+    "name": "Bronchial",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 5,
+    "name": "Ear",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 6,
+    "name": "Eyes",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 7,
+    "name": "Mouth",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 8,
+    "name": "Skin",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 9,
+    "name": "Joint",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 10,
+    "name": "Urine, catheter",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 11,
+    "name": "Urine",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 12,
+    "name": "Blood",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 13,
+    "name": "Cerebrospinal fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 14,
+    "name": "Lung",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 15,
+    "name": "Abdominal fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 16,
+    "name": "Gastric fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 17,
+    "name": "Drainage",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 18,
+    "name": "Fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 19,
+    "name": "Bile",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 21,
+    "name": "Wound",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 22,
+    "name": "Wound, surgical",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 23,
+    "name": "Abscess",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 24,
+    "name": "Pus",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 25,
+    "name": "Amniotic fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 26,
+    "name": "Tracheal",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 27,
+    "name": "Sinus",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 28,
+    "name": "Swab",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 29,
+    "name": "Aspirate",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 30,
+    "name": "Aspirate, fine-needle",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 31,
+    "name": "Organ",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 32,
+    "name": "Cervix",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 33,
+    "name": "Umbilical cord",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 34,
+    "name": "Vagina",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 35,
+    "name": "Biopsy",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 36,
+    "name": "Tissue",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 37,
+    "name": "Brain",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 38,
+    "name": "Heart",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 39,
+    "name": "Heart valve",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 40,
+    "name": "Liver",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 41,
+    "name": "Stool",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 42,
+    "name": "Rectal",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 43,
+    "name": "Muscle",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 44,
+    "name": "Hand",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 45,
+    "name": "Arm",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 46,
+    "name": "Axilla",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 47,
+    "name": "Conjunctiva",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 48,
+    "name": "Ear, middle",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 49,
+    "name": "Ear, outer",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 50,
+    "name": "Fistula",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 51,
+    "name": "Genital",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 52,
+    "name": "Genital, male",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 53,
+    "name": "Genital, female",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 54,
+    "name": "Placenta",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 55,
+    "name": "Breast",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 56,
+    "name": "Breast milk",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 57,
+    "name": "Semen",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 58,
+    "name": "Urethra",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 59,
+    "name": "Urine, clean-voided",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 60,
+    "name": "Secretion",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 61,
+    "name": "Bone",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 62,
+    "name": "Bone marrow",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 63,
+    "name": "Broncho-alveolar lavage",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 64,
+    "name": "Pleural fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 65,
+    "name": "Respiratory, lower",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 66,
+    "name": "Respiratory, upper",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 67,
+    "name": "Tracheal aspirate",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 68,
+    "name": "Ulcer, external",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 69,
+    "name": "Ulcer, internal",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 70,
+    "name": "Screening",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 71,
+    "name": "Screen for MRSA",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 72,
+    "name": "Screen for VRE",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 73,
+    "name": "Research",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 74,
+    "name": "Laboratory",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 75,
+    "name": "Quality control, external",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 76,
+    "name": "Respiratory",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 77,
+    "name": "Ulcer",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 78,
+    "name": "Urine, bladder",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 79,
+    "name": "Urine, kidney",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 80,
+    "name": "Urine, suprapubic aspirate",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 81,
+    "name": "Kidney",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 82,
+    "name": "Uterus",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 83,
+    "name": "Duodenum",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 84,
+    "name": "Mediastinum",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 85,
+    "name": "Bursa",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 86,
+    "name": "Cyst",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 87,
+    "name": "Lymph node",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 88,
+    "name": "Gland",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 89,
+    "name": "Other",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 91,
+    "name": "Catheter",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 92,
+    "name": "Dialysis fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 93,
+    "name": "Environmental",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 94,
+    "name": "Prosthesis",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 95,
+    "name": "Catheter, central",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 96,
+    "name": "Water",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 97,
+    "name": "Food",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 98,
+    "name": "Unknown",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 99,
+    "name": "Quality control",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 100,
+    "name": "Hair",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 101,
+    "name": "Nail",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 102,
+    "name": "Nasopharynx",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 103,
+    "name": "Foot",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 104,
+    "name": "Autopsy",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 105,
+    "name": "Foreign body",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 106,
+    "name": "Meconium",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 107,
+    "name": "Intra-uterine device",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 108,
+    "name": "Urine, first-voided",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 109,
+    "name": "Umbilicus",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 110,
+    "name": "Isolate",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 111,
+    "name": "Abscess, abdominal",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 112,
+    "name": "Burns",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 113,
+    "name": "Catheter, permanent",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 114,
+    "name": "Cornea",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 115,
+    "name": "Empyema",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 116,
+    "name": "Empyema, pleural",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 117,
+    "name": "Empyema, subdural",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 118,
+    "name": "Heart valve, prosthetic",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 119,
+    "name": "Mini-BAL",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 120,
+    "name": "Pacemaker",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 121,
+    "name": "Pancreas",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 122,
+    "name": "Pericardial fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 123,
+    "name": "Catheter site",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 124,
+    "name": "Prosthesis, bone",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 125,
+    "name": "Prosthesis, shunt",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 126,
+    "name": "Prosthesis, vascular",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 127,
+    "name": "Protected brush catheter",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 128,
+    "name": "Tonsils",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 129,
+    "name": "Ulcer, decubitis",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 130,
+    "name": "Urine, non-catheterized",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 131,
+    "name": "Urine, nephrostomy",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 132,
+    "name": "Urine, unknown source",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 133,
+    "name": "Abscess, peritonsillar",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 134,
+    "name": "Abscess, dental",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 135,
+    "name": "Abscess, perirectal",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 136,
+    "name": "Abscess, skin",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 137,
+    "name": "Appendix",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 138,
+    "name": "Catheter, peripheral",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 140,
+    "name": "Culture medium",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 141,
+    "name": "Cyst, Bartholin's",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 142,
+    "name": "Drain",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 143,
+    "name": "Endocardium",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 144,
+    "name": "Epididymis",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 145,
+    "name": "Epiglottis",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 146,
+    "name": "Esophagus",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 147,
+    "name": "Fallopian tube",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 148,
+    "name": "Furuncle",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 149,
+    "name": "Gallbladder",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 150,
+    "name": "Hip",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 151,
+    "name": "Hip fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 152,
+    "name": "Insect",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 153,
+    "name": "Joint fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 154,
+    "name": "Knee",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 155,
+    "name": "Knee fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 156,
+    "name": "Larynx",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 157,
+    "name": "Lip",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 158,
+    "name": "Lochia",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 159,
+    "name": "Ovary",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 160,
+    "name": "Penis",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 161,
+    "name": "Penile discharge",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 162,
+    "name": "Perineum",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 163,
+    "name": "Plasma",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 164,
+    "name": "Prostate",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 165,
+    "name": "Prostatic fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 166,
+    "name": "Rectouterine pouch (Douglas' cul-de-sac)",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 167,
+    "name": "Scotch tape test for parasites",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 168,
+    "name": "Serum",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 169,
+    "name": "Shunt fluid",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 170,
+    "name": "Spleen",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 171,
+    "name": "Sputum for acid-fast bacilli",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 172,
+    "name": "Sputum, induced",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 173,
+    "name": "String test for parasites",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 174,
+    "name": "Testes",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 175,
+    "name": "Tooth",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 176,
+    "name": "Worm",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 177,
+    "name": "Wound, sternal",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 178,
+    "name": "Abdomen",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 179,
+    "name": "Blood vessel",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 181,
+    "name": "Head",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 182,
+    "name": "Salivary gland",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 183,
+    "name": "Leg",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 184,
+    "name": "Neck",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 185,
+    "name": "Nerve",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 186,
+    "name": "Pelvis",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 187,
+    "name": "Screen for C. difficile",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 188,
+    "name": "Groin",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 189,
+    "name": "Inguinal",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 190,
+    "name": "Catheter, umbilical",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 191,
+    "name": "Foot, diabetic",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 192,
+    "name": "Carcass",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 193,
+    "name": "Carcass, rinse",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 194,
+    "name": "Carcass, sponge",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 195,
+    "name": "Carcass, swab",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 196,
+    "name": "Cecal contents",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 197,
+    "name": "Chicken, pooled day-old chick organs",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 198,
+    "name": "Chicken, yolk sac of day-old chicks",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 199,
+    "name": "Cloacal swab",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 200,
+    "name": "Egg contents",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 201,
+    "name": "Eggshell",
+    "categories": {
+      "human": false,
+      "animal": true,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 202,
+    "name": "Animal pen, drag swab",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 203,
+    "name": "Animal pen, feces from floor",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 204,
+    "name": "Animal pen, food supply",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 205,
+    "name": "Animal pen, shoe covers",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 206,
+    "name": "Animal pen, water supply",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 207,
+    "name": "Cage",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "product"
+  },
+  {
+    "id": 208,
+    "name": "Compost",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 209,
+    "name": "Equipment",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "product"
+  },
+  {
+    "id": 210,
+    "name": "Incubator",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "product"
+  },
+  {
+    "id": 211,
+    "name": "Personal Protective Equipment (PPE)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "product"
+  },
+  {
+    "id": 212,
+    "name": "Plankton",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 213,
+    "name": "Sediment",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 214,
+    "name": "Soil",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 215,
+    "name": "Surface",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "product"
+  },
+  {
+    "id": 216,
+    "name": "Truck",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "product"
+  },
+  {
+    "id": 217,
+    "name": "Utensils",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "product"
+  },
+  {
+    "id": 218,
+    "name": "Water for human consumption",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 219,
+    "name": "Water, city aquaduct",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 220,
+    "name": "Water, estuary",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 221,
+    "name": "Water, lake",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 222,
+    "name": "Water, municipal aquaduct",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 223,
+    "name": "Water, processed",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 224,
+    "name": "Water, river",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 225,
+    "name": "Water, seawater",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 226,
+    "name": "Water, treated",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 227,
+    "name": "Water, untreated",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 228,
+    "name": "Water, wastewater",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 229,
+    "name": "Water, well",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 230,
+    "name": "Concentrate",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 231,
+    "name": "Dog treat",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 232,
+    "name": "Feed supplement",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 233,
+    "name": "Meal, blood",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 234,
+    "name": "Meal, bone",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 235,
+    "name": "Meal, feather",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 236,
+    "name": "Meal, feather and blood",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 237,
+    "name": "Meal, fish",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 238,
+    "name": "Meal, meat",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 239,
+    "name": "Meal, meat and bone",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 240,
+    "name": "Meal, viscera",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 241,
+    "name": "Natural preparation",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 242,
+    "name": "Soybean Pellet",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 243,
+    "name": "Viscera",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": true,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 244,
+    "name": "Aquatic plant",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": false,
+      "feed": false,
+      "plant": false,
+      "enviro": true
+    },
+    "type": "specimen"
+  },
+  {
+    "id": 245,
+    "name": "01.0 Dairy product",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 246,
+    "name": "01.1 Milk",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 247,
+    "name": "01.2 Fermented milk",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 248,
+    "name": "01.3 Condensed milk",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 249,
+    "name": "01.4 Cream",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 250,
+    "name": "01.5 Milk powder",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 251,
+    "name": "01.6 Cheese",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 252,
+    "name": "01.7 Ice cream, pudding, yoghurt",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 253,
+    "name": "01.8 Whey",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 254,
+    "name": "02.0 Fat, oil",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 255,
+    "name": "02.1 Vegetable oil, animal fat",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 256,
+    "name": "02.2 Butter, margarine",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 257,
+    "name": "02.3 Fat emulsion",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 258,
+    "name": "02.4 Fat-based dessert",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 259,
+    "name": "03.0 Sherbet, sorbet",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 260,
+    "name": "04.0 Fruit, vegetable, nuts",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 261,
+    "name": "04.1 Fruit",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 262,
+    "name": "04.1.1 Fresh fruit",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 263,
+    "name": "04.1.2 Processed fruit",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 264,
+    "name": "04.2 Vegetable, nuts",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 265,
+    "name": "04.2.1 Fresh vegetable",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 266,
+    "name": "04.2.2 Processed vegetables and nuts",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 267,
+    "name": "05.0 Confectionery",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 268,
+    "name": "05.1 Chocolate",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 269,
+    "name": "05.2 Candy",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 270,
+    "name": "05.3 Chewing gum",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 271,
+    "name": "05.4 Topping",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 272,
+    "name": "06.0 Cereal, cereal product",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 273,
+    "name": "06.1 Whole grain, including rice",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 274,
+    "name": "06.2 Flour",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 275,
+    "name": "06.3 Breakfast cereal",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 276,
+    "name": "06.4 Pasta",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 277,
+    "name": "06.5 Cereal dessert",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 278,
+    "name": "06.6 Batter",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 279,
+    "name": "07.0 Baked good",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 280,
+    "name": "07.1 Bread",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 281,
+    "name": "07.2 Fine baked good",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 282,
+    "name": "08.0 Meat, meat product",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 283,
+    "name": "08.1 Fresh meat",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 284,
+    "name": "08.2 Processed meat (whole pieces)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 285,
+    "name": "08.3 Processed meat (comminuted)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 286,
+    "name": "08.4 Sausage casings",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 287,
+    "name": "09.0 Fish, shellfish",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 288,
+    "name": "09.1 Fish, shellfish (fresh)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 289,
+    "name": "09.1.1 Fish (fresh)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 290,
+    "name": "09.1.2 Shellfish (fresh)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 291,
+    "name": "09.2 Fish, shellfish (processed)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 292,
+    "name": "09.3 Fish, shellfish (semi-processed)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 293,
+    "name": "10.0 Egg, egg products",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 294,
+    "name": "10.1 Fresh egg",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 295,
+    "name": "10.2 Egg product",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 296,
+    "name": "10.3 Preserved egg",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 297,
+    "name": "10.4 Egg-based desert",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 298,
+    "name": "11.0 Sweetener",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 299,
+    "name": "11.1 White sugar",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 300,
+    "name": "11.2 Other sugars and syrups",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 301,
+    "name": "11.3 Honey",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 302,
+    "name": "11.4 Table-top sweeteners",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 303,
+    "name": "12.0 Salts, spices, soups, sauces, etc.",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 304,
+    "name": "12.1 Salt",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 305,
+    "name": "12.2 Spice",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 306,
+    "name": "12.3 Vinegar",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 307,
+    "name": "12.4 Mustard",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 308,
+    "name": "12.5 Soup",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 309,
+    "name": "12.6 Sauce",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 310,
+    "name": "13.0 Food for particular nutritional use",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 311,
+    "name": "13.1 Infant formula",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 312,
+    "name": "13.2 Weaning food",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 313,
+    "name": "13.3 Dietetic food (medical)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 314,
+    "name": "13.4 Dietetic food (weight loss)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 315,
+    "name": "13.5 Dietetic food (other)",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 316,
+    "name": "13.6 Food supplement",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 317,
+    "name": "14.0 Beverage",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 318,
+    "name": "14.1 Non-alcoholic beverage",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 319,
+    "name": "14.1.1 Water",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 320,
+    "name": "14.1.2 Juice",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 321,
+    "name": "14.1.3 Nectar",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 322,
+    "name": "14.1.4 Soft drink",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 323,
+    "name": "14.1.5 Coffee, tea",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 324,
+    "name": "14.2 Alcohol",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 325,
+    "name": "15.0 Ready-to-eat food",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 326,
+    "name": "15.1 Snack",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 327,
+    "name": "15.2 Processed nuts",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+  {
+    "id": 328,
+    "name": "16.0 Composite food, other food",
+    "categories": {
+      "human": false,
+      "animal": false,
+      "food": true,
+      "feed": false,
+      "plant": false,
+      "enviro": false
+    },
+    "type": "product"
+  },
+
+  {
+    "id": 328,
+    "name": "Others",
+    "categories": {
+      "human": true,
+      "animal": true,
+      "food": true,
+      "feed": true,
+      "plant": true,
+      "enviro": true
+    },
+    "type": "product"
+  }
+]

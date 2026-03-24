@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+
+{% block title %}Update Tables — NFSL{% endblock %}
+{% block breadcrumb %}Update Tables{% endblock %}
+
+{% block content %}
+
+<div class="ph">
+    <div>
+        <div class="ph-title">Reference Table Management</div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     CATEGORY SELECTION GRID  (shown by default)
+══════════════════════════════════════════ -->
+<div id="selectionGrid">
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
+
+        {% set categories = [
+            ('sample_type',        'Sample Types',         'M5 10.5a.5.5 0 01.5-.5h2a.5.5 0 010 1h-2a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zM3 0h10a2 2 0 012 2v12a2 2 0 01-2 2H3a2 2 0 01-2-2V2a2 2 0 012-2zm0 1a1 1 0 00-1 1v12a1 1 0 001 1h10a1 1 0 001-1V2a1 1 0 00-1-1H3z', 'g'),
+            ('species',            'Species',              'M6.5 2a.5.5 0 000 1h3a.5.5 0 000-1h-3zM11 8a3 3 0 11-6 0 3 3 0 016 0z M5 1a2 2 0 00-2 2v10a2 2 0 002 2h6a2 2 0 002-2V3a2 2 0 00-2-2H5zm0 1h6a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V3a1 1 0 011-1z', 'b'),
+            ('test_request',       'Test Requests',        'M9.5 0H4a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4.5L9.5 0zm0 1v2A1.5 1.5 0 0011 4.5h2V14a1 1 0 01-1 1H4a1 1 0 01-1-1V2a1 1 0 011-1h5.5zM4.5 8a.5.5 0 000 1h7a.5.5 0 000-1h-7zm0 2.5a.5.5 0 000 1h7a.5.5 0 000-1h-7zm0-5a.5.5 0 000 1h3a.5.5 0 000-1h-3z', 'g'),
+            ('reason',             'Reasons',              'M8 15A7 7 0 108 1a7 7 0 000 14zm0 1A8 8 0 118 0a8 8 0 010 16zm-1-9v1H6a.5.5 0 000 1h1v3H6a.5.5 0 000 1h4a.5.5 0 000-1H9V8H8zm1-2.5a1 1 0 10-2 0 1 1 0 002 0z', 'b'),
+            ('surveillance_type',  'Surveillance Types',   'M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.746c-.917-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 000 2.5v11a.5.5 0 00.707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 00.78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0016 13.5v-11a.5.5 0 00-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z', 'g'),
+            ('surveillance_level', 'Surveillance Levels',  'M2 11h1v1H2v-1zm2 0h1v1H4v-1zm-2-2h1v1H2V9zm2 0h1v1H4V9zm-2-2h1v1H2V7zm2 0h1v1H4V7zm-2-2h1v1H2V5zm2 0h1v1H4V5zM9 11h1v1H9v-1zm2 0h1v1h-1v-1zm-2-2h1v1H9V9zm2 0h1v1h-1V9zm-2-2h1v1H9V7zm2 0h1v1h-1V7zm-2-2h1v1H9V5zm2 0h1v1h-1V5zM1 4v-.5a2.5 2.5 0 015 0V4h.5A1.5 1.5 0 018 5.5v7a1.5 1.5 0 01-1.5 1.5h-5A1.5 1.5 0 010 12.5v-7A1.5 1.5 0 011.5 4H2zm1 0h2v-.5a1.5 1.5 0 00-3 0V4zm8 0v-.5a2.5 2.5 0 015 0V4h.5A1.5 1.5 0 0116 5.5v7a1.5 1.5 0 01-1.5 1.5h-5A1.5 1.5 0 018 12.5v-7A1.5 1.5 0 018 5.5V4zm1 0h2v-.5a1.5 1.5 0 00-3 0V4z', 'b'),
+            ('surveillance_section','Surveillance Sections','M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3zm5-6a3 3 0 100-6 3 3 0 000 6z M13.5 7a.5.5 0 01.5.5v2h2a.5.5 0 010 1h-2v2a.5.5 0 01-1 0v-2h-2a.5.5 0 010-1h2v-2a.5.5 0 01.5-.5z', 'g'),
+            ('section',            'Lab Sections',         'M1.5 1a.5.5 0 00-.5.5v4a.5.5 0 01-1 0v-4A1.5 1.5 0 011.5 0h13A1.5 1.5 0 0116 1.5v4a.5.5 0 01-1 0v-4a.5.5 0 00-.5-.5h-13zM1 7.083A.5.5 0 011.5 7h13a.5.5 0 01.5.5v7a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 010 14.5v-7a.5.5 0 01.5-.5H1zm1 1v6.5a.5.5 0 00.5.5h11a.5.5 0 00.5-.5V8H2z', 'g'),
+            ('place_of_collection','Places of Collection', 'M8 16s6-5.686 6-10A6 6 0 002 6c0 4.314 6 10 6 10zm0-7a3 3 0 110-6 3 3 0 010 6z', 'b'),
+            ('product_category',   'Product Categories',   'M0 2.5A.5.5 0 01.5 2H2a.5.5 0 01.485.379L2.89 4H14.5a.5.5 0 01.491.592l-1.5 8A.5.5 0 0113 13H4a.5.5 0 01-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 01-.5-.5zM5 12a1 1 0 100 2 1 1 0 000-2zm-2.987 0H2v.01a2 2 0 002.375 1.958 2 2 0 103.249-.938A2 2 0 008 11H5.985A2 2 0 005 12zm7.987 0a1 1 0 100 2 1 1 0 000-2z', 'g'),
+            ('sample_descriptor',  'Sample Descriptors',   'M4 1.5H3a2 2 0 00-2 2V14a2 2 0 002 2h10a2 2 0 002-2V3.5a2 2 0 00-2-2h-1v1h1a1 1 0 011 1V14a1 1 0 01-1 1H3a1 1 0 01-1-1V3.5a1 1 0 011-1h1v-1z M9.5 1a.5.5 0 01.5.5v1a.5.5 0 01-.5.5h-3a.5.5 0 01-.5-.5v-1a.5.5 0 01.5-.5h3zm-3-1A1.5 1.5 0 005 1.5v1A1.5 1.5 0 006.5 4h3A1.5 1.5 0 0011 2.5v-1A1.5 1.5 0 009.5 0h-3z', 'b'),
+            ('sampling_plan',      'Sampling Plans',       'M14 1a1 1 0 011 1v12a1 1 0 01-1 1H2a1 1 0 01-1-1V2a1 1 0 011-1h12zM2 0a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V2a2 2 0 00-2-2H2z M10.97 4.97a.75.75 0 011.071 1.05l-3.992 4.99a.75.75 0 01-1.08.02L4.324 8.384a.75.75 0 111.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 01.02-.022z', 'g'),
+            ('referral_lab',       'Referral Labs',        'M12 0H4a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V2a2 2 0 00-2-2zM5 4h6a.5.5 0 010 1H5a.5.5 0 010-1zm-.5 2.5A.5.5 0 015 6h6a.5.5 0 010 1H5a.5.5 0 01-.5-.5zM5 8h6a.5.5 0 010 1H5a.5.5 0 010-1zm0 2h3a.5.5 0 010 1H5a.5.5 0 010-1z', 'b'),
+        ] %}
+
+        {% for cat_key, cat_label, icon_path, color in categories %}
+        <div onclick="loadCategory('{{ cat_key }}', '{{ cat_label }}')"
+             style="
+                background: var(--white); border:1px solid var(--border);
+                border-radius:12px; padding:22px 18px; text-align:center;
+                cursor:pointer; transition:all .2s ease;
+                box-shadow: var(--shadow-sm); position:relative; overflow:hidden;
+             "
+             onmouseover="this.style.transform='translateY(-3px)'; this.style.boxShadow='var(--shadow-md)'; this.style.borderColor='var(--border-hi)';"
+             onmouseout="this.style.transform=''; this.style.boxShadow='var(--shadow-sm)'; this.style.borderColor='var(--border)';">
+
+            <!-- top accent -->
+            <div style="position:absolute; top:0; left:0; right:0; height:3px;
+                        background:linear-gradient(90deg,
+                            {% if color=='g' %}var(--g1), var(--g2){% else %}var(--b1), var(--b2){% endif %});"></div>
+
+            <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor"
+                 style="color:{% if color=='g' %}var(--g1){% else %}var(--b1){% endif %}; margin-bottom:10px; opacity:.85;">
+                <path d="{{ icon_path }}"/>
+            </svg>
+
+            <div style="font-weight:700; font-size:13.5px; color:var(--text); margin-bottom:4px;">
+                {{ cat_label }}
+            </div>
+
+            <div style="font-size:11px; color:var(--muted);" id="count-{{ cat_key }}">
+                Loading…
+            </div>
+
+            <div style="margin-top:10px;">
+                <span class="badge" style="
+                    background:{% if color=='g' %}var(--g5){% else %}var(--b5){% endif %};
+                    color:{% if color=='g' %}var(--g1){% else %}var(--b1){% endif %};
+                    border:1px solid {% if color=='g' %}var(--g4){% else %}var(--b4){% endif %};
+                    font-size:10px;">
+                    Click to manage
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     ACTIVE TABLE VIEW  (hidden by default)
+══════════════════════════════════════════ -->
+<div id="tableView" style="display:none;">
+
+    <!-- Back + header -->
+    <div style="display:flex; align-items:center; gap:14px; margin-bottom:22px;">
+        <button class="btn btn-gh" onclick="backToGrid()">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 00-.5-.5H2.707l3.147-3.146a.5.5 0 10-.708-.708l-4 4a.5.5 0 000 .708l4 4a.5.5 0 00.708-.708L2.707 8.5H14.5A.5.5 0 0015 8z"/>
+            </svg>
+            Back
+        </button>
+        <div>
+            <div class="ph-eyebrow" id="view-eyebrow">Admin › Update Tables</div>
+            <div class="ph-title" style="font-size:20px;" id="view-title">—</div>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <div class="table-header" style="justify-content:space-between;">
+            <span class="table-title" id="view-table-title">Values</span>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <input class="search-input" type="text" id="tableSearch"
+                       placeholder="Search values…" oninput="filterLookupTable()">
+                <button class="btn btn-pr btn-sm" onclick="openAddModal()">
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z"/>
+                    </svg>
+                    Add Value
+                </button>
+            </div>
+        </div>
+
+        <table id="lookupTable">
+            <thead>
+                <tr>
+                    <th style="width:50px;">#</th>
+                    <th>Value</th>
+                    <th style="width:120px;">Status</th>
+                    <th style="width:140px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="lookupTableBody">
+                <tr>
+                    <td colspan="4">
+                        <div class="empty-state">
+                            <p>Loading…</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- ADD VALUE MODAL -->
+<div class="modal" id="addModal">
+    <div class="modal-card" style="max-width:440px;">
+        <div class="modal-head">
+            <div>
+                <div class="modal-head-title">Add New Value</div>
+                <div class="modal-head-sub" id="add-modal-sub">Adding to category</div>
+            </div>
+            <button class="close-btn" onclick="closeModal('addModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Value <span class="req">*</span></label>
+                <input class="form-control" id="add-value" type="text" placeholder="Enter value…">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeModal('addModal')">Cancel</button>
+            <button class="btn btn-pr" onclick="submitAdd()">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z"/>
+                </svg>
+                Add Value
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- EDIT VALUE MODAL -->
+<div class="modal" id="editModal">
+    <div class="modal-card" style="max-width:440px;">
+        <div class="modal-head">
+            <div>
+                <div class="modal-head-title">Edit Value</div>
+                <div class="modal-head-sub" id="edit-modal-sub">Editing lookup value</div>
+            </div>
+            <button class="close-btn" onclick="closeModal('editModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label class="form-label">Value <span class="req">*</span></label>
+                <input class="form-control" id="edit-value" type="text">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeModal('editModal')">Cancel</button>
+            <button class="btn btn-pr" onclick="submitEdit()">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal" id="deleteModal">
+    <div class="modal-card confirm-modal">
+        <div class="modal-head">
+            <div class="modal-head-title" style="color:var(--danger);">Remove Value</div>
+            <button class="close-btn" onclick="closeModal('deleteModal')">✕</button>
+        </div>
+        <div class="confirm-body">
+            Remove <strong id="delete-value-name"></strong> from this table?
+            It will no longer appear as an option in the sample registry form.
+        </div>
+        <input type="hidden" id="delete-id">
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeModal('deleteModal')">Cancel</button>
+            <button class="btn btn-red" onclick="submitDelete()">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M5.5 5.5A.5.5 0 016 6v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm2.5 0a.5.5 0 01.5.5v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm3 .5a.5.5 0 00-1 0v6a.5.5 0 001 0V6z"/>
+                    <path fill-rule="evenodd" d="M14.5 3a1 1 0 01-1 1H13v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4h-.5a1 1 0 01-1-1V2a1 1 0 011-1H6a1 1 0 011-1h2a1 1 0 011 1h3.5a1 1 0 011 1v1zM4.118 4L4 4.059V13a1 1 0 001 1h6a1 1 0 001-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                </svg>
+                Remove
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+/* STATE */
+let activeCategory = '';
+let activeLabel    = '';
+
+/* MODAL HELPERS*/
+function openModal(id)  { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+});
+
+/* GRID ↔ TABLE VIEW */
+function loadCategory(categoryKey, categoryLabel) {
+    activeCategory = categoryKey;
+    activeLabel    = categoryLabel;
+
+    document.getElementById('selectionGrid').style.display = 'none';
+    document.getElementById('tableView').style.display     = 'block';
+
+    document.getElementById('view-title').textContent       = categoryLabel;
+    document.getElementById('view-table-title').textContent = categoryLabel + ' Values';
+    document.getElementById('add-modal-sub').textContent    = 'Adding to: ' + categoryLabel;
+    document.getElementById('tableSearch').value = '';
+
+    fetchRows();
+}
+
+function backToGrid() {
+    document.getElementById('tableView').style.display     = 'none';
+    document.getElementById('selectionGrid').style.display = 'block';
+    loadCounts();
+}
+
+/* FETCH & RENDER ROWS */
+function fetchRows() {
+    document.getElementById('lookupTableBody').innerHTML =
+        `<tr><td colspan="4"><div class="empty-state"><p>Loading…</p></div></td></tr>`;
+
+    fetch(`/api/lookups/${activeCategory}`)
+    .then(r => r.json())
+    .then(rows => renderRows(rows))
+    .catch(() => {
+        document.getElementById('lookupTableBody').innerHTML =
+            `<tr><td colspan="4"><div class="empty-state"><p>Failed to load data.</p></div></td></tr>`;
+    });
+}
+
+function renderRows(rows) {
+    const tbody = document.getElementById('lookupTableBody');
+
+    if (!rows.length) {
+        tbody.innerHTML =
+            `<tr><td colspan="4">
+                <div class="empty-state">
+                    <svg width="32" height="32" viewBox="0 0 16 16" fill="currentColor" style="opacity:.25; margin-bottom:12px;">
+                        <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z"/>
+                        <path d="M8 0a8 8 0 100 16A8 8 0 008 0zM1 8a7 7 0 1114 0A7 7 0 011 8z"/>
+                    </svg>
+                    <p>No values yet. Click <strong>Add Value</strong> to create the first one.</p>
+                </div>
+            </td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = rows.map((row, i) => `
+        <tr>
+            <td class="mono" style="color:var(--muted2); font-size:11px;">${i + 1}</td>
+            <td style="font-weight:500; color:var(--text);">${escHtml(row.value)}</td>
+            <td>
+                ${row.is_active
+                    ? `<span class="badge badge-completed">Active</span>`
+                    : `<span class="badge badge-rejected">Inactive</span>`}
+            </td>
+            <td>
+                <div class="actions">
+                    <button class="btn btn-gh btn-sm"
+                            onclick="openEditModal(${row.id}, '${escJs(row.value)}')">
+                        <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M12.854.146a.5.5 0 00-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 000-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 01.5.5v.5h.5a.5.5 0 01.5.5v.5h.5a.5.5 0 01.5.5v.5h.5a.5.5 0 01.5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 016 13.5V13h-.5a.5.5 0 01-.5-.5V12h-.5a.5.5 0 01-.5-.5V11h-.5a.5.5 0 01-.5-.5V10h-.5a.499.499 0 01-.175-.032l-.179.178a.5.5 0 00-.11.168l-2 5a.5.5 0 00.65.65l5-2a.5.5 0 00.168-.11l.178-.178z"/>
+                        </svg>
+                        Edit
+                    </button>
+                    <button class="btn btn-gh btn-sm"
+                            onclick="toggleActive(${row.id}, ${row.is_active})"
+                            title="${row.is_active ? 'Deactivate' : 'Activate'}">
+                        ${row.is_active
+                            ? `<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><path d="M8 15A7 7 0 108 1a7 7 0 000 14zm0 1A8 8 0 118 0a8 8 0 010 16z"/><path d="M4.646 4.646a.5.5 0 01.708 0L8 7.293l2.646-2.647a.5.5 0 01.708.708L8.707 8l2.647 2.646a.5.5 0 01-.708.708L8 8.707l-2.646 2.647a.5.5 0 01-.708-.708L7.293 8 4.646 5.354a.5.5 0 010-.708z"/></svg> Disable`
+                            : `<svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><path d="M10.97 4.97a.75.75 0 011.07 1.05l-3.99 4.99a.75.75 0 01-1.08.02L4.324 8.384a.75.75 0 111.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 01.02-.022z"/><path d="M8 0a8 8 0 100 16A8 8 0 008 0zM1 8a7 7 0 1114 0A7 7 0 011 8z"/></svg> Enable`}
+                    </button>
+                    <button class="btn btn-red btn-sm"
+                            onclick="openDeleteModal(${row.id}, '${escJs(row.value)}')">
+                        <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M5.5 5.5A.5.5 0 016 6v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm2.5 0a.5.5 0 01.5.5v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm3 .5a.5.5 0 00-1 0v6a.5.5 0 001 0V6z"/>
+                            <path fill-rule="evenodd" d="M14.5 3a1 1 0 01-1 1H13v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4h-.5a1 1 0 01-1-1V2a1 1 0 011-1H6a1 1 0 011-1h2a1 1 0 011 1h3.5a1 1 0 011 1v1zM4.118 4L4 4.059V13a1 1 0 001 1h6a1 1 0 001-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                        </svg>
+                        Delete
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+/* COUNT BADGES ON GRID */
+function loadCounts() {
+    fetch('/api/lookups')
+    .then(r => r.json())
+    .then(data => {
+        Object.keys(data).forEach(cat => {
+            const el = document.getElementById(`count-${cat}`);
+            if (el) el.textContent = `${data[cat].length} value${data[cat].length !== 1 ? 's' : ''}`;
+        });
+    });
+}
+
+/* SEARCH FILTER */
+function filterLookupTable() {
+    const q = document.getElementById('tableSearch').value.toLowerCase();
+    document.querySelectorAll('#lookupTableBody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+
+/* ADD */
+function openAddModal() {
+    document.getElementById('add-value').value = '';
+    openModal('addModal');
+}
+
+function submitAdd() {
+    const value = document.getElementById('add-value').value.trim();
+    if (!value) { showToast('Please enter a value.', 'error'); return; }
+
+    fetch(`/api/lookups/${activeCategory}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast(`"${value}" added to ${activeLabel}!`);
+        closeModal('addModal');
+        fetchRows();
+        loadCounts();
+    })
+    .catch(() => showToast('Request failed.', 'error'));
+}
+
+/* ════════════════════════════════════════════
+   EDIT
+════════════════════════════════════════════ */
+function openEditModal(id, value) {
+    document.getElementById('edit-id').value    = id;
+    document.getElementById('edit-value').value = value;
+    document.getElementById('edit-modal-sub').textContent = `Editing: ${value}`;
+    openModal('editModal');
+}
+
+function submitEdit() {
+    const id    = document.getElementById('edit-id').value;
+    const value = document.getElementById('edit-value').value.trim();
+    if (!value) { showToast('Value cannot be empty.', 'error'); return; }
+
+    fetch(`/api/lookups/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast('Value updated!');
+        closeModal('editModal');
+        fetchRows();
+    })
+    .catch(() => showToast('Request failed.', 'error'));
+}
+
+/* ════════════════════════════════════════════
+   TOGGLE ACTIVE / INACTIVE
+════════════════════════════════════════════ */
+function toggleActive(id, currentlyActive) {
+    fetch(`/api/lookups/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_active: !currentlyActive })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast(currentlyActive ? 'Value deactivated.' : 'Value activated!');
+        fetchRows();
+    })
+    .catch(() => showToast('Request failed.', 'error'));
+}
+
+/* ════════════════════════════════════════════
+   DELETE
+════════════════════════════════════════════ */
+function openDeleteModal(id, value) {
+    document.getElementById('delete-id').value = id;
+    document.getElementById('delete-value-name').textContent = value;
+    openModal('deleteModal');
+}
+
+function submitDelete() {
+    const id = document.getElementById('delete-id').value;
+    fetch(`/api/lookups/${id}`, { method: 'DELETE' })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast('Value removed.');
+        closeModal('deleteModal');
+        fetchRows();
+        loadCounts();
+    })
+    .catch(() => showToast('Request failed.', 'error'));
+}
+
+/* ════════════════════════════════════════════
+   UTILS
+════════════════════════════════════════════ */
+function escHtml(str) {
+    return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escJs(str) {
+    return String(str).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+}
+
+/* Run on load */
+loadCounts();
+</script>
+{% endblock %}

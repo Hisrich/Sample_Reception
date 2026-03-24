@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% set active_page = 'dashboard' %}
+
+{% block title %}Sample Reception - Dashboard {% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="ph">
+    <div>
+        <div class="ph-title">Dashboard</div>
+    </div>
+</div>
+
+<!-- STATS ROW -->
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:24px;">
+    {% set total     = samples|sum(attribute='num_samples') %}
+    {% set pending   = samples|selectattr('progress','equalto','Pending')|sum(attribute='num_samples') %}
+    {% set in_prog   = samples|selectattr('progress','equalto','In Progress')|sum(attribute='num_samples') %}
+    {% set completed = samples|selectattr('progress','equalto','Completed')|sum(attribute='num_samples') %}
+    {% set rejected  = samples|selectattr('progress','equalto','Rejected')|sum(attribute='num_samples') %}
+
+    {% for label, value, color in [
+        ('Total Samples',  total,     '#1f6feb'),
+        ('Pending',        pending,   '#f39c12'),
+        ('In Progress',    in_prog,   '#3498db'),
+        ('Completed',      completed, '#2ecc71'),
+        ('Rejected',       rejected,  '#e74c3c')
+    ] %}
+    <div style="background:#141821;border:1px solid #222a38;border-radius:10px;padding:18px 20px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#8892a4;margin-bottom:8px;">{{ label }}</div>
+        <div style="font-size:30px;font-family:'Syne',sans-serif;font-weight:700;color:{{ color }};">{{ value }}</div>
+    </div>
+    {% endfor %}
+
+    <!-- Last Lab ID card -->
+    <div style="background:#141821;border:1px solid #222a38;border-radius:10px;padding:18px 20px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#8892a4;margin-bottom:8px;">Last Lab ID</div>
+        <div style="font-size:22px;font-family:'Syne',sans-serif;font-weight:700;color:#a78bfa;
+                    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
+             title="{{ last_lab_id }}">
+            {{ last_lab_id }}
+        </div>
+    </div>
+</div>
+
+<!-- RECENT TABLE -->
+<div class="table-wrap">
+    <div class="table-header">
+        <div class="table-title">Recent Samples</div>
+        <a href="{{ url_for('samples') }}" class="btn btn-gh btn-sm">View All</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>S/N</th>
+                <th>Lab ID</th>
+                <th>Sample ID</th>
+                <th>Sender</th>
+                <th>Type</th>
+                <th>Section</th>
+                <th>Status</th>
+                <th>Received</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in samples[:15] %}
+            <tr>
+                <td class="mono" style="color:#8892a4;">{{ loop.index }}</td>
+                <td class="mono td-primary">{{ s.lab_id }}</td>
+                <td class="mono">{{ s.sample_id }}</td>
+                <td>{{ s.sender_name }}</td>
+                <td>{{ s.sample_type }}</td>
+                <td><span class="badge badge-section">{{ s.section_assigned }}</span></td>
+                <td>
+                    {% if s.progress == 'Completed' %}    <span class="badge badge-completed">{{ s.progress }}</span>
+                    {% elif s.progress == 'In Progress' %}<span class="badge badge-progress">{{ s.progress }}</span>
+                    {% elif s.progress == 'Rejected' %}   <span class="badge badge-rejected">{{ s.progress }}</span>
+                    {% elif s.progress == 'On Hold' %}    <span class="badge badge-hold">{{ s.progress }}</span>
+                    {% else %}                            <span class="badge badge-pending">{{ s.progress }}</span>
+                    {% endif %}
+                </td>
+                <td style="color:#8892a4;">{{ s.received_at.strftime('%d %b %Y') if s.received_at else '—' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8">
+                    <div class="empty-state"><p>No samples registered yet.</p></div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

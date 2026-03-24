@@ -1,0 +1,2572 @@
+{% extends "base.html" %}
+{% set active_page = 'samples' %}
+
+{% block title %}Sample Reception - Samples Registry{% endblock %}
+{% block breadcrumb %}Samples Registry{% endblock %}
+
+{% block content %}
+<div class="ph">
+    <div>
+        <div class="ph-title">Samples Registry</div>
+        <div class="ph-sub" id="recordCount">{{ samples|length }} sample(s) on record</div>
+    </div>
+    <a href="{{ url_for('export_blank_sample_form') }}"
+    target="_blank"
+    class="btn btn-gh"
+    title="Download blank sample receiving form for offline use">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2v-2.5a.5.5 0 01.5-.5z"/>
+            <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+        </svg>
+        Blank Form
+    </a>
+    <button class="btn btn-pr" onclick="openRegister()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a.5.5 0 01.5.5v5h5a.5.5 0 010 1h-5v5a.5.5 0 01-1 0v-5h-5a.5.5 0 010-1h5v-5A.5.5 0 018 2z"/></svg>
+        Register Sample
+    </button>
+</div>
+
+<div class="table-wrap" style="overflow-x: auto;">
+    <div class="table-header">
+        <div class="table-title">
+            All Samples
+            <span id="filterBadge" style="display:none;margin-left:8px;background:#1a2d45;color:#3498db;border:1px solid #2a4a6e;border-radius:10px;padding:2px 9px;font-size:11px;font-weight:600;vertical-align:middle;"></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <input class="search-input" type="text" id="searchInput" placeholder="Search samples…" oninput="applyFilters()">
+            <button class="btn btn-gh" id="filterToggleBtn" onclick="toggleFilterPanel()" title="Filter samples" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M6 10.5a.5.5 0 01.5-.5h3a.5.5 0 010 1h-3a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h7a.5.5 0 010 1h-7a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h11a.5.5 0 010 1h-11a.5.5 0 01-.5-.5z"/></svg>
+                Filter
+            </button>
+        </div>
+    </div>
+
+    <!-- ── FILTER PANEL ── -->
+    <div id="filterPanel" class="filter-panel">
+        <div class="filter-panel-inner">
+            <div class="filter-panel-head">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="#3498db"><path d="M6 10.5a.5.5 0 01.5-.5h3a.5.5 0 010 1h-3a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h7a.5.5 0 010 1h-7a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h11a.5.5 0 010 1h-11a.5.5 0 01-.5-.5z"/></svg>
+                    <span style="font-size:13px;font-weight:600;color:#d0dae8;">Filter Samples</span>
+                </div>
+                <button class="filter-clear-all" onclick="clearAllFilters()" title="Clear all filters">Clear All</button>
+            </div>
+
+            <div class="filter-grid">
+                <!-- Status -->
+                <div class="filter-group">
+                    <label class="filter-label">Status</label>
+                    <select class="filter-select" id="flt_status" onchange="applyFilters()">
+                        <option value="">All</option>
+                        <option>Pending</option>
+                        <option>In Progress</option>
+                        <option>On Hold</option>
+                        <option>Completed</option>
+                        <option>Rejected</option>
+                    </select>
+                </div>
+                <!-- Origin -->
+                <div class="filter-group">
+                    <label class="filter-label">Origin</label>
+                    <select class="filter-select" id="flt_origin" onchange="applyFilters()">
+                        <option value="">All</option>
+                        <option>Human</option>
+                        <option>Animal</option>
+                        <option>Food</option>
+                        <option>Environment</option>
+                    </select>
+                </div>
+                <!-- Section -->
+                <div class="filter-group">
+                    <label class="filter-label">Section</label>
+                    <select class="filter-select" id="flt_section" onchange="applyFilters()">
+                        <option value="">All</option>
+                        <option>AST</option>
+                        <option>Microbial Load</option>
+                        <option>Pathogen Identification</option>
+                        <option>Most Probable Number</option>
+                        <option>Serotyping</option>
+                        <option>Mycotoxins (Aflatoxins)</option>
+                        <option>Residue</option>
+                    </select>
+                </div>
+                <!-- Sample Type — populated dynamically from DB -->
+                <div class="filter-group">
+                    <label class="filter-label">Sample Type</label>
+                    <select class="filter-select" id="flt_sample_type" onchange="applyFilters()">
+                        <option value="">All</option>
+                    </select>
+                </div>
+                <!-- Surveillance Type — populated dynamically from DB -->
+                <div class="filter-group">
+                    <label class="filter-label">Surveillance Type</label>
+                    <select class="filter-select" id="flt_surveillance" onchange="applyFilters()">
+                        <option value="">All</option>
+                    </select>
+                </div>
+                <!-- Region -->
+                <div class="filter-group">
+                    <label class="filter-label">Region</label>
+                    <select class="filter-select" id="flt_region" onchange="applyFilters()">
+                        <option value="">All</option>
+                    </select>
+                </div>
+                <!-- Receiver -->
+                <div class="filter-group">
+                    <label class="filter-label">Received By</label>
+                    <select class="filter-select" id="flt_receiver" onchange="applyFilters()">
+                        <option value="">All</option>
+                    </select>
+                </div>
+                <!-- Completeness -->
+                <div class="filter-group">
+                    <label class="filter-label">Form Completeness</label>
+                    <select class="filter-select" id="flt_completeness" onchange="applyFilters()">
+                        <option value="">All</option>
+                        <option value="complete">Print-Ready</option>
+                        <option value="incomplete">Incomplete</option>
+                    </select>
+                </div>
+                <!-- Owner -->
+                <div class="filter-group">
+                    <label class="filter-label">Owner Name</label>
+                    <input class="filter-input" id="flt_owner" type="text" placeholder="Search owner…" oninput="applyFilters()">
+                </div>
+            </div>
+
+            <!-- Lab Test (full-width multi-check) — populated dynamically -->
+            <div class="filter-group" style="margin-top:4px;">
+                <label class="filter-label">Laboratory Test</label>
+                <div class="filter-check-row" id="flt_tests_wrap">
+                    <!-- Populated by loadLookups() -->
+                </div>
+            </div>
+
+            <div class="filter-panel-foot">
+                <span id="filterResultCount" style="font-size:12px;color:#8892a4;"></span>
+            </div>
+        </div>
+    </div>
+    <!-- ── END FILTER PANEL ── -->
+
+    <table id="sampleTable" style="min-width: 900px;">
+        <thead>
+            <tr style="text-align: center;">
+                <th>#</th>
+                <th>Lab ID</th>
+                <th>Sample ID</th>
+                <th>Sender</th>
+                <th>Sample Type</th>
+                <th>Section</th>
+                <th>Qty</th>
+                <th>Status</th>
+                <th>Received</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in samples %}
+                {% set ns = namespace(print_ready=true) %}
+                {% if not s.date_received %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.time_received %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.country %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.region %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.mmda %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.town %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.place_of_collection %}{% set ns.print_ready = false %}{% endif %}
+                {% if s.sample_temperature is none %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.sample_quality %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.date_collected %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.time_collected %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.reason %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.surveillance_type %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.surveillance_level %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.surveillance_section %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.purpose %}{% set ns.print_ready = false %}{% endif %}
+                {% if not s.test_request %}{% set ns.print_ready = false %}{% endif %}
+                {% if s.sample_descriptor == 'Product' and not s.product_category %}{% set ns.print_ready = false %}{% endif %}
+                {% if s.sample_descriptor == 'Product' and not s.product_description %}{% set ns.print_ready = false %}{% endif %}
+                {% if s.sample_descriptor == 'Specimen' and not s.species %}{% set ns.print_ready = false %}{% endif %}
+                {% if s.sample_descriptor == 'Specimen' and not s.specimen_description %}{% set ns.print_ready = false %}{% endif %}
+                <tr
+                    data-search="{{ [s.lab_id, s.sample_id, s.sender_name, s.sample_type, s.section_assigned, s.owner_name or '', s.region or '']|join(' ')|lower }}"
+                    data-origin="{{ s.origin or '' }}"
+                    data-owner="{{ (s.owner_name or '')|lower }}"
+                    data-section="{{ s.section_assigned or '' }}"
+                    data-status="{{ s.progress or '' }}"
+                    data-receiver="{{ s.received_by_initials or '' }}"
+                    data-receiver-name="{{ s.received_by.full_name if s.received_by else '' }}"
+                    data-region="{{ s.region or '' }}"
+                    data-sample-type="{{ s.sample_type or '' }}"
+                    data-test="{{ s.test_request or '' }}"
+                    data-surveillance="{{ s.surveillance_type or '' }}"
+                    data-print-ready="{{ 'true' if ns.print_ready else 'false' }}"
+                >
+                    <td class="mono" style="color:#8892a4;">{{ loop.index }}</td>
+                    <td class="mono td-primary">{{ s.lab_id }}</td>
+                    <td class="mono">{{ s.sample_id }}</td>
+                    <td>{{ s.sender_name }}</td>
+                    <td>{{ s.sample_type }}</td>
+                    <td style="text-transform: uppercase;"><strong>{{ s.section_assigned }}</strong></td>
+                    <td class="mono">{{ s.num_samples }}</td>
+                    <td style="text-transform: uppercase;"><strong>{{ s.progress }}</strong></td>
+                    <td style="color:#8892a4;font-size:12px;">{{ s.received_at.strftime('%d %b %Y') if s.received_at else '—' }}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn btn-gh btn-sm" title="View" onclick="viewSample({{ s.id }})">
+                                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 011.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0114.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 011.172 8z"/><path d="M8 5.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM4.5 8a3.5 3.5 0 117 0 3.5 3.5 0 01-7 0z"/></svg>
+                                View
+                            </button>
+                            <button class="btn btn-gh btn-sm" title="Edit" onclick="editSample({{ s.id }})">
+                                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M12.854.146a.5.5 0 00-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 000-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 01.5.5v.5h.5a.5.5 0 01.5.5v.5h.5a.5.5 0 01.5.5v.5h.5a.5.5 0 01.5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 016 13.5V13h-.5a.5.5 0 01-.5-.5V12h-.5a.5.5 0 01-.5-.5V11h-.5a.5.5 0 01-.5-.5V10h-.5a.499.499 0 01-.175-.032l-.179.178a.5.5 0 00-.11.168l-2 5a.5.5 0 00.65.65l5-2a.5.5 0 00.168-.11l.178-.178z"/></svg>
+                                Edit
+                            </button>
+
+                            {% if ns.print_ready %}
+                            <button class="btn btn-sm" style="background:#161c2a;color:#8892a4;border:1px solid #222a38;" title="Print" onclick="printSample({{ s.id }})">
+                                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M2.5 8a.5.5 0 100 1 .5.5 0 000-1z"/><path d="M5 1a2 2 0 00-2 2v2H2a2 2 0 00-2 2v3a2 2 0 002 2h1v1a2 2 0 002 2h6a2 2 0 002-2v-1h1a2 2 0 002-2V7a2 2 0 00-2-2h-1V3a2 2 0 00-2-2H5zM4 3a1 1 0 011-1h6a1 1 0 011 1v2H4V3zm1 5a2 2 0 00-2 2v1H2a1 1 0 01-1-1V7a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-1 1h-1v-1a2 2 0 00-2-2H5zm7 2v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3a1 1 0 011-1h6a1 1 0 011 1z"/></svg>
+                                Print
+                            </button>
+                            {% endif %}
+
+                            <button class="btn btn-red btn-sm" title="Delete" onclick="confirmDelete({{ s.id }}, '{{ s.sample_id }}')">
+                                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 5.5A.5.5 0 016 6v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm2.5 0a.5.5 0 01.5.5v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm3 .5a.5.5 0 00-1 0v6a.5.5 0 001 0V6z"/><path fill-rule="evenodd" d="M14.5 3a1 1 0 01-1 1H13v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4h-.5a1 1 0 01-1-1V2a1 1 0 011-1H6a1 1 0 011-1h2a1 1 0 011 1h3.5a1 1 0 011 1v1zM4.118 4L4 4.059V13a1 1 0 001 1h6a1 1 0 001-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/></svg>
+                                Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="10">
+                        <div class="empty-state">
+                            <svg width="40" height="40" viewBox="0 0 16 16" fill="#8892a4"><path d="M5 10.5a.5.5 0 01.5-.5h2a.5.5 0 010 1h-2a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5z"/><path d="M3 0h10a2 2 0 012 2v12a2 2 0 01-2 2H3a2 2 0 01-2-2V2a2 2 0 012-2zm0 1a1 1 0 00-1 1v12a1 1 0 001 1h10a1 1 0 001-1V2a1 1 0 00-1-1H3z"/></svg>
+                            <p>No samples registered yet. Click <strong>Register Sample</strong> to get started.</p>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div id="noFilterResults" style="display:none;padding:40px;text-align:center;color:#8892a4;">
+        <svg width="32" height="32" viewBox="0 0 16 16" fill="#8892a4" style="margin-bottom:10px;"><path d="M6 10.5a.5.5 0 01.5-.5h3a.5.5 0 010 1h-3a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h7a.5.5 0 010 1h-7a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h11a.5.5 0 010 1h-11a.5.5 0 01-.5-.5z"/></svg>
+        <p style="margin:0;font-size:13px;">No samples match the current filters.</p>
+        <button class="btn btn-gh" style="margin-top:12px;font-size:12px;" onclick="clearAllFilters()">Clear Filters</button>
+    </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- REGISTER / EDIT MODAL -->
+<!-- ============================================================ -->
+<div class="modal" id="registerModal">
+<div class="modal-card">
+    <div class="modal-head">
+        <div>
+            <div class="modal-head-title" id="modalTitle">Register Sample</div>
+            <div class="modal-head-sub" id="modalSub">Fill in the sample reception details</div>
+        </div>
+        <button class="close-btn" onclick="closeRegister()">×</button>
+    </div>
+    <!-- PROGRESS BAR -->
+    <div id="modalProgressWrap" style="padding:12px 24px 0;background:#d1d5dd;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;color:#8892a4;font-weight:500;">Form Completion</span>
+            <span id="progressLabel" style="font-size:11px;color:#3498db;font-weight:600;">0 / 21 fields</span>
+        </div>
+        <div style="background:#2c3e50;border-radius:99px;height:6px;overflow:hidden;">
+            <div id="progressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#3498db,#2ecc71);border-radius:99px;transition:width 0.3s ease;"></div>
+        </div>
+    </div>
+    <div class="modal-body">
+
+        <!-- IDENTIFICATION -->
+        <div class="form-section">
+            <div class="form-section-title">Identification</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Serial No.</label>
+                    <input class="form-control mono" id="f_sn" placeholder="Auto-generated" readonly style="opacity:.6;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lab ID</label>
+                    <input class="form-control mono" id="f_lab_id" placeholder="Auto-generated" readonly style="opacity:.6;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sample ID </label>
+                    <input class="form-control mono" id="f_sample_id" placeholder="e.g. TNK-001">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Origin <span class="req">*</span></label>
+                    <select class="form-control" id="f_origin" onchange="onOriginChange()">
+                        <option value="">Select origin…</option>
+                        <option value="Human">Human</option>
+                        <option value="Animal">Animal</option>
+                        <option value="Food">Food</option>
+                        <option value="Feed">Feed</option>
+                        <option value="Plant">Plant</option>
+                        <option value="Environment">Environment</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date Received<span class="req">*</span></label>
+                    <input class="form-control" id="f_date_received" type="date">
+                </div>
+                <!-- ── NEW: Time Received ── -->
+                <div class="form-group">
+                    <label class="form-label">Time Received<span class="req">*</span></label>
+                    <input class="form-control mono" id="f_time_received" type="time" placeholder="HH:MM">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date &amp; Time Recorded</label>
+                    <input class="form-control mono" id="f_recorded_at" placeholder="Auto-recorded" readonly style="opacity:.6;">
+                </div>
+            </div>
+        </div>
+
+        <!-- SENDER INFORMATION -->
+        <div class="form-section">
+            <div class="form-section-title">Client Information</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Sender Name <span class="req">*</span></label>
+                    <input class="form-control" id="f_sender_name" placeholder="Full name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sender Contact</label>
+                    <input class="form-control" id="f_sender_contact" placeholder="Phone number" inputmode="numeric" maxlength="15" oninput="this.value=this.value.replace(/[^0-9+\s\-]/g,'')">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Owner Name</label>
+                    <input class="form-control" id="f_owner_name" placeholder="Animal / sample owner">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Owner Contact</label>
+                    <input class="form-control" id="f_owner_contact" placeholder="Phone number" inputmode="numeric" maxlength="15" oninput="this.value=this.value.replace(/[^0-9+\s\-]/g,'')">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contact Email</label>
+                    <input class="form-control" id="f_owner_email" type="email" placeholder="owner@example.com">
+                </div>
+            </div>
+        </div>
+
+        <!-- LOCATION -->
+        <div class="form-section">
+            <div class="form-section-title">Location Information</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Country<span class="req">*</span></label>
+                    <select class="form-control" id="f_country" onchange="updateRegions()">
+                        <option value="">Select country…</option>
+                        <optgroup label="Africa">
+                            <option>Algeria</option><option>Angola</option><option>Benin</option>
+                            <option>Botswana</option><option>Burkina Faso</option><option>Burundi</option>
+                            <option>Cabo Verde</option><option>Cameroon</option><option>Central African Republic</option>
+                            <option>Chad</option><option>Comoros</option><option>Congo (Brazzaville)</option>
+                            <option>Congo (Kinshasa)</option><option>Djibouti</option><option>Egypt</option>
+                            <option>Equatorial Guinea</option><option>Eritrea</option><option>Eswatini</option>
+                            <option>Ethiopia</option><option>Gabon</option><option>Gambia</option>
+                            <option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option>
+                            <option>Ivory Coast</option><option>Kenya</option><option>Lesotho</option>
+                            <option>Liberia</option><option>Libya</option><option>Madagascar</option>
+                            <option>Malawi</option><option>Mali</option><option>Mauritania</option>
+                            <option>Mauritius</option><option>Morocco</option><option>Mozambique</option>
+                            <option>Namibia</option><option>Niger</option><option>Nigeria</option>
+                            <option>Rwanda</option><option>São Tomé and Príncipe</option><option>Senegal</option>
+                            <option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option>
+                            <option>South Africa</option><option>South Sudan</option><option>Sudan</option>
+                            <option>Tanzania</option><option>Togo</option><option>Tunisia</option>
+                            <option>Uganda</option><option>Zambia</option><option>Zimbabwe</option>
+                        </optgroup>
+                        <optgroup label="Americas">
+                            <option>Antigua and Barbuda</option><option>Argentina</option><option>Bahamas</option>
+                            <option>Barbados</option><option>Belize</option><option>Bolivia</option>
+                            <option>Brazil</option><option>Canada</option><option>Chile</option>
+                            <option>Colombia</option><option>Costa Rica</option><option>Cuba</option>
+                            <option>Dominica</option><option>Dominican Republic</option><option>Ecuador</option>
+                            <option>El Salvador</option><option>Grenada</option><option>Guatemala</option>
+                            <option>Guyana</option><option>Haiti</option><option>Honduras</option>
+                            <option>Jamaica</option><option>Mexico</option><option>Nicaragua</option>
+                            <option>Panama</option><option>Paraguay</option><option>Peru</option>
+                            <option>Saint Kitts and Nevis</option><option>Saint Lucia</option>
+                            <option>Saint Vincent and the Grenadines</option><option>Suriname</option>
+                            <option>Trinidad and Tobago</option><option>United States</option>
+                            <option>Uruguay</option><option>Venezuela</option>
+                        </optgroup>
+                        <optgroup label="Asia">
+                            <option>Afghanistan</option><option>Armenia</option><option>Azerbaijan</option>
+                            <option>Bahrain</option><option>Bangladesh</option><option>Bhutan</option>
+                            <option>Brunei</option><option>Cambodia</option><option>China</option>
+                            <option>Cyprus</option><option>Georgia</option><option>India</option>
+                            <option>Indonesia</option><option>Iran</option><option>Iraq</option>
+                            <option>Israel</option><option>Japan</option><option>Jordan</option>
+                            <option>Kazakhstan</option><option>Kuwait</option><option>Kyrgyzstan</option>
+                            <option>Laos</option><option>Lebanon</option><option>Malaysia</option>
+                            <option>Maldives</option><option>Mongolia</option><option>Myanmar</option>
+                            <option>Nepal</option><option>North Korea</option><option>Oman</option>
+                            <option>Pakistan</option><option>Palestine</option><option>Philippines</option>
+                            <option>Qatar</option><option>Saudi Arabia</option><option>Singapore</option>
+                            <option>South Korea</option><option>Sri Lanka</option><option>Syria</option>
+                            <option>Taiwan</option><option>Tajikistan</option><option>Thailand</option>
+                            <option>Timor-Leste</option><option>Turkey</option><option>Turkmenistan</option>
+                            <option>United Arab Emirates</option><option>Uzbekistan</option>
+                            <option>Vietnam</option><option>Yemen</option>
+                        </optgroup>
+                        <optgroup label="Europe">
+                            <option>Albania</option><option>Andorra</option><option>Austria</option>
+                            <option>Belarus</option><option>Belgium</option><option>Bosnia and Herzegovina</option>
+                            <option>Bulgaria</option><option>Croatia</option><option>Czech Republic</option>
+                            <option>Denmark</option><option>Estonia</option><option>Finland</option>
+                            <option>France</option><option>Germany</option><option>Greece</option>
+                            <option>Hungary</option><option>Iceland</option><option>Ireland</option>
+                            <option>Italy</option><option>Kosovo</option><option>Latvia</option>
+                            <option>Liechtenstein</option><option>Lithuania</option><option>Luxembourg</option>
+                            <option>Malta</option><option>Moldova</option><option>Monaco</option>
+                            <option>Montenegro</option><option>Netherlands</option><option>North Macedonia</option>
+                            <option>Norway</option><option>Poland</option><option>Portugal</option>
+                            <option>Romania</option><option>Russia</option><option>San Marino</option>
+                            <option>Serbia</option><option>Slovakia</option><option>Slovenia</option>
+                            <option>Spain</option><option>Sweden</option><option>Switzerland</option>
+                            <option>Ukraine</option><option>United Kingdom</option><option>Vatican City</option>
+                        </optgroup>
+                        <optgroup label="Oceania">
+                            <option>Australia</option><option>Fiji</option><option>Kiribati</option>
+                            <option>Marshall Islands</option><option>Micronesia</option><option>Nauru</option>
+                            <option>New Zealand</option><option>Palau</option><option>Papua New Guinea</option>
+                            <option>Samoa</option><option>Solomon Islands</option><option>Tonga</option>
+                            <option>Tuvalu</option><option>Vanuatu</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group" id="regionSelectGroup">
+                    <label class="form-label">Region<span class="req">*</span></label>
+                    <select class="form-control" id="f_region_select" onchange="syncRegionInput(); updateMMDA();">
+                        <option value="">— Select country first —</option>
+                    </select>
+                </div>
+                <div class="form-group" id="regionInputGroup" style="display:none;">
+                    <label class="form-label">Region<span class="req">*</span></label>
+                    <input class="form-control" id="f_region" placeholder="Enter region / state / province">
+                </div>
+                <div class="form-group" id="mmdaSelectGroup">
+                    <label class="form-label">MMDA<span class="req">*</span></label>
+                    <select class="form-control" id="f_mmda_select" onchange="syncMMDAInput()">
+                        <option value="">— Select region first —</option>
+                    </select>
+                </div>
+                <div class="form-group" id="mmdaInputGroup" style="display:none;">
+                    <label class="form-label">MMDA<span class="req">*</span></label>
+                    <input class="form-control" id="f_mmda" placeholder="Metropolitan / Municipal / District">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Town<span class="req">*</span></label>
+                    <input class="form-control" id="f_town" placeholder="Town / community">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Place of Collection<span class="req">*</span></label>
+                    <select class="form-control" id="f_place_of_collection" onchange="togglePlaceOther()">
+                        <option value="">Select place…</option>
+                    </select>
+                </div>
+                <div class="form-group" id="placeOtherGroup" style="display:none;">
+                    <label class="form-label">Specify Place of Collection</label>
+                    <input class="form-control" id="f_place_of_collection_other" placeholder="Describe the place of collection">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">GPS Address</label>
+                    <input class="form-control mono" id="f_gps_address" placeholder="GH-XXX-XXXX">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Latitude</label>
+                    <input class="form-control mono" id="f_latitude" type="number" step="any" placeholder="e.g. 5.6037">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Longitude</label>
+                    <input class="form-control mono" id="f_longitude" type="number" step="any" placeholder="e.g. -0.1870">
+                </div>
+            </div>
+        </div>
+
+        <!-- SAMPLE DETAILS -->
+        <div class="form-section">
+            <div class="form-section-title">Sample Details</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">
+                        Sample Type <span class="req">*</span>
+                        <span id="sampleTypeHint" style="margin-left:6px;font-size:10px;font-weight:400;color:#8892a4;font-style:italic;"></span>
+                    </label>
+                    <select class="form-control" id="f_sample_type" onchange="onSampleTypeChange()">
+                        <option value="">— Select origin first —</option>
+                    </select>
+                </div>
+                <div class="form-group" id="sampleTypeOtherGroup" style="display:none;">
+                    <label class="form-label">Specify Sample Type <span class="req">*</span></label>
+                    <input class="form-control" id="f_sample_type_other" placeholder="Describe the sample type…">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">No. of Samples <span class="req">*</span></label>
+                    <input class="form-control mono" id="f_num_samples" type="number" min="1" value="1">
+                </div>
+
+                <!-- Sample Temperature -->
+                <div class="form-group">
+                    <label class="form-label">Sample Temperature (°C)<span class="req">*</span></label>
+                    <input class="form-control mono" id="f_sample_temperature" type="number" step="0.1" placeholder="e.g. 4.0">
+                </div>
+
+                <!-- ── NEW: Sample Quality ── -->
+                <div class="form-group">
+                    <label class="form-label">Sample Quality<span class="req">*</span></label>
+                    <input class="form-control" id="f_sample_quality" type="text" placeholder="e.g. Suitable">
+                </div>
+
+                <!-- Date Collected -->
+                <div class="form-group">
+                    <label class="form-label">Date Collected<span class="req">*</span></label>
+                    <input class="form-control" id="f_date_collected" type="date">
+                </div>
+
+                <!-- Time Collected -->
+                <div class="form-group">
+                    <label class="form-label">Time Collected<span class="req">*</span></label>
+                    <input class="form-control mono" id="f_time_collected" type="time" placeholder="HH:MM">
+                </div>
+
+                <!-- Sampling Plan -->
+                <div class="form-group">
+                    <label class="form-label">Sampling Plan</label>
+                    <div class="radio-group">
+                        <label class="radio-item">
+                            <input type="radio" name="sampling_plan" value="Yes" id="sp_yes"> Yes
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="sampling_plan" value="No" id="sp_no"> No
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pooled Sample -->
+                <div class="form-group">
+                    <label class="form-label">Pooled Sample</label>
+                    <div class="radio-group">
+                        <label class="radio-item">
+                            <input type="radio" name="pooled_sample" value="Yes" id="ps_yes"> Yes
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="pooled_sample" value="No" id="ps_no"> No
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Descriptor choice -->
+            <div style="margin-top:18px;">
+                <div id="descriptorLabel">
+                <label class="form-label" style="margin-bottom:10px;display:block;">
+                    What best describes the sample? <span class="req">*</span>
+                    <span id="descriptorAutoNote" style="display:none;margin-left:8px;font-size:10px;font-weight:400;color:#3498db;font-style:italic;">✦ auto-set from sample type</span>
+                </label>
+                </div>
+                <div id="descriptorBtnRow" style="display:flex;gap:10px;margin-bottom:16px;">
+                    <button type="button" class="sample-desc-btn" id="btn_product" onclick="setSampleDescriptor('Product')">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="margin-right:6px;flex-shrink:0;"><path d="M0 1.5A.5.5 0 01.5 1H2a.5.5 0 01.485.379L2.89 3H14.5a.5.5 0 01.491.592l-1.5 8A.5.5 0 0113 12H4a.5.5 0 01-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 01-.5-.5z"/></svg>
+                        Product
+                    </button>
+                    <button type="button" class="sample-desc-btn" id="btn_specimen" onclick="setSampleDescriptor('Specimen')">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="margin-right:6px;flex-shrink:0;"><path fill-rule="evenodd" d="M10.5 1a.5.5 0 00-.5.5v4a.5.5 0 00.086.282l3.5 5A.5.5 0 0114 11.5v.5a2 2 0 11-4 0v-.5a.5.5 0 00-.5-.5h-3a.5.5 0 00-.5.5v.5a2 2 0 11-4 0v-.5a.5.5 0 00-.086-.282l-3.5-5A.5.5 0 001.5 5.5v-4a.5.5 0 011 0V5h8V1.5a.5.5 0 00-.5-.5h-3a.5.5 0 010-1h3z"/></svg>
+                        Specimen
+                    </button>
+                </div>
+                <input type="hidden" id="f_sample_descriptor" value="">
+
+                <!-- PRODUCT FIELDS -->
+                <div id="productFields" style="display:none;">
+                    <div id="productAutoLabel" style="display:none;margin-bottom:14px;">
+                        <span style="display:inline-flex;align-items:center;gap:7px;background:#1a2d45;border:1px solid #2a4a6e;border-radius:6px;padding:7px 16px;font-size:13px;color:#3498db;font-weight:500;">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M0 1.5A.5.5 0 01.5 1H2a.5.5 0 01.485.379L2.89 3H14.5a.5.5 0 01.491.592l-1.5 8A.5.5 0 0113 12H4a.5.5 0 01-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 01-.5-.5z"/></svg>
+                            Product
+                        </span>
+                    </div>
+
+                    <!-- ── NEW: Food Type (single-select radio, product only) ── -->
+                    <div class="form-group" style="margin-bottom:16px;">
+                        <label class="form-label" style="margin-bottom:8px;display:block;">Food Type</label>
+                        <div class="radio-group">
+                            <label class="radio-item">
+                                <input type="radio" name="food_type" value="Uncooked Food"> Uncooked Food
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="food_type" value="Cooked Food"> Cooked Food
+                            </label>
+                            <label class="radio-item">
+                                <input type="radio" name="food_type" value="Processed Food"> Processed Food
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Product Category<span class="req">*</span></label>
+                            <select class="form-control" id="f_product_category" onchange="toggleProductCategoryOther()">
+                                <option value="">Select category…</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="productCategoryOtherGroup" style="display:none;">
+                            <label class="form-label">Specify Product Category</label>
+                            <input class="form-control" id="f_product_category_other" placeholder="Describe the product category">
+                        </div>
+                        <div class="form-group"><label class="form-label">Product Name</label><input class="form-control" id="f_product_name" placeholder="Enter product name"></div>
+                        <div class="form-group"><label class="form-label">Brand Name</label><input class="form-control" id="f_brand_name" placeholder="Enter brand name"></div>
+                        <div class="form-group form-full"><label class="form-label">Product Description<span class="req">*</span></label><input class="form-control" id="f_product_description" placeholder="Brief product description"></div>
+                        <div class="form-group"><label class="form-label">Manufacturer</label><input class="form-control" id="f_manufacturer" placeholder="Manufacturer name"></div>
+                        <div class="form-group"><label class="form-label">Best Before / Batch Date</label><input class="form-control" id="f_best_before_date" type="date"></div>
+                        <div class="form-group"><label class="form-label">Code / Lot No.</label><input class="form-control mono" id="f_lot_number" placeholder="e.g. LOT-20240512"></div>
+                    </div>
+                </div>
+
+                <!-- SPECIMEN FIELDS -->
+                <div id="specimenFields" style="display:none;">
+                    <div id="specimenAutoLabel" style="display:none;margin-bottom:14px;">
+                        <span style="display:inline-flex;align-items:center;gap:7px;background:#1a2d45;border:1px solid #2a4a6e;border-radius:6px;padding:7px 16px;font-size:13px;color:#3498db;font-weight:500;">
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M10.5 1a.5.5 0 00-.5.5v4a.5.5 0 00.086.282l3.5 5A.5.5 0 0114 11.5v.5a2 2 0 11-4 0v-.5a.5.5 0 00-.5-.5h-3a.5.5 0 00-.5.5v.5a2 2 0 11-4 0v-.5a.5.5 0 00-.086-.282l-3.5-5A.5.5 0 001.5 5.5v-4a.5.5 0 011 0V5h8V1.5a.5.5 0 00-.5-.5h-3a.5.5 0 010-1h3z"/></svg>
+                            Specimen
+                        </span>
+                    </div>
+                    <div class="form-grid">                       
+                        <div class="form-group">
+                            <label class="form-label">Animal Species<span class="req">*</span></label>
+                            <select class="form-control" id="f_species"></select>
+                            <div class="form-group" id="f_species_other_group" style="display:none; margin-top:8px;">
+                                <label class="form-label">Please specify species</label>
+                                <input type="text" class="form-control" id="f_species_other" placeholder="Enter species name…" />
+                            </div>
+                        </div>
+                        <div class="form-group"><label class="form-label">Total Stock of Farm Animals</label><input class="form-control mono" id="f_total_stock" type="number" min="0" placeholder="e.g. 500"></div>
+                        <div class="form-group"><label class="form-label">Age / Stage of Growth</label><input class="form-control" id="f_age_stage" placeholder="e.g. Adult, Juvenile, 6 months"></div>
+                        <div class="form-group"><label class="form-label">Type of Farm</label><input class="form-control" id="f_farm_type" placeholder="e.g. Intensive, Extensive, Free-range"></div>
+                        <div class="form-group form-full"><label class="form-label">Description of Specimen<span class="req">*</span></label><textarea class="form-control" id="f_specimen_description" rows="2" placeholder="Describe the specimen in detail…"></textarea></div>
+                        <div class="form-group form-full"><label class="form-label">Clinical History</label><textarea class="form-control" id="f_clinical_history" rows="2" placeholder="Describe relevant clinical history, signs, treatment history…"></textarea></div>
+                    </div>                                     
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- REASON FOR EXAMINATION -->
+        <div class="form-section">
+            <div class="form-section-title">Reason for Examination<span class="req">*</span></div>
+            <div style="font-size:11px;color:#8892a4;margin-bottom:10px;">Multiple selections allowed</div>
+            <div class="form-grid">
+                <div class="form-group form-full">
+                    <!-- Populated dynamically by loadLookups() -->
+                    <div class="checkbox-group" id="reason_checkboxes"></div>
+                </div>
+                <div class="form-group" id="labReferralReasonGroup" style="display:none;">
+                    <label class="form-label">Name of Referring Lab</label>
+                    <input class="form-control" id="f_lab_referral_name" placeholder="Enter name of referring laboratory">
+                </div>
+                <div class="form-group" id="projectNameGroup" style="display:none;"><label class="form-label">Project Name</label><input class="form-control" id="f_project_name" placeholder="Enter project name"></div>
+                <div class="form-group" id="othersReasonGroup" style="display:none;"><label class="form-label">Specify Reason</label><input class="form-control" id="f_others_reason" placeholder="Describe the reason for examination"></div>
+            </div>
+            <div class="form-grid" style="margin-top:14px;">
+                <div class="form-group">
+                    <label class="form-label">Surveillance Type<span class="req">*</span></label>
+                    <select class="form-control" id="f_surveillance_type">
+                        <option value="">Select…</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Level of Surveillance<span class="req">*</span></label>
+                    <select class="form-control" id="f_surveillance_level" onchange="toggleSurveillanceLevelOther()">
+                        <option value="">Select…</option>
+                    </select>
+                </div>
+                <div class="form-group" id="surveillanceLevelOtherGroup" style="display:none;">
+                    <label class="form-label">Specify Surveillance Level<span class="req">*</span></label>
+                    <input class="form-control" id="f_surveillance_level_other" placeholder="Describe the surveillance level">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Surveillance Section<span class="req">*</span></label>
+                    <select class="form-control" id="f_surveillance_section" onchange="toggleSurveillanceSectionOther()">
+                        <option value="">Select…</option>
+                    </select>
+                </div>
+                <div class="form-group" id="surveillanceSectionOtherGroup" style="display:none;">
+                    <label class="form-label">Specify Surveillance Section<span class="req">*</span></label>
+                    <input class="form-control" id="f_surveillance_section_other" placeholder="Describe the surveillance section">
+                </div>
+                <!-- PURPOSE — free-text input instead of dropdown -->
+                <div class="form-group">
+                    <label class="form-label">Purpose<span class="req">*</span></label>
+                    <input class="form-control" id="f_purpose" placeholder="Describe the purpose of examination…">
+                </div>
+            </div>
+        </div>
+
+        <!-- LABORATORY TESTS -->
+        <div class="form-section">
+            <div class="form-section-title">Laboratory Test(s) Requested<span class="req">*</span></div>
+            <div style="font-size:11px;color:#8892a4;margin-bottom:10px;">Multiple selections allowed — section will be assigned automatically based on selected tests</div>
+            <div class="form-grid">
+                <div class="form-group form-full">
+                    <!-- Populated dynamically by loadLookups() -->
+                    <div class="checkbox-group" id="test_request_checkboxes"></div>
+                </div>
+                <div class="form-group" id="mycotoxinsSpecGroup" style="display:none;"><label class="form-label">Mycotoxins — Specify</label><input class="form-control" id="f_mycotoxins_spec" placeholder="e.g. Aflatoxin B1, Total Aflatoxins…"></div>
+                <div class="form-group" id="serotypingSpecGroup" style="display:none;"><label class="form-label">Serotyping — Specify Type</label><input class="form-control" id="f_serotyping_spec" placeholder="e.g. Salmonella serotyping…"></div>
+            </div>
+
+            <!-- Auto-assigned Section (read-only display + hidden field) -->
+            <div class="form-grid" style="margin-top:14px;">
+                <div class="form-group">
+                    <label class="form-label">Section Assigned
+                        <span style="margin-left:6px;font-size:10px;font-weight:400;color:#8892a4;font-style:italic;">(auto-assigned from tests)</span>
+                    </label>
+                    <div id="sectionAssignedDisplay" style="
+                        background:#0f1420;
+                        border:1px solid #1e2638;
+                        border-radius:6px;
+                        padding:8px 12px;
+                        font-size:13px;
+                        color:#8892a4;
+                        font-style:italic;
+                        min-height:36px;
+                        display:flex;
+                        align-items:center;
+                        flex-wrap:wrap;
+                        gap:6px;">
+                        <span id="sectionAssignedText">No tests selected</span>
+                    </div>
+                    <input type="hidden" id="f_section_assigned" value="">
+                </div>
+            </div>
+        </div>
+
+        <!-- REMARKS -->
+        <div class="form-section">
+            <div class="form-section-title">Additional Information</div>
+            <div class="form-grid">
+                <div class="form-group form-full"><label class="form-label">Remarks</label><textarea class="form-control" id="f_remarks" rows="3" placeholder="Any additional notes…"></textarea></div>
+            </div>
+        </div>
+
+        <!-- STATUS -->
+        <div class="form-section">
+            <div class="form-section-title">Status</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Sample Status</label>
+                    <div class="radio-group" id="status_radio_group">
+                        <label class="radio-item">
+                            <input type="radio" name="sample_progress" value="Pending"> Pending
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="sample_progress" value="In Progress"> In Progress
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="sample_progress" value="On Hold"> On Hold
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="sample_progress" value="Completed"> Completed
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="sample_progress" value="Rejected"> Rejected
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAMPLE TO OTHER LAB -->
+        <div class="form-section">
+            <div class="form-section-title">Lab Referral</div>
+            <div class="form-grid">
+                <div class="form-group form-full">
+                    <label class="checkbox-item" style="display:inline-flex;">
+                        <input type="checkbox" id="f_send_to_other_lab" onchange="toggleSendToOtherLab()">
+                        <span style="margin-left:8px;font-size:13px;color:#d0dae8;font-weight:500;">Sample to Other Lab</span>
+                    </label>
+                    <div style="font-size:11px;color:#8892a4;margin-top:4px;">Check this box if this sample is being referred to an external laboratory.</div>
+                </div>
+            </div>
+            <!-- Lab referral details (shown when ticked) -->
+            <div id="sendToOtherLabDetails" style="display:none;margin-top:14px;">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Referring Lab Name</label>
+                        <select class="form-control" id="f_referral_lab_name" onchange="toggleReferralLabOther()">
+                            <option value="">Select lab…</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="referralLabOtherGroup" style="display:none;">
+                        <label class="form-label">Specify Lab Name</label>
+                        <input class="form-control" id="f_referral_lab_name_other" placeholder="Enter referring laboratory name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tests Requested</label>
+                        <input class="form-control" id="f_referral_tests" placeholder="Tests to be conducted at referred lab">
+                    </div>
+                    <div class="form-group form-full">
+                        <label class="form-label">Description / Matrix of Sample</label>
+                        <textarea class="form-control" id="f_referral_description" rows="2" placeholder="Describe the sample matrix and any relevant details…"></textarea>
+                    </div>
+                    <div class="form-group form-full">
+                        <label class="form-label">Special Handling Instructions</label>
+                        <textarea class="form-control" id="f_referral_handling" rows="2" placeholder="Any special handling, storage or transport requirements…"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /modal-body -->
+    <div class="modal-footer">
+        <button class="btn btn-gh" onclick="closeRegister()">Cancel</button>
+        <button class="btn btn-gh" onclick="saveSample(true)" id="draftBtn">Save Draft</button>
+        <button class="btn btn-gh" onclick="saveSampleAndContinue()" id="continueBtn">Save &amp; Continue</button>
+        <button class="btn btn-pr" onclick="saveSample(false)" id="submitBtn">Submit</button>
+    </div>
+</div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- VIEW MODAL -->
+<!-- ============================================================ -->
+<div class="modal" id="viewModal">
+<div class="modal-card">
+    <div class="modal-head">
+        <div>
+            <div class="modal-head-title">Sample Details</div>
+            <div class="modal-head-sub" id="viewModalSub">—</div>
+        </div>
+        <button class="close-btn" onclick="closeView()">×</button>
+    </div>
+    <div class="modal-body" id="viewBody"></div>
+    <div class="modal-footer">
+        <button class="btn btn-gh" onclick="closeView()">Close</button>
+        <button class="btn btn-pr" id="viewEditBtn">Edit</button>
+    </div>
+</div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- DELETE CONFIRM MODAL -->
+<!-- ============================================================ -->
+<div class="modal" id="deleteModal">
+<div class="modal-card confirm-modal">
+    <div class="modal-head">
+        <div class="modal-head-title">Delete Sample</div>
+        <button class="close-btn" onclick="closeDelete()">×</button>
+    </div>
+    <div class="confirm-body">
+        Are you sure you want to delete sample <strong id="deleteLabel" style="color:#e74c3c;font-family:'IBM Plex Mono',monospace;"></strong>?
+        This action cannot be undone and will remove all associated audit records.
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-gh" onclick="closeDelete()">Cancel</button>
+        <button class="btn btn-red" onclick="doDelete()">Delete</button>
+    </div>
+</div>
+</div>
+
+<style>
+/* ── Filter Panel ─────────────────────────────────────────────────── */
+.filter-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.32s cubic-bezier(0.4,0,0.2,1), opacity 0.25s ease;
+    opacity: 0;
+}
+.filter-panel.open { max-height: 600px; opacity: 1; }
+.filter-panel-inner {
+    background: #0f1420;
+    border: 1px solid #1e2638;
+    border-radius: 8px;
+    margin: 0 0 12px 0;
+    padding: 16px 18px 12px;
+}
+.filter-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1e2638;
+}
+.filter-clear-all {
+    background: none;
+    border: 1px solid #2a3848;
+    border-radius: 5px;
+    color: #8892a4;
+    font-size: 11px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+}
+.filter-clear-all:hover { color: #e74c3c; border-color: #e74c3c; }
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px 14px;
+    margin-bottom: 12px;
+}
+.filter-group { display: flex; flex-direction: column; gap: 5px; }
+.filter-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #8892a4;
+}
+.filter-select, .filter-input {
+    background: #141b28;
+    border: 1px solid #222a38;
+    border-radius: 6px;
+    color: #b0bac8;
+    font-size: 12px;
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color .15s;
+    width: 100%;
+}
+.filter-select:focus, .filter-input:focus { border-color: #3498db; color: #d0dae8; }
+.filter-select option { background: #141b28; }
+.filter-select.active, .filter-input.active { border-color: #3498db; background: #0f1e30; color: #3498db; }
+.filter-check-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #141b28;
+    border: 1px solid #222a38;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: #8892a4;
+    cursor: pointer;
+    transition: border-color .15s, color .15s, background .15s;
+    user-select: none;
+}
+.filter-chip:hover { border-color: #3498db; color: #b0bac8; }
+.filter-chip:has(input:checked) { border-color: #3498db; background: #1a2d45; color: #3498db; }
+.filter-chip input[type="checkbox"] { accent-color: #3498db; width: 12px; height: 12px; }
+.filter-panel-foot {
+    padding-top: 10px;
+    border-top: 1px solid #1e2638;
+    margin-top: 4px;
+    text-align: right;
+}
+#filterToggleBtn.filter-active { border-color: #3498db; color: #3498db; background: #1a2d45; }
+
+/* ── Radio group ────────────────────────────────────────────────── */
+.radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.radio-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #161c2a;
+    border: 1px solid #222a38;
+    border-radius: 6px;
+    padding: 7px 16px;
+    font-size: 13px;
+    color: #b0bac8;
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+    user-select: none;
+}
+.radio-item:hover { border-color: #3498db; color: #d0dae8; }
+.radio-item input[type="radio"] { accent-color: #3498db; width: 14px; height: 14px; cursor: pointer; }
+.radio-item:has(input:checked) { border-color: #3498db; background: #1a2d45; color: #3498db; }
+
+/* ── Sample descriptor / checkbox styles ───────────────────────── */
+.sample-desc-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 20px;
+    border-radius: 6px;
+    border: 1px solid #222a38;
+    background: #161c2a;
+    color: #8892a4;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .18s, color .18s, background .18s;
+}
+.sample-desc-btn:hover { border-color: #3498db; color: #3498db; }
+.sample-desc-btn.active { background: #1a2d45; border-color: #3498db; color: #3498db; }
+
+.checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.checkbox-item {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: #161c2a; border: 1px solid #222a38; border-radius: 6px;
+    padding: 7px 14px; font-size: 13px; color: #b0bac8;
+    cursor: pointer; transition: border-color .15s, color .15s; user-select: none;
+}
+.checkbox-item:hover { border-color: #3498db; color: #d0dae8; }
+.checkbox-item input[type="checkbox"] { accent-color: #3498db; width: 14px; height: 14px; cursor: pointer; }
+.checkbox-item:has(input:checked) { border-color: #3498db; background: #1a2d45; color: #3498db; }
+
+/* ── Section assigned badge ─────────────────────────────────────── */
+.section-badge {
+    display: inline-flex;
+    align-items: center;
+    background: #1a2d45;
+    border: 1px solid #2a4a6e;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #3498db;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* ============================================================
+   FILTER PANEL
+   ============================================================ */
+let filterPanelOpen = false;
+
+function toggleFilterPanel() {
+    filterPanelOpen = !filterPanelOpen;
+    document.getElementById('filterPanel').classList.toggle('open', filterPanelOpen);
+    document.getElementById('filterToggleBtn').classList.toggle('filter-active', filterPanelOpen);
+}
+
+function buildDynamicFilterOptions() {
+    const rows = [...document.querySelectorAll('#sampleTable tbody tr[data-search]')];
+    const collect = (attr) => [...new Set(rows.map(r => r.dataset[attr]).filter(Boolean))].sort();
+
+    const stSel = document.getElementById('flt_sample_type');
+    collect('sampleType').forEach(v => {
+        const o = document.createElement('option'); o.value = v; o.textContent = v; stSel.appendChild(o);
+    });
+
+    const regSel = document.getElementById('flt_region');
+    collect('region').forEach(v => {
+        const o = document.createElement('option'); o.value = v; o.textContent = v; regSel.appendChild(o);
+    });
+
+    const recSel = document.getElementById('flt_receiver');
+    const receiverMap = {};
+    rows.forEach(r => {
+        const initials = r.dataset.receiver;
+        const name = r.dataset.receiverName;
+        if (initials && !receiverMap[initials]) receiverMap[initials] = name || initials;
+    });
+    Object.entries(receiverMap).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([initials, name]) => {
+        const o = document.createElement('option'); o.value = initials; o.textContent = `${name} (${initials})`; recSel.appendChild(o);
+    });
+}
+
+function applyFilters() {
+    const q         = document.getElementById('searchInput').value.toLowerCase();
+    const fStatus   = document.getElementById('flt_status').value;
+    const fOrigin   = document.getElementById('flt_origin').value;
+    const fSection  = document.getElementById('flt_section').value;
+    const fSType    = document.getElementById('flt_sample_type').value;
+    const fSurv     = document.getElementById('flt_surveillance').value;
+    const fRegion   = document.getElementById('flt_region').value;
+    const fReceiver = document.getElementById('flt_receiver').value;
+    const fOwner    = document.getElementById('flt_owner').value.toLowerCase();
+    const fComplete = document.getElementById('flt_completeness').value;
+    const fTests    = [...document.querySelectorAll('#flt_tests_wrap input:checked')].map(c => c.value);
+
+    const rows = [...document.querySelectorAll('#sampleTable tbody tr[data-search]')];
+    let visible = 0;
+
+    rows.forEach(tr => {
+        const match =
+            (!q          || tr.dataset.search.includes(q)) &&
+            (!fStatus    || tr.dataset.status === fStatus) &&
+            (!fOrigin    || tr.dataset.origin === fOrigin) &&
+            (!fSection   || (tr.dataset.section || '').includes(fSection)) &&
+            (!fSType     || tr.dataset.sampleType === fSType) &&
+            (!fSurv      || tr.dataset.surveillance === fSurv) &&
+            (!fRegion    || tr.dataset.region === fRegion) &&
+            (!fReceiver  || tr.dataset.receiver === fReceiver) &&
+            (!fOwner     || tr.dataset.owner.includes(fOwner)) &&
+            (fTests.length === 0 || fTests.every(t => (tr.dataset.test || '').includes(t))) &&
+            (!fComplete  || tr.dataset.printReady === (fComplete === 'complete' ? 'true' : 'false'));
+
+        tr.style.display = match ? '' : 'none';
+        if (match) visible++;
+    });
+
+    document.getElementById('noFilterResults').style.display = visible === 0 ? '' : 'none';
+    document.getElementById('filterResultCount').textContent = `${visible} of ${rows.length} sample(s) shown`;
+    document.getElementById('recordCount').textContent = `${visible} sample(s) shown`;
+
+    let activeCount = 0;
+    if (q) activeCount++;
+    if (fStatus) activeCount++;
+    if (fOrigin) activeCount++;
+    if (fSection) activeCount++;
+    if (fSType) activeCount++;
+    if (fSurv) activeCount++;
+    if (fRegion) activeCount++;
+    if (fReceiver) activeCount++;
+    if (fOwner) activeCount++;
+    if (fComplete) activeCount++;
+    activeCount += fTests.length;
+
+    const badge = document.getElementById('filterBadge');
+    if (activeCount > 0) {
+        badge.style.display = 'inline';
+        badge.textContent = `${activeCount} filter${activeCount > 1 ? 's' : ''} active`;
+    } else {
+        badge.style.display = 'none';
+        document.getElementById('recordCount').textContent = `${rows.length} sample(s) on record`;
+    }
+
+    ['flt_status','flt_origin','flt_section','flt_sample_type','flt_surveillance','flt_region','flt_receiver','flt_completeness'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.toggle('active', !!el.value);
+    });
+    document.getElementById('flt_owner').classList.toggle('active', !!fOwner);
+    document.getElementById('filterToggleBtn').classList.toggle('filter-active', activeCount > 0 || filterPanelOpen);
+}
+
+function clearAllFilters() {
+    document.getElementById('searchInput').value = '';
+    ['flt_status','flt_origin','flt_section','flt_sample_type','flt_surveillance','flt_region','flt_receiver','flt_completeness'].forEach(id => {
+        document.getElementById(id).selectedIndex = 0;
+        document.getElementById(id).classList.remove('active');
+    });
+    document.getElementById('flt_owner').value = '';
+    document.getElementById('flt_owner').classList.remove('active');
+    document.querySelectorAll('#flt_tests_wrap input').forEach(c => c.checked = false);
+    applyFilters();
+}
+
+function filterTable() { applyFilters(); }
+
+
+/* ============================================================
+   LOOKUP LOADERS
+   ============================================================ */
+
+// Tests that have a "specify" sub-field
+const TEST_SPECIFY_MAP = {
+    'Mycotoxins (Aflatoxins)': { groupId: 'mycotoxinsSpecGroup', fn: 'toggleMycotoxinsSpec' },
+    'Serotyping':              { groupId: 'serotypingSpecGroup',  fn: 'toggleSerotypingSpec'  },
+};
+
+async function loadLookups() {
+    const formConfigs = [
+        { endpoint: 'place_of_collection',   selId: 'f_place_of_collection',  placeholder: 'Select place…' },
+        { endpoint: 'product_category',      selId: 'f_product_category',     placeholder: 'Select category…' },
+        { endpoint: 'surveillance_type',     selId: 'f_surveillance_type',    placeholder: 'Select…' },
+        { endpoint: 'surveillance_level',    selId: 'f_surveillance_level',   placeholder: 'Select…' },
+        { endpoint: 'surveillance_section',  selId: 'f_surveillance_section', placeholder: 'Select…' },
+        { endpoint: 'referral_lab',          selId: 'f_referral_lab_name',    placeholder: 'Select lab…' },
+    ];
+
+    await Promise.all(formConfigs.map(async ({ endpoint, selId, placeholder }) => {
+        try {
+            const r = await fetch(`/api/lookups/${endpoint}`);
+            const items = await r.json();
+            const sel = document.getElementById(selId);
+            if (!sel) return;
+            sel.innerHTML = `<option value="">${placeholder}</option>`;
+            items.filter(i => i.is_active).forEach(i => {
+                const o = document.createElement('option');
+                o.value = i.value;
+                o.textContent = i.value;
+                sel.appendChild(o);
+            });
+        } catch(e) {
+            console.error(`Failed to load lookup: ${endpoint}`, e);
+        }
+    }));
+
+    // ── Sample class data ────────────────────────────────────────────────────
+    try {
+        const scResp = await fetch('/api/sample-class');
+        const scData = await scResp.json();
+
+        window._sampleClassData = scData;
+        window._sampleTypeClass = {};
+        scData.forEach(e => { window._sampleTypeClass[e.name] = e.type; });
+        window._sampleClassCategories = {};
+        scData.forEach(e => { window._sampleClassCategories[e.name] = e.categories; });
+
+        const seen = new Set();
+        window._allSampleTypeNames = scData
+            .filter(e => { if (seen.has(e.name)) return false; seen.add(e.name); return true; })
+            .map(e => e.name);
+
+        console.log(`sample-class loaded: ${window._allSampleTypeNames.length} unique types`);
+    } catch(e) {
+        console.error('Failed to load /api/sample-class', e);
+        window._sampleClassData        = [];
+        window._sampleTypeClass        = {};
+        window._sampleClassCategories  = {};
+        window._allSampleTypeNames     = [];
+    }
+
+    // ── Reason for Examination checkboxes ────────────────────────────────────
+    try {
+        const r = await fetch('/api/lookups/reason');
+        const items = await r.json();
+        const wrap = document.getElementById('reason_checkboxes');
+        wrap.innerHTML = '';
+        items.filter(i => i.is_active).forEach(i => {
+            const v = i.value;
+            const label = document.createElement('label');
+            label.className = 'checkbox-item';
+            const onchangeAttr = v === 'Project'      ? 'onchange="toggleProjectName()"'
+                               : v === 'Others'       ? 'onchange="toggleOthersReason()"'
+                               : v === 'Lab Referral' ? 'onchange="toggleLabReferralReason()"'
+                               : '';
+            label.innerHTML = `<input type="checkbox" name="reason" value="${v}" ${onchangeAttr}> ${v}`;
+            wrap.appendChild(label);
+        });
+    } catch(e) {
+        console.error('Failed to load reasons', e);
+    }
+
+    // ── Laboratory Test checkboxes ───────────────────────────────────────────
+    try {
+        const r = await fetch('/api/lookups/test_request');
+        const items = await r.json();
+        const wrap = document.getElementById('test_request_checkboxes');
+        wrap.innerHTML = '';
+        const fltWrap = document.getElementById('flt_tests_wrap');
+        fltWrap.innerHTML = '';
+
+        items.filter(i => i.is_active).forEach(i => {
+            const v = i.value;
+            const specInfo = TEST_SPECIFY_MAP[v];
+            const onchangeAttr = specInfo
+                ? `onchange="${specInfo.fn}(); updateSectionFromTests();"`
+                : 'onchange="updateSectionFromTests()"';
+
+            const label = document.createElement('label');
+            label.className = 'checkbox-item';
+            label.innerHTML = `<input type="checkbox" name="test_request" value="${v}" ${onchangeAttr}> ${v}`;
+            wrap.appendChild(label);
+
+            const chip = document.createElement('label');
+            chip.className = 'filter-chip';
+            chip.innerHTML = `<input type="checkbox" value="${v}" onchange="applyFilters()"> ${v}`;
+            fltWrap.appendChild(chip);
+        });
+    } catch(e) {
+        console.error('Failed to load test requests', e);
+    }
+
+    // Filter panel surveillance dropdown
+    try {
+        const r = await fetch('/api/lookups/surveillance_type');
+        const items = await r.json();
+        const sel = document.getElementById('flt_surveillance');
+        if (sel) {
+            sel.innerHTML = '<option value="">All</option>';
+            items.filter(i => i.is_active).forEach(i => {
+                const o = document.createElement('option');
+                o.value = i.value;
+                o.textContent = i.value;
+                sel.appendChild(o);
+            });
+        }
+    } catch(e) {
+        console.error('Failed to load surveillance_type for filter panel', e);
+    }
+}
+
+
+/* ============================================================
+   SECTION AUTO-ASSIGNMENT FROM TESTS
+   ============================================================ */
+const TEST_SECTION_MAP = {
+    'AST':                      'AST',
+    'Microbial Load':           'Microbial Load',
+    'Pathogen Identification':  'Pathogen Identification',
+    'Most Probable Number':     'Most Probable Number',
+    'Serotyping':               'Serotyping',
+    'Mycotoxins (Aflatoxins)':  'Mycotoxins (Aflatoxins)',
+    'Residue':                  'Residue',
+};
+
+function updateSectionFromTests() {
+    const checked = [...document.querySelectorAll('input[name="test_request"]:checked')]
+                        .map(c => c.value);
+
+    const display  = document.getElementById('sectionAssignedDisplay');
+    const hiddenEl = document.getElementById('f_section_assigned');
+
+    if (checked.length === 0) {
+        display.innerHTML = '<span id="sectionAssignedText" style="color:#8892a4;font-style:italic;">No tests selected</span>';
+        hiddenEl.value = '';
+        return;
+    }
+
+    const sections = checked.map(t => TEST_SECTION_MAP[t] || t);
+    hiddenEl.value = sections.join('; ');
+
+    const badges = sections.map(s =>
+        `<span class="section-badge">${s}</span>`
+    ).join('');
+    display.innerHTML = badges;
+}
+
+
+/* ============================================================
+   REGION / MMDA MAP
+   ============================================================ */
+const REGION_MAP = {
+    "Ghana":["Greater Accra","Ashanti","Eastern","Western","Central","Northern","Upper East","Upper West","Volta","Oti","Bono","Bono East","Ahafo","Savannah","North East","Western North"],
+    "Nigeria":["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"],
+    "Kenya":["Nairobi","Mombasa","Kisumu","Nakuru","Eldoret","Thika","Malindi","Kitale","Garissa","Kakamega","Kisii","Nyeri","Meru","Machakos","Kajiado","Uasin Gishu","Trans Nzoia","Bungoma","Siaya","Migori"],
+    "South Africa":["Eastern Cape","Free State","Gauteng","KwaZulu-Natal","Limpopo","Mpumalanga","North West","Northern Cape","Western Cape"],
+    "Ethiopia":["Addis Ababa","Afar","Amhara","Benishangul-Gumuz","Dire Dawa","Gambela","Harari","Oromia","Sidama","Somali","South West Ethiopia","Southern Nations Nationalities and Peoples","Tigray"],
+    "Tanzania":["Arusha","Dar es Salaam","Dodoma","Geita","Iringa","Kagera","Katavi","Kigoma","Kilimanjaro","Lindi","Manyara","Mara","Mbeya","Morogoro","Mtwara","Mwanza","Njombe","Pwani","Rukwa","Ruvuma","Shinyanga","Simiyu","Singida","Songwe","Tabora","Tanga","Zanzibar"],
+    "Uganda":["Central Region","Eastern Region","Northern Region","Western Region"],
+    "Cameroon":["Adamawa","Centre","East","Far North","Littoral","North","North West","South","South West","West"],
+    "Ivory Coast":["Abidjan","Bas-Sassandra","Comoé","Denguélé","Gôh-Djiboua","Lacs","Lagunes","Montagnes","Sassandra-Marahoué","Savanes","Vallée du Bandama","Woroba","Yamoussoukro","Zanzan"],
+    "Senegal":["Dakar","Diourbel","Fatick","Kaffrine","Kaolack","Kédougou","Kolda","Louga","Matam","Saint-Louis","Sédhiou","Tambacounda","Thiès","Ziguinchor"],
+    "United States":["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","District of Columbia"],
+    "United Kingdom":["England","Scotland","Wales","Northern Ireland"],
+    "India":["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"],
+    "China":["Anhui","Beijing","Chongqing","Fujian","Gansu","Guangdong","Guangxi","Guizhou","Hainan","Hebei","Heilongjiang","Henan","Hubei","Hunan","Inner Mongolia","Jiangsu","Jiangxi","Jilin","Liaoning","Ningxia","Qinghai","Shaanxi","Shandong","Shanghai","Shanxi","Sichuan","Tianjin","Tibet","Xinjiang","Yunnan","Zhejiang"],
+    "Brazil":["Acre","Alagoas","Amapá","Amazonas","Bahia","Ceará","Distrito Federal","Espírito Santo","Goiás","Maranhão","Mato Grosso","Mato Grosso do Sul","Minas Gerais","Pará","Paraíba","Paraná","Pernambuco","Piauí","Rio de Janeiro","Rio Grande do Norte","Rio Grande do Sul","Rondônia","Roraima","Santa Catarina","São Paulo","Sergipe","Tocantins"],
+    "Australia":["Australian Capital Territory","New South Wales","Northern Territory","Queensland","South Australia","Tasmania","Victoria","Western Australia"],
+};
+
+const MMDA_MAP = {
+    "Greater Accra":["Accra Metropolitan","Tema Metropolitan","Ga East Municipal","Ga West Municipal","Ga South Municipal","Ga Central Municipal","Adentan Municipal","Ashaiman Municipal","Ledzokuku Municipal","Krowor Municipal","La Dade-Kotopon Municipal","La Nkwantanang-Madina Municipal","Okaikwei North Municipal","Ablekuma North Municipal","Ablekuma Central Municipal","Ablekuma West Municipal","Ayawaso East Municipal","Ayawaso North Municipal","Ayawaso West Municipal","Ayawaso Central Municipal","Korle Klottey Municipal","Kpone Katamanso Municipal","Ningo Prampram District","Shai Osudoku District"],
+    "Ashanti":["Kumasi Metropolitan","Oforikrom Municipal","Asokwa Municipal","Kwadaso Municipal","Suame Municipal","Tafo Municipal","Asante Akim Central Municipal","Asante Akim North Municipal","Asante Akim South Municipal","Kwabre East Municipal","Afigya Kwabre South District","Afigya Kwabre North District","Atwima Kwanwoma District","Atwima Mponua District","Atwima Nwabiagya Municipal","Atwima Nwabiagya North District","Bosomtwe District","Ejisu Municipal","Ejura Sekyedumase Municipal","Juaben Municipal","Mampong Municipal","Offinso Municipal","Offinso North District","Sekyere Afram Plains North District","Sekyere Afram Plains South District","Sekyere Central District","Sekyere East District","Sekyere Kumawu District"],
+    "Eastern":["New Juaben South Municipal","New Juaben North Municipal","Akuapim North Municipal","Akuapim South District","Akyemansa District","Asene Manso Akroso District","Atiwa East District","Atiwa West District","Ayensuano District","Birim Central Municipal","Birim North District","Birim South District","Denkyembuour District","East Akim Municipal","Fanteakwa North District","Fanteakwa South District","Kwaebibirim District","Kwahu Afram Plains North District","Kwahu Afram Plains South District","Kwahu East District","Kwahu South District","Kwahu West Municipal","Lower Manya Krobo Municipal","Nsawam Adoagyiri Municipal","Okere District","Suhum Municipal","Upper Manya Krobo District","Upper West Akim District","West Akim Municipal","Yilo Krobo Municipal"],
+    "Western":["Sekondi-Takoradi Metropolitan","Ahanta West Municipal","Effia Kwesimintsim Municipal","Mpohor District","Nzema East Municipal","Prestea Huni Valley Municipal","Shama District","Tarkwa Nsuaem Municipal","Wassa Amenfi Central Municipal","Wassa Amenfi East Municipal","Wassa Amenfi West Municipal","Wassa East District"],
+    "Central":["Cape Coast Metropolitan","Abura Asebu Kwamankese District","Agona East District","Agona West Municipal","Ajumako Enyan Essiam District","Asikuma Odoben Brakwa District","Assin Central Municipal","Assin North District","Assin South District","Awutu Senya East Municipal","Awutu Senya West District","Effutu Municipal","Ekumfi District","Gomoa Central District","Gomoa East District","Gomoa West District","Hemang Lower Denkyira District","Komenda Edina Eguafo Abrem Municipal","Mfantsiman Municipal","Twifo Atti Morkwa District","Upper Denkyira East Municipal","Upper Denkyira West District"],
+    "Northern":["Tamale Metropolitan","Bole District","Central Gonja District","East Gonja Municipal","East Mamprusi Municipal","Gushegu Municipal","Karaga District","Kpandai District","Kumbungu District","Mion District","Nanton District","Nanumba North Municipal","Nanumba South District","North Gonja District","Saboba District","Sagnarigu Municipal","Savelugu Municipal","Tatale Sanguli District","Tolon District","West Gonja Municipal","West Mamprusi Municipal","Yendi Municipal","Zabzugu District"],
+    "Upper East":["Bolgatanga Municipal","Bawku Municipal","Bawku West District","Binduri District","Bolgatanga East District","Bongo District","Builsa North Municipal","Builsa South District","Garu District","Kassena Nankana Municipal","Kassena Nankana West District","Nabdam District","Pusiga District","Talensi District","Tempane District"],
+    "Upper West":["Wa Municipal","Daffiama Bussie Issa District","Jirapa Municipal","Lambussie Karni District","Lawra Municipal","Nadowli Kaleo District","Nandom Municipal","Sissala East Municipal","Sissala West District","Wa East District","Wa West District"],
+    "Volta":["Ho Municipal","Adaklu District","Afadjato South District","Agotime Ziope District","Akatsi North District","Akatsi South District","Central Tongu District","Ho West District","Hohoe Municipal","Keta Municipal","Kpando Municipal","Ketu North Municipal","Ketu South Municipal","Krachi East Municipal","Krachi Nchumuru District","Krachi West District","North Dayi District","North Tongu District","South Dayi District","South Tongu District"],
+};
+
+function updateRegions(){
+    const country=document.getElementById('f_country').value;
+    const selGrp=document.getElementById('regionSelectGroup'),inpGrp=document.getElementById('regionInputGroup');
+    const sel=document.getElementById('f_region_select'),inp=document.getElementById('f_region');
+    if(REGION_MAP[country]){
+        sel.innerHTML='<option value="">Select region…</option>';
+        REGION_MAP[country].forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;sel.appendChild(o);});
+        selGrp.style.display='';inpGrp.style.display='none';inp.value='';
+    }else if(country){selGrp.style.display='none';inpGrp.style.display='';inp.value='';}
+    else{sel.innerHTML='<option value="">— Select country first —</option>';selGrp.style.display='';inpGrp.style.display='none';inp.value='';}
+    resetMMDA();
+}
+function syncRegionInput(){document.getElementById('f_region').value=document.getElementById('f_region_select').value;}
+function getRegionValue(){return document.getElementById('regionInputGroup').style.display!=='none'?document.getElementById('f_region').value.trim():document.getElementById('f_region_select').value;}
+
+function updateMMDA(){
+    const region=document.getElementById('f_region_select').value,country=document.getElementById('f_country').value;
+    const selGrp=document.getElementById('mmdaSelectGroup'),inpGrp=document.getElementById('mmdaInputGroup');
+    const sel=document.getElementById('f_mmda_select');
+    if(MMDA_MAP[region]){
+        sel.innerHTML='<option value="">Select MMDA…</option>';
+        MMDA_MAP[region].forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o);});
+        selGrp.style.display='';inpGrp.style.display='none';
+    }else if(region||country){selGrp.style.display='none';inpGrp.style.display='';}
+    else{resetMMDA();}
+}
+function resetMMDA(){document.getElementById('f_mmda_select').innerHTML='<option value="">— Select region first —</option>';document.getElementById('mmdaSelectGroup').style.display='';document.getElementById('mmdaInputGroup').style.display='none';document.getElementById('f_mmda').value='';}
+function syncMMDAInput(){document.getElementById('f_mmda').value=document.getElementById('f_mmda_select').value;}
+function getMMDAValue(){return document.getElementById('mmdaInputGroup').style.display!=='none'?document.getElementById('f_mmda').value.trim():document.getElementById('f_mmda_select').value;}
+
+function togglePlaceOther(){document.getElementById('placeOtherGroup').style.display=document.getElementById('f_place_of_collection').value==='Other'?'':'none';}
+function toggleSpeciesOther(){
+    document.getElementById('f_species_other_group').style.display=document.getElementById('f_species').value==='Others'?'':'none';
+}
+
+function getSamplingPlanValue(){
+    const checked=document.querySelector('input[name="sampling_plan"]:checked');
+    return checked?checked.value:'';
+}
+function getPooledSampleValue(){
+    const checked=document.querySelector('input[name="pooled_sample"]:checked');
+    return checked?checked.value:'';
+}
+function setSamplingPlan(val){
+    document.querySelectorAll('input[name="sampling_plan"]').forEach(r=>r.checked=r.value===val);
+}
+function setPooledSample(val){
+    document.querySelectorAll('input[name="pooled_sample"]').forEach(r=>r.checked=r.value===val);
+}
+
+function getProgressValue(){
+    const checked=document.querySelector('input[name="sample_progress"]:checked');
+    return checked?checked.value:'Pending';
+}
+function setProgressValue(val){
+    document.querySelectorAll('input[name="sample_progress"]').forEach(r=>r.checked=r.value===val);
+}
+
+/* ── NEW: Food Type helpers ─────────────────────────────────────── */
+function getFoodTypeValue(){
+    const checked=document.querySelector('input[name="food_type"]:checked');
+    return checked?checked.value:'';
+}
+function setFoodType(val){
+    document.querySelectorAll('input[name="food_type"]').forEach(r=>r.checked=r.value===val);
+}
+
+function setSampleDescriptor(type){
+    document.getElementById('f_sample_descriptor').value=type;
+    document.getElementById('btn_product').classList.toggle('active',type==='Product');
+    document.getElementById('btn_specimen').classList.toggle('active',type==='Specimen');
+    document.getElementById('productFields').style.display=type==='Product'?'':'none';
+    document.getElementById('specimenFields').style.display=type==='Specimen'?'':'none';
+
+    // Keep species field hidden if Environment is the selected origin
+    if (type === 'Specimen') {
+        const isEnviro = document.getElementById('f_origin').value === 'Environment';
+        const speciesGroup = document.getElementById('f_species').closest('.form-group');
+        if (speciesGroup) speciesGroup.style.display = isEnviro ? 'none' : '';
+    }
+}
+
+function toggleProjectName(){
+    const cb=document.querySelector('input[name="reason"][value="Project"]');
+    document.getElementById('projectNameGroup').style.display=cb&&cb.checked?'':'none';
+}
+function toggleOthersReason(){
+    const cb=document.querySelector('input[name="reason"][value="Others"]');
+    document.getElementById('othersReasonGroup').style.display=cb&&cb.checked?'':'none';
+}
+function toggleLabReferralReason(){
+    const cb=document.querySelector('input[name="reason"][value="Lab Referral"]');
+    document.getElementById('labReferralReasonGroup').style.display=cb&&cb.checked?'':'none';
+}
+function toggleSurveillanceLevelOther(){document.getElementById('surveillanceLevelOtherGroup').style.display=document.getElementById('f_surveillance_level').value==='Others'?'':'none';}
+function toggleSurveillanceSectionOther(){document.getElementById('surveillanceSectionOtherGroup').style.display=document.getElementById('f_surveillance_section').value==='Others'?'':'none';}
+function toggleSendToOtherLab(){document.getElementById('sendToOtherLabDetails').style.display=document.getElementById('f_send_to_other_lab').checked?'':'none';}
+function toggleProductCategoryOther() {
+    document.getElementById('productCategoryOtherGroup').style.display =
+        document.getElementById('f_product_category').value === 'Other' ? '' : 'none';
+}
+function toggleReferralLabOther() {
+    document.getElementById('referralLabOtherGroup').style.display =
+        document.getElementById('f_referral_lab_name').value === 'Other' ? '' : 'none';
+}
+
+function getReasonValues(){
+    const parts=[];
+    [...document.querySelectorAll('input[name="reason"]:checked')].forEach(c=>{
+        if(c.value==='Project'){const p=document.getElementById('f_project_name').value.trim();parts.push(p?`Project: ${p}`:'Project');}
+        else if(c.value==='Others'){const o=document.getElementById('f_others_reason').value.trim();parts.push(o?`Others: ${o}`:'Others');}
+        else if(c.value==='Lab Referral'){const l=document.getElementById('f_lab_referral_name').value.trim();parts.push(l?`Lab Referral: ${l}`:'Lab Referral');}
+        else parts.push(c.value);
+    });
+    return parts.join('; ');
+}
+function setReasonValues(str){
+    document.querySelectorAll('input[name="reason"]').forEach(c=>c.checked=false);
+    document.getElementById('projectNameGroup').style.display='none';
+    document.getElementById('othersReasonGroup').style.display='none';
+    document.getElementById('labReferralReasonGroup').style.display='none';
+    document.getElementById('f_project_name').value='';
+    document.getElementById('f_others_reason').value='';
+    document.getElementById('f_lab_referral_name').value='';
+    if(!str)return;
+    str.split(';').map(s=>s.trim()).forEach(p=>{
+        if(p.startsWith('Project:')){const cb=document.querySelector('input[name="reason"][value="Project"]');if(cb){cb.checked=true;toggleProjectName();document.getElementById('f_project_name').value=p.replace('Project:','').trim();}}
+        else if(p.startsWith('Others:')){const cb=document.querySelector('input[name="reason"][value="Others"]');if(cb){cb.checked=true;toggleOthersReason();document.getElementById('f_others_reason').value=p.replace('Others:','').trim();}}
+        else if(p.startsWith('Lab Referral:')){const cb=document.querySelector('input[name="reason"][value="Lab Referral"]');if(cb){cb.checked=true;toggleLabReferralReason();document.getElementById('f_lab_referral_name').value=p.replace('Lab Referral:','').trim();}}
+        else{const cb=document.querySelector(`input[name="reason"][value="${p}"]`);if(cb)cb.checked=true;}
+    });
+}
+
+function toggleMycotoxinsSpec(){
+    const cb=document.querySelector('input[name="test_request"][value="Mycotoxins (Aflatoxins)"]');
+    document.getElementById('mycotoxinsSpecGroup').style.display=cb&&cb.checked?'':'none';
+}
+function toggleSerotypingSpec(){
+    const cb=document.querySelector('input[name="test_request"][value="Serotyping"]');
+    document.getElementById('serotypingSpecGroup').style.display=cb&&cb.checked?'':'none';
+}
+
+function getTestValues(){
+    const parts=[];
+    [...document.querySelectorAll('input[name="test_request"]:checked')].forEach(c=>{
+        if(c.value==='Mycotoxins (Aflatoxins)'){const s=document.getElementById('f_mycotoxins_spec').value.trim();parts.push(s?`Mycotoxins (Aflatoxins): ${s}`:'Mycotoxins (Aflatoxins)');}
+        else if(c.value==='Serotyping'){const s=document.getElementById('f_serotyping_spec').value.trim();parts.push(s?`Serotyping: ${s}`:'Serotyping');}
+        else parts.push(c.value);
+    });
+    return parts.join('; ');
+}
+function setTestValues(str){
+    document.querySelectorAll('input[name="test_request"]').forEach(c=>c.checked=false);
+    ['mycotoxinsSpecGroup','serotypingSpecGroup'].forEach(id=>{
+        const el=document.getElementById(id);if(el)el.style.display='none';
+    });
+    ['f_mycotoxins_spec','f_serotyping_spec'].forEach(id=>{
+        const el=document.getElementById(id);if(el)el.value='';
+    });
+    if(!str)return;
+    str.split(';').map(s=>s.trim()).forEach(p=>{
+        if(p.startsWith('Mycotoxins')){const cb=document.querySelector('input[name="test_request"][value="Mycotoxins (Aflatoxins)"]');if(cb){cb.checked=true;toggleMycotoxinsSpec();document.getElementById('f_mycotoxins_spec').value=p.replace(/^Mycotoxins \(Aflatoxins\):/,'').trim();}}
+        else if(p.startsWith('Serotyping')){const cb=document.querySelector('input[name="test_request"][value="Serotyping"]');if(cb){cb.checked=true;toggleSerotypingSpec();document.getElementById('f_serotyping_spec').value=p.replace('Serotyping:','').trim();}}
+        else{const cb=document.querySelector(`input[name="test_request"][value="${p}"]`);if(cb)cb.checked=true;}
+    });
+    updateSectionFromTests();
+}
+
+function getSurveillanceLevelValue(){
+    const sel=document.getElementById('f_surveillance_level');
+    if(sel.value==='Others'){const o=document.getElementById('f_surveillance_level_other').value.trim();return o?`Others: ${o}`:'Others';}
+    return sel.value;
+}
+function setSurveillanceLevelValue(val){
+    if(!val)return;
+    if(val.startsWith('Others:')){document.getElementById('f_surveillance_level').value='Others';toggleSurveillanceLevelOther();document.getElementById('f_surveillance_level_other').value=val.replace('Others:','').trim();}
+    else{document.getElementById('f_surveillance_level').value=val;}
+}
+
+function getSurveillanceSectionValue(){
+    const sel=document.getElementById('f_surveillance_section');
+    if(sel.value==='Others'){const o=document.getElementById('f_surveillance_section_other').value.trim();return o?`Others: ${o}`:'Others';}
+    return sel.value;
+}
+
+function getProductCategoryValue() {
+    const sel = document.getElementById('f_product_category');
+    if (sel.value === 'Other') {
+        const o = document.getElementById('f_product_category_other').value.trim();
+        return o ? `Other: ${o}` : 'Other';
+    }
+    return sel.value;
+}
+
+function getReferralLabValue() {
+    const sel = document.getElementById('f_referral_lab_name');
+    if (sel.value === 'Other') {
+        const o = document.getElementById('f_referral_lab_name_other').value.trim();
+        return o ? `Other: ${o}` : 'Other';
+    }
+    return sel.value;
+}
+
+function setSurveillanceSectionValue(val){
+    if(!val)return;
+    if(val.startsWith('Others:')){document.getElementById('f_surveillance_section').value='Others';toggleSurveillanceSectionOther();document.getElementById('f_surveillance_section_other').value=val.replace('Others:','').trim();}
+    else{document.getElementById('f_surveillance_section').value=val;}
+}
+
+function getSpeciesValue(){
+    const sel=document.getElementById('f_species');
+    if(sel.value==='Others'){const o=document.getElementById('f_species_other').value.trim();return o?`Others: ${o}`:'Others';}
+    return sel.value;
+}
+function setSpeciesValue(val){
+    if(!val)return;
+    const sel=document.getElementById('f_species');
+    if(val.startsWith('Others:')){sel.value='Others';toggleSpeciesOther();document.getElementById('f_species_other').value=val.replace('Others:','').trim();}
+    else{sel.value=val;}
+}
+
+function getSampleTypeValue() {
+    const sel = document.getElementById('f_sample_type');
+    if (sel.value === 'Others') {
+        const o = document.getElementById('f_sample_type_other').value.trim();
+        return o ? `Others: ${o}` : 'Others';
+    }
+    return sel.value;
+}
+/* ============================================================
+   ORIGIN → CATEGORY KEY MAP
+   ============================================================ */
+const ORIGIN_CATEGORY_MAP = {
+    'Human':       'human',
+    'Animal':      'animal',
+    'Food':        'food',
+    'Feed':        'feed',
+    'Plant':       'plant',
+    'Environment': 'enviro',
+};
+
+/* ============================================================
+   POPULATE SAMPLE TYPE DROPDOWN BY ORIGIN
+   ============================================================ */
+function populateSampleTypeByOrigin(origin, currentValue) {
+    const sel     = document.getElementById('f_sample_type');
+    const catKey  = ORIGIN_CATEGORY_MAP[origin];
+    const allNames = window._allSampleTypeNames || [];
+    const cats     = window._sampleClassCategories || {};
+
+    let filtered;
+    if (!catKey) {
+        filtered = allNames;
+    } else {
+        filtered = allNames.filter(name => {
+            const c = cats[name];
+            if (!c) return true;
+            return c[catKey] === true;
+        });
+    }
+
+    sel.innerHTML = '<option value="">Select type…</option>';
+    filtered.forEach(name => {
+        const o = document.createElement('option');
+        o.value       = name;
+        o.textContent = name;
+        sel.appendChild(o);
+    });
+
+    const hint = document.getElementById('sampleTypeHint');
+    if (hint) {
+        hint.textContent = catKey
+            ? `${filtered.length} type(s) for ${origin}`
+            : `${filtered.length} type(s)`;
+    }
+
+    if (currentValue) {
+        sel.value = currentValue;
+        if (sel.value) autoSetDescriptorFromSampleType(sel.value);
+    }
+}
+
+/* ============================================================
+   AUTO-SET DESCRIPTOR FROM SAMPLE TYPE
+   ============================================================ */
+function autoSetDescriptorFromSampleType(name) {
+    if (!name) return;
+    const typeMap = window._sampleTypeClass || {};
+    const t = typeMap[name];
+    if (!t) return;
+
+    setSampleDescriptor(t === 'specimen' ? 'Specimen' : 'Product');
+
+    const isSpecimen = t === 'specimen';
+    document.getElementById('productAutoLabel').style.display  = isSpecimen ? 'none' : 'block';
+    document.getElementById('specimenAutoLabel').style.display = isSpecimen ? 'block' : 'none';
+
+    const btn = document.getElementById(isSpecimen ? 'btn_specimen' : 'btn_product');
+    if (btn) {
+        btn.style.transition = 'box-shadow 0.2s';
+        btn.style.boxShadow  = '0 0 0 2px #3498db';
+        setTimeout(() => { btn.style.boxShadow = ''; }, 700);
+    }
+}
+
+/* ============================================================
+   ORIGIN CHANGE HANDLER
+   ============================================================ */
+function onOriginChange() {
+    const origin = document.getElementById('f_origin').value;
+    document.getElementById('f_sample_descriptor').value = '';
+    document.getElementById('btn_product').classList.remove('active');
+    document.getElementById('btn_specimen').classList.remove('active');
+    document.getElementById('productFields').style.display  = 'none';
+    document.getElementById('specimenFields').style.display = 'none';
+    document.getElementById('descriptorLabel').style.display = '';
+    document.getElementById('descriptorBtnRow').style.display = 'flex';
+    document.getElementById('productAutoLabel').style.display  = 'none';
+    document.getElementById('specimenAutoLabel').style.display = 'none';
+    const autoNote = document.getElementById('descriptorAutoNote');
+    if (autoNote) autoNote.style.display = 'none';
+
+    // Hide species field for Environment origin
+    const isEnviro = origin === 'Environment';
+    const speciesGroup = document.getElementById('f_species').closest('.form-group');
+    if (speciesGroup) speciesGroup.style.display = isEnviro ? 'none' : '';
+    if (isEnviro) {
+        document.getElementById('f_species').value = '';
+        document.getElementById('f_species_other_group').style.display = 'none';
+        document.getElementById('f_species_other').value = '';
+    }
+
+    populateSampleTypeByOrigin(origin, null);
+}
+
+/* ============================================================
+   SAMPLE TYPE CHANGE HANDLER
+   ============================================================ */
+function onSampleTypeChange() {
+    const name = document.getElementById('f_sample_type').value;
+
+    // Show/hide the "specify" input
+    const isOthers = name === 'Others';
+    document.getElementById('sampleTypeOtherGroup').style.display = isOthers ? '' : 'none';
+    if (!isOthers) document.getElementById('f_sample_type_other').value = '';
+
+    if (!name) {
+        // Nothing selected — show descriptor choice, hide both field panels
+        document.getElementById('descriptorLabel').style.display = '';
+        document.getElementById('descriptorBtnRow').style.display = 'flex';
+        document.getElementById('productFields').style.display = 'none';
+        document.getElementById('specimenFields').style.display = 'none';
+        document.getElementById('f_sample_descriptor').value = '';
+        document.getElementById('btn_product').classList.remove('active');
+        document.getElementById('btn_specimen').classList.remove('active');
+        document.getElementById('productAutoLabel').style.display = 'none';
+        document.getElementById('specimenAutoLabel').style.display = 'none';
+        return;
+    }
+
+    if (isOthers) {
+        // "Others" — let the user manually choose Product or Specimen
+        document.getElementById('descriptorLabel').style.display = '';
+        document.getElementById('descriptorBtnRow').style.display = 'flex';
+        document.getElementById('productAutoLabel').style.display = 'none';
+        document.getElementById('specimenAutoLabel').style.display = 'none';
+        document.getElementById('f_sample_descriptor').value = '';
+        document.getElementById('btn_product').classList.remove('active');
+        document.getElementById('btn_specimen').classList.remove('active');
+        document.getElementById('productFields').style.display = 'none';
+        document.getElementById('specimenFields').style.display = 'none';
+        return;
+    }
+
+    // Known type — auto-set descriptor and hide the manual buttons
+    autoSetDescriptorFromSampleType(name);
+    document.getElementById('descriptorLabel').style.display = 'none';
+    document.getElementById('descriptorBtnRow').style.display = 'none';
+}
+
+/* ============================================================ STATE */
+let editingId=null, deletingId=null, viewingId=null;
+
+/* ============================================================ OPEN REGISTER */
+async function openRegister(){
+    editingId=null;
+    document.getElementById('modalTitle').innerText='Register Sample';
+    document.getElementById('modalSub').innerText='Fill in the sample reception details';
+    document.getElementById('draftBtn').style.display='';
+    clearForm();
+    document.getElementById('f_recorded_at').value=new Date().toLocaleString();
+    document.getElementById('f_date_received').value=new Date().toISOString().split('T')[0];
+    // Auto-fill current time for Time Received
+    const now = new Date();
+    document.getElementById('f_time_received').value =
+        String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    setProgressValue('Pending');
+    updateProgressBar();
+    try{const r=await fetch('/api/next-ids');const d=await r.json();document.getElementById('f_sn').value=d.sn;document.getElementById('f_lab_id').value=d.lab_id;}catch(e){}
+    document.getElementById('registerModal').classList.add('show');
+}
+function closeRegister(){document.getElementById('registerModal').classList.remove('show');}
+
+function clearForm(){
+    ['f_sn','f_lab_id','f_sample_id','f_sender_name','f_sender_contact','f_owner_name','f_owner_contact','f_owner_email',
+     'f_mmda','f_gps_address','f_latitude','f_longitude','f_town','f_remarks','f_region','f_recorded_at','f_date_received',
+     'f_time_received',
+     'f_product_name','f_brand_name','f_product_description','f_manufacturer','f_best_before_date','f_lot_number',
+     'f_sample_temperature','f_sample_quality','f_date_collected','f_time_collected',
+     'f_specimen_description','f_clinical_history',
+     'f_project_name','f_others_reason','f_lab_referral_name','f_mycotoxins_spec','f_serotyping_spec',
+     'f_place_of_collection_other','f_total_stock','f_age_stage','f_farm_type','f_species_other', 'f_sample_type_other',
+     'f_referral_tests','f_referral_description','f_referral_handling','f_surveillance_level_other','f_surveillance_section_other', 'f_product_category_other','f_referral_lab_name_other',
+     'f_section_assigned','f_purpose'
+    ].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    ['f_origin','f_surveillance_type','f_surveillance_level','f_surveillance_section',
+     'f_country','f_place_of_collection','f_product_category','f_species','f_referral_lab_name'].forEach(id=>{const el=document.getElementById(id);if(el)el.selectedIndex=0;});
+    document.getElementById('f_num_samples').value=1;
+    const _stSel = document.getElementById('f_sample_type');
+    if(_stSel){ _stSel.innerHTML='<option value="">— Select origin first —</option>'; }
+    const _stHint = document.getElementById('sampleTypeHint');
+    if(_stHint) _stHint.textContent = '';
+    const _autoNote = document.getElementById('descriptorAutoNote');
+    if(_autoNote) _autoNote.style.display = 'none';
+    document.getElementById('descriptorLabel').style.display = '';
+    document.getElementById('descriptorBtnRow').style.display = 'flex';
+    document.getElementById('productAutoLabel').style.display  = 'none';
+    document.getElementById('specimenAutoLabel').style.display = 'none';
+    document.getElementById('f_sample_descriptor').value='';
+    document.getElementById('btn_product').classList.remove('active');
+    document.getElementById('btn_specimen').classList.remove('active');
+    document.getElementById('productFields').style.display='none';
+    document.getElementById('specimenFields').style.display='none';
+    document.querySelectorAll('input[name="reason"]').forEach(c=>c.checked=false);
+    document.querySelectorAll('input[name="test_request"]').forEach(c=>c.checked=false);
+    document.querySelectorAll('input[name="sampling_plan"]').forEach(r=>r.checked=false);
+    document.querySelectorAll('input[name="pooled_sample"]').forEach(r=>r.checked=false);
+    document.querySelectorAll('input[name="sample_progress"]').forEach(r=>r.checked=false);
+    // ── NEW: reset food type ──
+    document.querySelectorAll('input[name="food_type"]').forEach(r=>r.checked=false);
+    document.getElementById('f_send_to_other_lab').checked=false;
+    ['projectNameGroup','othersReasonGroup','labReferralReasonGroup','mycotoxinsSpecGroup','serotypingSpecGroup', 'placeOtherGroup','f_species_other_group','sendToOtherLabDetails','surveillanceLevelOtherGroup','surveillanceSectionOtherGroup', 'productCategoryOtherGroup','referralLabOtherGroup','sampleTypeOtherGroup'
+    ].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+    document.getElementById('f_region_select').innerHTML='<option value="">— Select country first —</option>';
+    document.getElementById('regionSelectGroup').style.display='';
+    document.getElementById('regionInputGroup').style.display='none';
+    resetMMDA();
+    document.getElementById('sectionAssignedDisplay').innerHTML =
+        '<span id="sectionAssignedText" style="color:#8892a4;font-style:italic;">No tests selected</span>';
+    updateProgressBar();
+}
+
+/* SAVE */
+async function saveSample(isDraft){
+    const sampleId=document.getElementById('f_sample_id').value.trim();
+    const senderName=document.getElementById('f_sender_name').value.trim();
+    const sampleType=getSampleTypeValue();
+    if(!isDraft&&!editingId&&(!senderName||!sampleType)){showToast('Please fill in required fields (Sample ID, Sender Name, Sample Type)','error');return;}
+
+    const senderContactErr = validateContact(document.getElementById('f_sender_contact').value.trim(), 'Sender Contact');
+    const ownerContactErr  = validateContact(document.getElementById('f_owner_contact').value.trim(), 'Owner Contact');
+    if (senderContactErr) { showToast(senderContactErr, 'error'); return; }
+    if (ownerContactErr)  { showToast(ownerContactErr,  'error'); return; }
+
+    // Skip full validation for drafts
+    if (!isDraft) {
+        const validationErrors = [];
+
+        if (!document.getElementById('f_date_received').value)        validationErrors.push('Date Received');
+        if (!document.getElementById('f_time_received').value)        validationErrors.push('Time Received');
+        if (!document.getElementById('f_country').value)              validationErrors.push('Country');
+        if (!getRegionValue())                                         validationErrors.push('Region');
+        if (!getMMDAValue())                                           validationErrors.push('MMDA');
+        if (!document.getElementById('f_town').value.trim())          validationErrors.push('Town');
+        if (!document.getElementById('f_place_of_collection').value)  validationErrors.push('Place of Collection');
+        if (!document.getElementById('f_sample_temperature').value)   validationErrors.push('Sample Temperature');
+        if (!document.getElementById('f_sample_quality').value.trim())validationErrors.push('Sample Quality');
+        if (!document.getElementById('f_date_collected').value)       validationErrors.push('Date Collected');
+        if (!document.getElementById('f_time_collected').value)       validationErrors.push('Time Collected');
+        if (!document.querySelector('input[name="reason"]:checked'))  validationErrors.push('Reason for Examination');
+        if (!document.getElementById('f_surveillance_type').value)    validationErrors.push('Surveillance Type');
+        if (!document.getElementById('f_surveillance_level').value)   validationErrors.push('Level of Surveillance');
+        if (!document.getElementById('f_surveillance_section').value) validationErrors.push('Surveillance Section');
+        if (!document.getElementById('f_purpose').value.trim())       validationErrors.push('Purpose');
+        if (!document.querySelector('input[name="test_request"]:checked')) validationErrors.push('Laboratory Tests Requested');
+
+        const descriptor = document.getElementById('f_sample_descriptor').value;
+        if (descriptor === 'Product') {
+            if (!document.getElementById('f_product_category').value)         validationErrors.push('Product Category');
+            if (!document.getElementById('f_product_description').value.trim()) validationErrors.push('Product Description');
+        }
+        if (descriptor === 'Specimen') {
+            if (!document.getElementById('f_species').value)                    validationErrors.push('Animal Species');
+            if (!document.getElementById('f_specimen_description').value.trim()) validationErrors.push('Description of Specimen');
+        }
+
+        if (validationErrors.length > 0) {
+            showToast(`Please fill in: ${validationErrors.slice(0, 3).join(', ')}${validationErrors.length > 3 ? ` + ${validationErrors.length - 3} more` : ''}`, 'error');
+            return;
+        }
+    }
+    const dateReceivedRaw=document.getElementById('f_date_received').value;
+    const dateReceived=dateReceivedRaw?new Date(dateReceivedRaw).toISOString():null;
+    let placeVal=document.getElementById('f_place_of_collection').value;
+    if(placeVal==='Other'){const ot=document.getElementById('f_place_of_collection_other').value.trim();if(ot)placeVal=`Other: ${ot}`;}
+
+    const sendToOtherLab=document.getElementById('f_send_to_other_lab').checked;
+    const sectionAssigned = document.getElementById('f_section_assigned').value || null;
+
+    const payload={
+        sample_id:sampleId,origin:document.getElementById('f_origin').value,date_received:dateReceived,
+        time_received:document.getElementById('f_time_received').value.trim() || null,
+        sender_name:senderName,sender_contact:document.getElementById('f_sender_contact').value.trim(),
+        owner_name:document.getElementById('f_owner_name').value.trim(),owner_contact:document.getElementById('f_owner_contact').value.trim(),
+        owner_email:document.getElementById('f_owner_email').value.trim(),country:document.getElementById('f_country').value,
+        region:getRegionValue(),mmda:getMMDAValue(),town:document.getElementById('f_town').value.trim(),
+        place_of_collection:placeVal,gps_address:document.getElementById('f_gps_address').value.trim(),
+        latitude:parseFloat(document.getElementById('f_latitude').value)||null,
+        longitude:parseFloat(document.getElementById('f_longitude').value)||null,
+        sample_type:getSampleTypeValue(),num_samples:parseInt(document.getElementById('f_num_samples').value)||1,
+        sample_temperature:parseFloat(document.getElementById('f_sample_temperature').value)||null,
+        sample_quality:document.getElementById('f_sample_quality').value.trim() || null,
+        date_collected:document.getElementById('f_date_collected').value||null,
+        time_collected:document.getElementById('f_time_collected').value||null,
+        sampling_plan:getSamplingPlanValue(),
+        pooled_sample:getPooledSampleValue(),
+        sample_descriptor:document.getElementById('f_sample_descriptor').value,
+        food_type:getFoodTypeValue() || null,
+        product_category:getProductCategoryValue(),
+        product_name:document.getElementById('f_product_name').value.trim(),
+        brand_name:document.getElementById('f_brand_name').value.trim(),
+        product_description:document.getElementById('f_product_description').value.trim(),
+        manufacturer:document.getElementById('f_manufacturer').value.trim(),
+        best_before_date:document.getElementById('f_best_before_date').value||null,
+        lot_number:document.getElementById('f_lot_number').value.trim(),
+        species:getSpeciesValue(),
+        total_stock:parseInt(document.getElementById('f_total_stock').value)||null,
+        age_stage:document.getElementById('f_age_stage').value.trim(),
+        farm_type:document.getElementById('f_farm_type').value.trim(),
+        specimen_description:document.getElementById('f_specimen_description').value.trim(),
+        clinical_history:document.getElementById('f_clinical_history').value.trim(),
+        reason:getReasonValues(),surveillance_type:document.getElementById('f_surveillance_type').value,
+        surveillance_level:getSurveillanceLevelValue(),
+        surveillance_section:getSurveillanceSectionValue(),
+        purpose:document.getElementById('f_purpose').value.trim(),
+        test_request:getTestValues(),
+        section_assigned:sectionAssigned,
+        remarks:document.getElementById('f_remarks').value.trim(),
+        send_to_other_lab:sendToOtherLab,
+        referral_lab_name:getReferralLabValue(),
+        referral_tests:document.getElementById('f_referral_tests').value.trim(),
+        referral_description:document.getElementById('f_referral_description').value.trim(),
+        referral_handling:document.getElementById('f_referral_handling').value.trim(),
+        progress:getProgressValue(),
+        is_draft:isDraft,
+    };
+    let url='/api/samples',method='POST';
+    if(editingId){url=`/api/samples/${editingId}`;method='PUT';}
+    try{
+        const resp=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const data=await resp.json();
+        if(!resp.ok){showToast(data.error||'Error saving sample','error');return;}
+        showToast(editingId?'Sample updated successfully':'Sample registered successfully','success');
+        closeRegister();setTimeout(()=>location.reload(),800);
+    }catch(e){showToast('Network error','error');}
+}
+
+async function saveSampleAndContinue() {
+    const senderName = document.getElementById('f_sender_name').value.trim();
+    const sampleType = getSampleTypeValue();
+    if (!senderName || !sampleType) {
+        showToast('Please fill in at least Sender Name and Sample Type', 'error');
+        return;
+    }
+
+    const senderContactErr = validateContact(document.getElementById('f_sender_contact').value.trim(), 'Sender Contact');
+    const ownerContactErr  = validateContact(document.getElementById('f_owner_contact').value.trim(), 'Owner Contact');
+    if (senderContactErr) { showToast(senderContactErr, 'error'); return; }
+    if (ownerContactErr)  { showToast(ownerContactErr,  'error'); return; }
+
+    // Build payload — same as saveSample
+    const dateReceivedRaw = document.getElementById('f_date_received').value;
+    const dateReceived = dateReceivedRaw ? new Date(dateReceivedRaw).toISOString() : null;
+    let placeVal = document.getElementById('f_place_of_collection').value;
+    if (placeVal === 'Other') {
+        const ot = document.getElementById('f_place_of_collection_other').value.trim();
+        if (ot) placeVal = `Other: ${ot}`;
+    }
+    const sendToOtherLab = document.getElementById('f_send_to_other_lab').checked;
+    const sectionAssigned = document.getElementById('f_section_assigned').value || null;
+
+    const payload = {
+        sample_id: document.getElementById('f_sample_id').value.trim(),
+        origin: document.getElementById('f_origin').value,
+        date_received: dateReceived,
+        time_received: document.getElementById('f_time_received').value.trim() || null,
+        sender_name: senderName,
+        sender_contact: document.getElementById('f_sender_contact').value.trim(),
+        owner_name: document.getElementById('f_owner_name').value.trim(),
+        owner_contact: document.getElementById('f_owner_contact').value.trim(),
+        owner_email: document.getElementById('f_owner_email').value.trim(),
+        country: document.getElementById('f_country').value,
+        region: getRegionValue(),
+        mmda: getMMDAValue(),
+        town: document.getElementById('f_town').value.trim(),
+        place_of_collection: placeVal,
+        gps_address: document.getElementById('f_gps_address').value.trim(),
+        latitude: parseFloat(document.getElementById('f_latitude').value) || null,
+        longitude: parseFloat(document.getElementById('f_longitude').value) || null,
+        sample_type: getSampleTypeValue(),
+        num_samples: parseInt(document.getElementById('f_num_samples').value) || 1,
+        sample_temperature: parseFloat(document.getElementById('f_sample_temperature').value) || null,
+        sample_quality: document.getElementById('f_sample_quality').value.trim() || null,
+        date_collected: document.getElementById('f_date_collected').value || null,
+        time_collected: document.getElementById('f_time_collected').value || null,
+        sampling_plan: getSamplingPlanValue(),
+        pooled_sample: getPooledSampleValue(),
+        sample_descriptor: document.getElementById('f_sample_descriptor').value,
+        food_type: getFoodTypeValue() || null,
+        product_category: getProductCategoryValue(),
+        product_name: document.getElementById('f_product_name').value.trim(),
+        brand_name: document.getElementById('f_brand_name').value.trim(),
+        product_description: document.getElementById('f_product_description').value.trim(),
+        manufacturer: document.getElementById('f_manufacturer').value.trim(),
+        best_before_date: document.getElementById('f_best_before_date').value || null,
+        lot_number: document.getElementById('f_lot_number').value.trim(),
+        species: getSpeciesValue(),
+        total_stock: parseInt(document.getElementById('f_total_stock').value) || null,
+        age_stage: document.getElementById('f_age_stage').value.trim(),
+        farm_type: document.getElementById('f_farm_type').value.trim(),
+        specimen_description: document.getElementById('f_specimen_description').value.trim(),
+        clinical_history: document.getElementById('f_clinical_history').value.trim(),
+        reason: getReasonValues(),
+        surveillance_type: document.getElementById('f_surveillance_type').value,
+        surveillance_level: getSurveillanceLevelValue(),
+        surveillance_section: getSurveillanceSectionValue(),
+        purpose: document.getElementById('f_purpose').value.trim(),
+        test_request: getTestValues(),
+        section_assigned: sectionAssigned,
+        remarks: document.getElementById('f_remarks').value.trim(),
+        send_to_other_lab: sendToOtherLab,
+        referral_lab_name: getReferralLabValue(),
+        referral_tests: document.getElementById('f_referral_tests').value.trim(),
+        referral_description: document.getElementById('f_referral_description').value.trim(),
+        referral_handling: document.getElementById('f_referral_handling').value.trim(),
+        progress: getProgressValue(),
+        is_draft: false,
+    };
+
+    try {
+        const resp = await fetch('/api/samples', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok) { showToast(data.error || 'Error saving sample', 'error'); return; }
+
+        showToast('Sample saved — ready for next entry', 'success');
+
+        // Fetch next IDs and update only Serial No. and Lab ID
+        try {
+            const r = await fetch('/api/next-ids');
+            const d = await r.json();
+            document.getElementById('f_sn').value = d.sn;
+            document.getElementById('f_lab_id').value = d.lab_id;
+        } catch(e) {
+            console.error('Failed to fetch next IDs', e);
+        }
+
+        // Clear only Sample ID so user can enter a new one
+        document.getElementById('f_sample_id').value = '';
+
+        // Update recorded timestamp to now
+        document.getElementById('f_recorded_at').value = new Date().toLocaleString();
+
+        // Scroll modal back to top
+        document.querySelector('#registerModal .modal-body').scrollTop = 0;
+
+        // Update progress bar
+        updateProgressBar();
+
+    } catch(e) {
+        showToast('Network error', 'error');
+    }
+}
+
+/* ============================================================ EDIT */
+async function editSample(id){
+    try{
+        const r=await fetch(`/api/samples/${id}`);const s=await r.json();editingId=id;
+        document.getElementById('modalTitle').innerText=`Edit Sample — ${s.lab_id}`;
+        document.getElementById('modalSub').innerText='Modify the sample details below';
+        document.getElementById('draftBtn').style.display='none';
+        const set=(id,val)=>{const el=document.getElementById(id);if(el)el.value=val||'';};
+        set('f_sn',s.sn);set('f_lab_id',s.lab_id);set('f_sample_id',s.sample_id);
+        set('f_sender_name',s.sender_name);set('f_sender_contact',s.sender_contact);
+        set('f_owner_name',s.owner_name);set('f_owner_contact',s.owner_contact);set('f_owner_email',s.owner_email);
+        set('f_town',s.town);set('f_gps_address',s.gps_address);set('f_latitude',s.latitude);set('f_longitude',s.longitude);
+        set('f_num_samples',s.num_samples);set('f_remarks',s.remarks);set('f_origin',s.origin);
+        // ── NEW fields ──
+        set('f_time_received', s.time_received || '');
+        set('f_sample_quality', s.sample_quality || '');
+        if(s.food_type) setFoodType(s.food_type);
+        // Repopulate sample type dropdown filtered by origin, then restore saved value
+        if(s.origin) populateSampleTypeByOrigin(s.origin, s.sample_type);
+        else set('f_sample_type', s.sample_type);
+
+        // Restore "Others: ..." if applicable
+        if (s.sample_type && s.sample_type.startsWith('Others:')) {
+            document.getElementById('f_sample_type').value = 'Others';
+            document.getElementById('f_sample_type_other').value = s.sample_type.replace('Others:', '').trim();
+            document.getElementById('sampleTypeOtherGroup').style.display = '';
+        } else {
+            document.getElementById('sampleTypeOtherGroup').style.display = 'none';
+        }
+        set('f_sample_temperature',s.sample_temperature);
+        set('f_date_collected', s.date_collected ? s.date_collected.split('T')[0] : '');
+        set('f_time_collected', s.time_collected || '');
+        set('f_surveillance_type',s.surveillance_type);
+        set('f_purpose', s.purpose || '');
+        set('f_product_name',s.product_name);set('f_brand_name',s.brand_name);
+        set('f_product_description',s.product_description);set('f_manufacturer',s.manufacturer);
+        set('f_best_before_date',s.best_before_date?s.best_before_date.split('T')[0]:'');
+        set('f_lot_number',s.lot_number);if (s.product_category) {
+            if (s.product_category.startsWith('Other:')) {
+                document.getElementById('f_product_category').value = 'Other';
+                document.getElementById('f_product_category_other').value = s.product_category.replace('Other:', '').trim();
+                document.getElementById('productCategoryOtherGroup').style.display = '';
+            } else {
+                document.getElementById('f_product_category').value = s.product_category;
+            }
+        }
+        set('f_total_stock',s.total_stock);
+        set('f_age_stage',s.age_stage);set('f_farm_type',s.farm_type);
+        set('f_specimen_description',s.specimen_description);
+        set('f_clinical_history',s.clinical_history);
+        if(s.sampling_plan)setSamplingPlan(s.sampling_plan);
+        if(s.pooled_sample)setPooledSample(s.pooled_sample);
+        if(s.progress)setProgressValue(s.progress);
+        if(s.species)setSpeciesValue(s.species);
+        if(s.sample_descriptor){
+            setSampleDescriptor(s.sample_descriptor);
+            // Hide the manual chooser — descriptor is already known
+            document.getElementById('descriptorLabel').style.display = 'none';
+            document.getElementById('descriptorBtnRow').style.display = 'none';
+            // Show the correct auto-label banner
+            document.getElementById('productAutoLabel').style.display  = s.sample_descriptor === 'Product'  ? 'block' : 'none';
+            document.getElementById('specimenAutoLabel').style.display = s.sample_descriptor === 'Specimen' ? 'block' : 'none';
+        }
+        if(s.reason)setReasonValues(s.reason);
+        if(s.test_request)setTestValues(s.test_request);
+        if(s.surveillance_level)setSurveillanceLevelValue(s.surveillance_level);
+        if(s.surveillance_section)setSurveillanceSectionValue(s.surveillance_section);
+        if(s.place_of_collection){
+            if(s.place_of_collection.startsWith('Other:')){
+                document.getElementById('f_place_of_collection').value='Other';
+                document.getElementById('f_place_of_collection_other').value=s.place_of_collection.replace('Other:','').trim();
+                document.getElementById('placeOtherGroup').style.display='';
+            }else{document.getElementById('f_place_of_collection').value=s.place_of_collection;}
+        }
+        if(s.date_received)document.getElementById('f_date_received').value=s.date_received.split('T')[0];
+        document.getElementById('f_recorded_at').value=s.received_at?new Date(s.received_at).toLocaleString():'';
+        if(s.send_to_other_lab){
+            document.getElementById('f_send_to_other_lab').checked=true;
+            document.getElementById('sendToOtherLabDetails').style.display='';
+            if (s.referral_lab_name) {
+                if (s.referral_lab_name.startsWith('Other:')) {
+                    document.getElementById('f_referral_lab_name').value = 'Other';
+                    document.getElementById('f_referral_lab_name_other').value = s.referral_lab_name.replace('Other:', '').trim();
+                    document.getElementById('referralLabOtherGroup').style.display = '';
+                } else {
+                    document.getElementById('f_referral_lab_name').value = s.referral_lab_name;
+                }
+            }
+            set('f_referral_tests',s.referral_tests);
+            set('f_referral_description',s.referral_description);
+            set('f_referral_handling',s.referral_handling);
+        }
+        if(s.country){
+            document.getElementById('f_country').value=s.country;updateRegions();
+            if(REGION_MAP[s.country]){document.getElementById('f_region_select').value=s.region||'';syncRegionInput();}
+            else{document.getElementById('f_region').value=s.region||'';}
+            if(s.region&&MMDA_MAP[s.region]){updateMMDA();document.getElementById('f_mmda_select').value=s.mmda||'';syncMMDAInput();}
+            else if(s.mmda){document.getElementById('mmdaSelectGroup').style.display='none';document.getElementById('mmdaInputGroup').style.display='';document.getElementById('f_mmda').value=s.mmda;}
+        }
+        document.getElementById('registerModal').classList.add('show');
+    }catch(e){showToast('Failed to load sample','error');}
+}
+
+/* ============================================================ VIEW */
+function vRow(label,value,mono=false){
+    const v=(value!==null&&value!==undefined&&value!=='')?value:'—';
+    return `<div class="view-field"><div class="view-label">${label}</div><div class="view-value ${mono?'mono':''}">${v}</div></div>`;
+}
+async function viewSample(id){
+    try{
+        const r=await fetch(`/api/samples/${id}`);const s=await r.json();viewingId=id;
+        document.getElementById('viewModalSub').innerText=`${s.lab_id} · ${s.sample_id}`;
+        document.getElementById('viewEditBtn').onclick=()=>{closeView();editSample(id);};
+        const badge=(p)=>{const m={'Completed':'badge-completed','In Progress':'badge-progress','Rejected':'badge-rejected','On Hold':'badge-hold','Pending':'badge-pending'};return `<span class="badge ${m[p]||'badge-pending'}">${p||'Pending'}</span>`;};
+        let descHTML='';
+        if(s.sample_descriptor==='Product'){
+            descHTML=`<div class="form-section-title" style="margin:18px 0 12px;">Product Details</div><div class="view-grid">
+                ${vRow('Food Type', s.food_type)}
+                ${vRow('Product Category',s.product_category)}${vRow('Product Name',s.product_name)}${vRow('Brand Name',s.brand_name)}
+                ${vRow('Description',s.product_description)}${vRow('Manufacturer',s.manufacturer)}
+                ${vRow('Best Before / Batch Date',s.best_before_date?new Date(s.best_before_date).toLocaleDateString():'—')}
+                ${vRow('Code / Lot No.',s.lot_number,true)}</div>`;
+        }else if(s.sample_descriptor==='Specimen'){
+            descHTML=`<div class="form-section-title" style="margin:18px 0 12px;">Specimen Details</div><div class="view-grid">
+                ${vRow('Animal Species',s.species)}${vRow('Total Stock',s.total_stock,true)}${vRow('Age / Stage of Growth',s.age_stage)}
+                ${vRow('Type of Farm',s.farm_type)}
+                <div class="view-field view-full"><div class="view-label">Description of Specimen</div><div class="view-value">${s.specimen_description||'—'}</div></div>
+                <div class="view-field view-full"><div class="view-label">Clinical History</div><div class="view-value">${s.clinical_history||'—'}</div></div></div>`;
+        }
+        const referralHTML=s.send_to_other_lab?`<div class="form-section-title" style="margin:18px 0 12px;">Lab Referral Details</div>
+        <div class="view-grid">
+            ${vRow('Referring Lab',s.referral_lab_name)}${vRow('Tests Requested',s.referral_tests)}
+            <div class="view-field view-full"><div class="view-label">Description / Matrix</div><div class="view-value">${s.referral_description||'—'}</div></div>
+            <div class="view-field view-full"><div class="view-label">Special Handling</div><div class="view-value">${s.referral_handling||'—'}</div></div>
+        </div>`:'';
+        document.getElementById('viewBody').innerHTML=`
+        <div class="view-grid">
+            ${vRow('Serial No.',s.sn,true)}${vRow('Lab ID',s.lab_id,true)}${vRow('Sample ID',s.sample_id,true)}
+            ${vRow('Origin',s.origin)}${vRow('Sample Descriptor',s.sample_descriptor)}
+            ${vRow('Date Received',s.date_received?new Date(s.date_received).toLocaleDateString():'—')}
+            ${vRow('Time Received',s.time_received||'—',true)}
+            <div class="view-field"><div class="view-label">Status</div><div class="view-value">${badge(s.progress)}</div></div>
+        </div>
+        <div class="form-section-title" style="margin:18px 0 12px;">Sender Information</div>
+        <div class="view-grid">
+            ${vRow('Sender Name',s.sender_name)}${vRow('Sender Contact',s.sender_contact,true)}
+            ${vRow('Owner Name',s.owner_name)}${vRow('Owner Contact',s.owner_contact,true)}${vRow('Owner Email',s.owner_email)}
+        </div>
+        <div class="form-section-title" style="margin:18px 0 12px;">Collection Location</div>
+        <div class="view-grid">
+            ${vRow('Country',s.country)}${vRow('Region',s.region)}${vRow('MMDA',s.mmda)}${vRow('Town',s.town)}
+            ${vRow('Place of Collection',s.place_of_collection)}${vRow('GPS Address',s.gps_address,true)}
+            ${vRow('Latitude',s.latitude,true)}${vRow('Longitude',s.longitude,true)}
+        </div>
+        <div class="form-section-title" style="margin:18px 0 12px;">Sample Details</div>
+        <div class="view-grid">
+            ${vRow('Sample Type',s.sample_type)}${vRow('No. of Samples',s.num_samples,true)}
+            ${vRow('Sample Temperature (°C)',s.sample_temperature,true)}
+            ${vRow('Sample Quality',s.sample_quality)}
+            ${vRow('Date Collected',s.date_collected?new Date(s.date_collected).toLocaleDateString():'—')}
+            ${vRow('Time Collected',s.time_collected||'—',true)}
+            ${vRow('Sampling Plan',s.sampling_plan)}${vRow('Pooled Sample',s.pooled_sample)}
+        </div>
+        ${descHTML}
+        <div class="form-section-title" style="margin:18px 0 12px;">Reason for Examination</div>
+        <div class="view-grid">
+            ${vRow('Reason(s)',s.reason)}${vRow('Surveillance Type',s.surveillance_type)}
+            ${vRow('Surveillance Level',s.surveillance_level)}${vRow('Surveillance Section',s.surveillance_section)}
+            ${vRow('Purpose',s.purpose)}
+        </div>
+        <div class="form-section-title" style="margin:18px 0 12px;">Laboratory Tests Requested</div>
+        <div class="view-grid">
+            ${vRow('Test(s) Requested',s.test_request)}
+            ${vRow('Section Assigned',s.section_assigned)}
+        </div>
+        <div class="form-section-title" style="margin:18px 0 12px;">Additional Information</div>
+        <div class="view-grid">
+            <div class="view-field view-full"><div class="view-label">Remarks</div><div class="view-value">${s.remarks||'—'}</div></div>
+            <div class="view-field"><div class="view-label">Status</div><div class="view-value">${badge(s.progress)}</div></div>
+        </div>
+        ${referralHTML}
+        <div class="form-section-title" style="margin:18px 0 12px;">Timestamps</div>
+        <div class="view-grid">
+            ${vRow('Date Received',s.date_received?new Date(s.date_received).toLocaleDateString():'—')}
+            ${vRow('Time Received',s.time_received||'—',true)}
+            ${vRow('Received At',s.received_at?new Date(s.received_at).toLocaleString():'—')}
+            ${vRow('Work Started',s.work_started_at?new Date(s.work_started_at).toLocaleString():'—')}
+            ${vRow('Work Ended',s.work_ended_at?new Date(s.work_ended_at).toLocaleString():'—')}
+            ${vRow('Created At',s.created_at?new Date(s.created_at).toLocaleString():'—')}
+        </div>
+        ${s.audit_trails&&s.audit_trails.length?`<div class="form-section-title" style="margin:18px 0 12px;">Audit Trail</div><div style="display:flex;flex-direction:column;gap:6px;">${s.audit_trails.map(a=>`<div style="background:#0f1420;border:1px solid #1e2638;border-radius:6px;padding:10px 14px;display:flex;gap:14px;align-items:flex-start;"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#8892a4;white-space:nowrap;">${new Date(a.timestamp).toLocaleString()}</div><div style="flex:1;"><span style="font-size:11px;background:#1e2d45;color:#3498db;border-radius:3px;padding:1px 6px;font-weight:600;">${a.action}</span><span style="font-size:12px;color:#8892a4;margin-left:8px;">${a.detail||''}</span></div><div style="font-size:11px;color:#4a5568;">${a.user||''}</div></div>`).join('')}</div>`:''}`;
+        document.getElementById('viewModal').classList.add('show');
+    }catch(e){showToast('Failed to load sample','error');}
+}
+function closeView(){document.getElementById('viewModal').classList.remove('show');}
+
+/* ============================================================ DELETE */
+function confirmDelete(id,sampleId){deletingId=id;document.getElementById('deleteLabel').innerText=sampleId;document.getElementById('deleteModal').classList.add('show');}
+function closeDelete(){document.getElementById('deleteModal').classList.remove('show');}
+async function doDelete(){
+    if(!deletingId)return;
+    try{const r=await fetch(`/api/samples/${deletingId}`,{method:'DELETE'});
+        if(r.ok){showToast('Sample deleted','success');closeDelete();setTimeout(()=>location.reload(),800);}
+        else showToast('Delete failed','error');
+    }catch(e){showToast('Network error','error');}
+}
+
+/* SPECIES */
+(function () {
+  const speciesData = [
+    {"WHONET_Code":"amp","Description":"Amphibian"},{"WHONET_Code":"proa","Description":"Animal processed food products"},{"WHONET_Code":"bee","Description":"Bee"},{"WHONET_Code":"avi","Description":"Bird"},{"WHONET_Code":"bov","Description":"Bovine"},{"WHONET_Code":"buf","Description":"Buffalo"},{"WHONET_Code":"cam","Description":"Camel"},{"WHONET_Code":"cmd","Description":"Camelidae"},{"WHONET_Code":"can","Description":"Canine"},{"WHONET_Code":"cap","Description":"Caprine"},{"WHONET_Code":"cba","Description":"Carabao"},{"WHONET_Code":"cat","Description":"Cat"},{"WHONET_Code":"ctf","Description":"Catfish"},{"WHONET_Code":"ctl","Description":"Cattle"},{"WHONET_Code":"cer","Description":"Cervidae"},{"WHONET_Code":"chi","Description":"Chicken"},{"WHONET_Code":"bro","Description":"Chicken, broiler"},{"WHONET_Code":"lay","Description":"Chicken, layer"},{"WHONET_Code":"clm","Description":"Clam"},{"WHONET_Code":"crb","Description":"Crab"},{"WHONET_Code":"cru","Description":"Crustacean"},{"WHONET_Code":"dog","Description":"Dog"},{"WHONET_Code":"don","Description":"Donkey"},{"WHONET_Code":"duc","Description":"Duck"},{"WHONET_Code":"equ","Description":"Equine"},{"WHONET_Code":"fal","Description":"Falcon"},{"WHONET_Code":"fel","Description":"Feline"},{"WHONET_Code":"fis","Description":"Fish"},{"WHONET_Code":"fci","Description":"Fish (Cichlids)"},{"WHONET_Code":"fcy","Description":"Fish (Cyprinids)"},{"WHONET_Code":"fma","Description":"Fish (Marine)"},{"WHONET_Code":"fsa","Description":"Fish (Salmonids)"},{"WHONET_Code":"fsi","Description":"Fish (Siluriformes)"},{"WHONET_Code":"goa","Description":"Goat"},{"WHONET_Code":"goo","Description":"Goose"},{"WHONET_Code":"har","Description":"Hare"},{"WHONET_Code":"hin","Description":"Hinny"},{"WHONET_Code":"hor","Description":"Horse"},{"WHONET_Code":"hum","Description":"Human"},{"WHONET_Code":"ins","Description":"Insect"},{"WHONET_Code":"inv","Description":"Invertebrate"},{"WHONET_Code":"liz","Description":"Lizard"},{"WHONET_Code":"lob","Description":"Lobster"},{"WHONET_Code":"mah","Description":"Mahseer"},{"WHONET_Code":"mam","Description":"Mammal"},{"WHONET_Code":"mol","Description":"Mollusc"},{"WHONET_Code":"mul","Description":"Mule"},{"WHONET_Code":"oth","Description":"Other"},{"WHONET_Code":"oaa","Description":"Other aquatic food-producing animals"},{"WHONET_Code":"oanf","Description":"Other aquatic non-food-producing animals"},{"WHONET_Code":"opo","Description":"Other commercial poultry"},{"WHONET_Code":"ota","Description":"Other terrestrial food-producing animals"},{"WHONET_Code":"otnf","Description":"Other terrestrial non-food-producing animals"},{"WHONET_Code":"ovi","Description":"Ovine"},{"WHONET_Code":"pib","Description":"Pigs (Backyard)"},{"WHONET_Code":"pic","Description":"Pigs (Commercial)"},{"WHONET_Code":"prop","Description":"Plant food products"},{"WHONET_Code":"pob","Description":"Poultry (Backyard)"},{"WHONET_Code":"pri","Description":"Primate"},{"WHONET_Code":"rab","Description":"Rabbit"},{"WHONET_Code":"rei","Description":"Reindeer"},{"WHONET_Code":"rep","Description":"Reptile"},{"WHONET_Code":"sal","Description":"Salmon"},{"WHONET_Code":"sca","Description":"Scallop"},{"WHONET_Code":"she","Description":"Sheep"},{"WHONET_Code":"shg","Description":"Sheep and goats (mixed flocks)"},{"WHONET_Code":"shl","Description":"Shellfish"},{"WHONET_Code":"shr","Description":"Shrimp"},{"WHONET_Code":"sna","Description":"Snake"},{"WHONET_Code":"por","Description":"Swine"},{"WHONET_Code":"til","Description":"Tilapia"},{"WHONET_Code":"tor","Description":"Tortoise"},{"WHONET_Code":"tro","Description":"Trout"},{"WHONET_Code":"tur","Description":"Turkey"},{"WHONET_Code":"tut","Description":"Turtle"},{"WHONET_Code":"wbu","Description":"Water buffalo"}
+  ];
+
+  const groups = [
+    { label: "Canine",              codes: ["can","dog"] },
+    { label: "Feline",              codes: ["fel","cat"] },
+    { label: "Cattle / Bovine",     codes: ["bov","ctl","buf","wbu","cba"] },
+    { label: "Small Ruminants",     codes: ["ovi","she","cap","goa","shg"] },
+    { label: "Swine",               codes: ["por","pib","pic"] },
+    { label: "Equine",              codes: ["equ","hor","don","mul","hin"] },
+    { label: "Camelid",             codes: ["cam","cmd"] },
+    { label: "Poultry",             codes: ["avi","chi","bro","lay","duc","goo","tur","fal","opo","pob"] },
+    { label: "Aquatic",             codes: ["fis","fci","fcy","fma","fsa","fsi","til","ctf","sal","tro","shr","clm","crb","cru","lob","sca","shl","mah","mol","oaa","oanf"] },
+    { label: "Lagomorph",           codes: ["rab","har"] },
+    { label: "Reptile / Amphibian", codes: ["rep","liz","sna","tor","tut","amp"] },
+    { label: "Wildlife",            codes: ["pri","cer","rei","bee","ins","inv","mam"] },
+    { label: "Human",               codes: ["hum"] },
+    { label: "Food Products",       codes: ["proa","prop"] },
+    { label: "Other",               codes: ["oth","ota","otnf"] }
+  ];
+
+  const OTHER_CODES = new Set(["oth", "ota", "otnf"]);
+
+  const lookup = {};
+  speciesData.forEach(s => { lookup[s.WHONET_Code] = s.Description; });
+
+  const sel = document.getElementById("f_species");
+  const otherGroup = document.getElementById("f_species_other_group");
+  const otherInput = document.getElementById("f_species_other");
+
+  // Blank default option
+  const blank = document.createElement("option");
+  blank.value = ""; blank.textContent = "Select species…";
+  sel.appendChild(blank);
+
+  // Build grouped options
+  groups.forEach(g => {
+    const og = document.createElement("optgroup");
+    og.label = g.label;
+    g.codes.forEach(code => {
+      if (!lookup[code]) return;
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = lookup[code];
+      og.appendChild(opt);
+    });
+    if (og.children.length) sel.appendChild(og);
+  });
+
+  // Toggle "specify" field for Other variants
+  sel.addEventListener("change", function () {
+    const isOther = OTHER_CODES.has(this.value);
+    otherGroup.style.display = isOther ? "block" : "none";
+    if (!isOther) otherInput.value = "";
+  });
+})();
+
+
+/* 
+   PROGRESS BAR
+== */
+const REQUIRED_FIELDS_FOR_PROGRESS = [
+    // Always required
+    { id: 'f_date_received',     type: 'input' },
+    { id: 'f_time_received',     type: 'input' },
+    { id: 'f_country',           type: 'select' },
+    { id: 'f_town',              type: 'input' },
+    { id: 'f_place_of_collection', type: 'select' },
+    { id: 'f_sample_temperature',type: 'input' },
+    { id: 'f_sample_quality',    type: 'input' },
+    { id: 'f_date_collected',    type: 'input' },
+    { id: 'f_time_collected',    type: 'input' },
+    { id: 'f_surveillance_type', type: 'select' },
+    { id: 'f_surveillance_level',type: 'select' },
+    { id: 'f_surveillance_section', type: 'select' },
+    { id: 'f_purpose',           type: 'input' },
+    // Checkbox groups (custom check)
+    { id: 'reason_checkboxes',   type: 'checkbox-group' },
+    { id: 'test_request_checkboxes', type: 'checkbox-group' },
+];
+
+const CONDITIONAL_FIELDS = [
+    // Product
+    { id: 'f_product_category',    type: 'select',   condition: () => document.getElementById('f_sample_descriptor').value === 'Product' },
+    { id: 'f_product_description', type: 'input',    condition: () => document.getElementById('f_sample_descriptor').value === 'Product' },
+    // Specimen
+    { id: 'f_species',             type: 'select',   condition: () => document.getElementById('f_sample_descriptor').value === 'Specimen' },
+    { id: 'f_specimen_description',type: 'textarea', condition: () => document.getElementById('f_sample_descriptor').value === 'Specimen' },
+    // Region & MMDA — required once country is set
+    { id: 'f_region',              type: 'region',   condition: () => !!document.getElementById('f_country').value },
+    { id: 'f_mmda',                type: 'mmda',     condition: () => !!document.getElementById('f_country').value },
+];
+
+function getRegionFilled() {
+    const selGrp = document.getElementById('regionSelectGroup');
+    if (selGrp && selGrp.style.display !== 'none') {
+        return !!document.getElementById('f_region_select').value;
+    }
+    return !!document.getElementById('f_region').value.trim();
+}
+
+function getMMDAFilled() {
+    const selGrp = document.getElementById('mmdaSelectGroup');
+    if (selGrp && selGrp.style.display !== 'none') {
+        return !!document.getElementById('f_mmda_select').value;
+    }
+    return !!document.getElementById('f_mmda').value.trim();
+}
+
+function isFieldFilled(field) {
+    if (field.type === 'checkbox-group') {
+        return !!document.querySelector(`#${field.id} input:checked`);
+    }
+    if (field.type === 'region') return getRegionFilled();
+    if (field.type === 'mmda')   return getMMDAFilled();
+    const el = document.getElementById(field.id);
+    if (!el) return false;
+    return !!el.value.trim();
+}
+
+function updateProgressBar() {
+    const allFields = [
+        ...REQUIRED_FIELDS_FOR_PROGRESS,
+        ...CONDITIONAL_FIELDS.filter(f => f.condition()),
+    ];
+    const total   = allFields.length;
+    const filled  = allFields.filter(f => isFieldFilled(f)).length;
+    const pct     = total > 0 ? Math.round((filled / total) * 100) : 0;
+
+    document.getElementById('progressBar').style.width  = pct + '%';
+    document.getElementById('progressLabel').textContent = `${pct}% complete`;
+
+    // Colour shifts green when complete
+    const bar = document.getElementById('progressBar');
+    if (pct === 100) {
+        bar.style.background = 'linear-gradient(90deg,#2ecc71,#27ae60)';
+    } else if (pct >= 60) {
+        bar.style.background = 'linear-gradient(90deg,#f39c12,#2ecc71)';
+    } else {
+        bar.style.background = 'linear-gradient(90deg,#3498db,#2ecc71)';
+    }
+}
+
+function validateContact(value, fieldLabel) {
+    if (!value) return null; // optional field, empty is fine
+    const digits = value.replace(/[\s\-+]/g, '');
+    if (!/^\d+$/.test(digits)) {
+        return `${fieldLabel} must contain numbers only`;
+    }
+    if (digits.length < 10 || digits.length > 15) {
+        return `${fieldLabel} must be between 10 and 15 digits`;
+    }
+    return null;
+}
+
+
+function isSamplePrintReady(s) {
+    const missing = [];
+
+    if (!s.date_received)        missing.push('Date Received');
+    if (!s.time_received)        missing.push('Time Received');
+    if (!s.country)              missing.push('Country');
+    if (!s.region)               missing.push('Region');
+    if (!s.mmda)                 missing.push('MMDA');
+    if (!s.town)                 missing.push('Town');
+    if (!s.place_of_collection)  missing.push('Place of Collection');
+    if (!s.sample_temperature && s.sample_temperature !== 0) missing.push('Sample Temperature');
+    if (!s.sample_quality)       missing.push('Sample Quality');
+    if (!s.date_collected)       missing.push('Date Collected');
+    if (!s.time_collected)       missing.push('Time Collected');
+    if (!s.reason)               missing.push('Reason for Examination');
+    if (!s.surveillance_type)    missing.push('Surveillance Type');
+    if (!s.surveillance_level)   missing.push('Level of Surveillance');
+    if (!s.surveillance_section) missing.push('Surveillance Section');
+    if (!s.purpose)              missing.push('Purpose');
+    if (!s.test_request)         missing.push('Laboratory Tests Requested');
+
+    // Conditional — Product
+    if (s.sample_descriptor === 'Product') {
+        if (!s.product_category)    missing.push('Product Category');
+        if (!s.product_description) missing.push('Product Description');
+    }
+
+    // Conditional — Specimen
+    if (s.sample_descriptor === 'Specimen') {
+        if (!s.species)              missing.push('Animal Species');
+        if (!s.specimen_description) missing.push('Description of Specimen');
+    }
+
+    return missing;
+}
+
+
+/* PRINT */
+async function printSample(id){
+    try{
+        const r=await fetch(`/api/samples/${id}`);const s=await r.json();
+
+        // Block print if required fields are missing
+        const missing = isSamplePrintReady(s);
+        if (missing.length > 0) {
+            showToast(`Cannot print — ${missing.length} required field(s) missing: ${missing.slice(0,3).join(', ')}${missing.length > 3 ? '…' : ''}`, 'error');
+            return;
+        }
+        const w=window.open('','_blank');
+        const row=(label,val)=>`<tr><td class="lbl">${label}</td><td class="val">${val||'—'}</td></tr>`;
+        const section=(title,rows)=>`<div class="section"><div class="section-title">${title}</div><table>${rows}</table></div>`;
+        let descSection='';
+        if(s.sample_descriptor==='Product'){
+            descSection=section('Product Details',
+                row('Food Type',s.food_type)+
+                row('Product Category',s.product_category)+
+                row('Product Name',s.product_name)+row('Brand Name',s.brand_name)+
+                row('Description',s.product_description)+row('Manufacturer',s.manufacturer)+
+                row('Best Before / Batch Date',s.best_before_date?new Date(s.best_before_date).toLocaleDateString():'—')+
+                row('Code / Lot No.',s.lot_number));
+        }else if(s.sample_descriptor==='Specimen'){
+            descSection=section('Specimen Details',
+                row('Animal Species',s.species)+row('Total Stock',s.total_stock)+
+                row('Age / Stage',s.age_stage)+row('Farm Type',s.farm_type)+
+                row('Description',s.specimen_description)+row('Clinical History',s.clinical_history));
+        }
+        const col1=`
+            ${section('Identification',
+                row('Serial No.',s.sn)+row('Lab ID',s.lab_id)+row('Sample ID',s.sample_id)+
+                row('Origin',s.origin)+
+                row('Date Received',s.date_received?new Date(s.date_received).toLocaleDateString():'—')+
+                row('Time Received',s.time_received||'—'))}
+            ${section('Client Information',
+                row('Sender Name',s.sender_name)+row('Sender Contact',s.sender_contact)+
+                row('Owner Name',s.owner_name)+row('Owner Contact',s.owner_contact)+row('Contact Email',s.owner_email))}
+            ${section('Location Information',
+                row('Country',s.country)+row('Region',s.region)+row('MMDA',s.mmda)+row('Town',s.town)+
+                row('Place of Collection',s.place_of_collection)+row('GPS Address',s.gps_address)+
+                row('Latitude',s.latitude)+row('Longitude',s.longitude))}
+            ${section('Laboratory Tests Requested',
+                row('Test(s) Requested',s.test_request)+
+                row('Section Assigned',s.section_assigned))}`;
+        const col2=`
+            ${section('Sample Details',
+                row('Sample Type',s.sample_type)+row('No. of Samples',s.num_samples)+
+                row('Sample Description',s.sample_descriptor)+
+                row('Sample Temperature (°C)',s.sample_temperature)+
+                row('Sample Quality',s.sample_quality)+
+                row('Date Collected',s.date_collected?new Date(s.date_collected).toLocaleDateString():'—')+
+                row('Time Collected',s.time_collected||'—')+
+                row('Sampling Plan',s.sampling_plan)+row('Pooled Sample',s.pooled_sample))}
+            ${descSection}
+            ${section('Reason for Examination',
+                row('Reason(s)',s.reason)+row('Surveillance Type',s.surveillance_type)+
+                row('Surveillance Level',s.surveillance_level)+row('Surveillance Section',s.surveillance_section)+
+                row('Purpose',s.purpose))}
+            ${section('Additional Information',
+                row('Remarks',s.remarks)+
+                row('Status',s.progress)+
+                row('Received By', 'Lovelace Darko Adu')
+            )}`;
+        w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Sample — ${s.lab_id}</title>
+        <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:'Times New Roman',Times,serif;color:#111;background:#fff;padding:10px 14px 30px;font-size:9.5px;}.header-img{width:100%;max-height:90px;object-fit:contain;object-position:center;display:block;margin-bottom:14px;}.lab-id-banner{text-align:center;margin-bottom:16px;padding:10px 0 12px;border-top:2px solid #000;border-bottom:2px solid #000;}.lab-id-banner .lab-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#666;margin-bottom:2px;}.lab-id-banner .lab-value{font-family:'Times New Roman',Times,serif;font-size:15px;font-weight:700;color:#000;letter-spacing:.04em;}.lab-id-banner .lab-meta{font-size:10px;color:#888;margin-top:3px;}.columns{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start;}.section{margin-bottom:10px;break-inside:avoid;}.section-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#000;background:#eef4fc;padding:4px 8px;border-left:3px solid #000;margin-bottom:0;}table{width:100%;border-collapse:collapse;margin-bottom:0;border:1px solid #e8edf3;border-top:none;}tr{border-bottom:1px solid #f0f0f0;}tr:last-child{border-bottom:none;}tr:nth-child(even){background:#fafbfc;}td{padding:3px 7px;vertical-align:top;line-height:1.4;}td.lbl{width:42%;color:#555;font-weight:500;font-size:10px;white-space:nowrap;}td.val{color:#111;font-size:10px;word-break:break-word;}.footer{margin-top:16px;padding-top:8px;border-top:2px solid #000;font-size:9px;color:#000;line-height:1.8;text-align:center;}@media print{body{padding:6px 10px;}@page{margin:4mm;size:A4 portrait;}}</style></head>
+        <body><img class="header-img" src="/static/images/header.png" alt="Letterhead">
+        <div class="lab-id-banner"><div class="lab-label">Laboratory Identification Number</div><div class="lab-value">${s.lab_id}</div><div class="lab-meta">Sample ID: ${s.sample_id} &nbsp;|&nbsp; Printed: ${new Date().toLocaleString()}</div></div>
+        <div class="columns"><div class="col">${col1}</div><div class="col">${col2}</div></div>
+        <div class="review-section" style="margin-top:14px;break-inside:avoid;">
+            <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#000;background:#eef4fc;padding:4px 8px;border-left:3px solid #000;margin-bottom:0;">Review</div>
+            <table style="width:100%;border-collapse:collapse;border:1px solid #e8edf3;border-top:none;">
+                <tr style="border-bottom:1px solid #f0f0f0;">
+                    <td style="width:30%;color:#555;font-weight:500;font-size:10px;padding:3px 7px;white-space:nowrap;">Reviewed By:</td>
+                        <td style="font-size:10px;padding:3px 7px;border-bottom:1px solid #ccc;min-width:200px;">&nbsp;</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="width:30%;color:#555;font-weight:500;font-size:10px;padding:3px 7px;white-space:nowrap;">Comments:</td>
+                        <td style="font-size:10px;padding:3px 7px;border-bottom:1px solid #ccc;min-height:40px;">&nbsp;<br>&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td style="width:30%;color:#555;font-weight:500;font-size:10px;padding:3px 7px;white-space:nowrap;">Date:</td>
+                        <td style="font-size:10px;padding:3px 7px;border-bottom:1px solid #ccc;">&nbsp;</td>
+                </tr>
+            </table>
+        </div>
+        <div class="footer">
+            <div><strong>Address:</strong> Veterinary Services Directorate, Post Office, P. O. Box M 161, Ministries - Accra, Ghana</div>
+            <div><strong>Ghana Post Address:</strong> GL-005-6899</div>
+            <div><strong>Email:</strong> nationalfoodsafetylab@gmail.com; qa.nfsamrlab@gmail.com</div>
+            <div><strong>Contact:</strong> +233-55-333-9667; +233-27-983-7715</div>
+        </div>
+        <script>window.onload=()=>{ window.print(); }<\/script></body></html>`);
+        w.document.close();
+    }catch(e){ showToast('Failed to load sample for print','error'); }
+}
+
+/*  INIT */
+document.addEventListener('DOMContentLoaded', () => {
+    buildDynamicFilterOptions();
+    loadLookups();
+
+    // Progress bar — listen on all relevant inputs
+    const progressTargets = [
+        'f_date_received','f_time_received','f_country','f_town','f_place_of_collection',
+        'f_sample_temperature','f_sample_quality','f_date_collected','f_time_collected',
+        'f_surveillance_type','f_surveillance_level','f_surveillance_section','f_purpose',
+        'f_product_category','f_product_description','f_species','f_specimen_description',
+        'f_region','f_region_select','f_mmda','f_mmda_select',
+    ];
+    progressTargets.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', updateProgressBar);
+        if (el) el.addEventListener('input',  updateProgressBar);
+    });
+    // Checkbox groups need delegation
+    document.getElementById('reason_checkboxes')?.addEventListener('change', updateProgressBar);
+    document.getElementById('test_request_checkboxes')?.addEventListener('change', updateProgressBar);
+});
+
+['registerModal','viewModal','deleteModal'].forEach(id=>{
+    document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+});
+</script>
+{% endblock %}

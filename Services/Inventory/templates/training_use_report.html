@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+
+{% block title %}Training Use Report{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-mortarboard"></i> Training Use Report
+    </h1>
+    <div>
+        <button class="btn btn-success" onclick="exportToExcel()">
+            <i class="bi bi-file-earmark-excel"></i> Export to Excel
+        </button>
+        <!-- <button class="btn btn-danger" onclick="exportToPDF()">
+            <i class="bi bi-file-earmark-pdf"></i> Export to PDF
+        </button> -->
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Items Used for Training Purposes</h5>
+            <span class="badge bg-light text-primary">Total: {{ training_items|length }}</span>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if training_items %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="trainingTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Brand</th>
+                        <th>Lot No</th>
+                        <th>Batch No</th>
+                        <th>Expiry Date</th>
+                        <th>Quantity</th>
+                        <th>Unit</th>
+                        <th>Date Marked</th>
+                        <th>Marked By</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in training_items %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ item.ProductName }}</strong></td>
+                        <td>{{ item.CategoryName or '-' }}</td>
+                        <td>{{ item.BrandName or '-' }}</td>
+                        <td>{{ item.LotNumber or '-' }}</td>
+                        <td>{{ item.BatchNumber or '-' }}</td>
+                        <td>{{ item.ExpiryDate.strftime('%Y-%m-%d') if item.ExpiryDate else '-' }}</td>
+                        <td>
+                            {% if item.Quantity is not none %}
+                                {% set qty_display = item.Quantity|int if item.Quantity == item.Quantity|int else "%.2f"|format(item.Quantity) %}
+                                {{ qty_display }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </td>
+                        <td>{{ item.Unit or '-' }}</td>
+                        <td>{{ item.DateMarked.strftime('%Y-%m-%d %H:%M') if item.DateMarked else '-' }}</td>
+                        <td>{{ item.MarkedBy or '-' }}</td>
+                        <td><small>{{ item.Notes or '-' }}</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 3rem; color: #bdc3c7;"></i>
+            <h5 class="mt-3 text-muted">No Training Use Records</h5>
+            <p class="text-muted">No items have been marked for training use yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- SheetJS Library for Excel Export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- jsPDF for PDF Export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+    function exportToExcel() {
+        try {
+            // Get the table
+            const table = document.getElementById('trainingTable');
+            
+            if (!table) {
+                alert('No data to export');
+                return;
+            }
+            
+            // Create a new workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Convert table to worksheet
+            const ws = XLSX.utils.table_to_sheet(table);
+            
+            // Set column widths
+            const colWidths = [
+                { wch: 5 },   // #
+                { wch: 30 },  // Item Name
+                { wch: 15 },  // Category
+                { wch: 15 },  // Brand
+                { wch: 15 },  // Lot No
+                { wch: 15 },  // Batch No
+                { wch: 12 },  // Expiry Date
+                { wch: 10 },  // Quantity
+                { wch: 8 },   // Unit
+                { wch: 18 },  // Date Marked
+                { wch: 15 },  // Marked By
+                { wch: 30 }   // Notes
+            ];
+            ws['!cols'] = colWidths;
+            
+            // Add worksheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'Training Use Report');
+            
+            // Generate filename with current date
+            const date = new Date().toISOString().split('T')[0];
+            const filename = `Training_Use_Report_${date}.xlsx`;
+            
+            // Save the file
+            XLSX.writeFile(wb, filename);
+            
+            console.log('Excel file exported successfully');
+        } catch (error) {
+            console.error('Error exporting to Excel:', error);
+            alert('Error exporting to Excel: ' + error.message);
+        }
+    }
+    
+    function exportToPDF() {
+        try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'mm', 'a4'); // Landscape orientation
+            
+            // Add title
+            doc.setFontSize(18);
+            doc.setTextColor(13, 110, 253);
+            doc.text('Training Use Report', 14, 15);
+            
+            // Add metadata
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 22);
+            doc.text(`Total Items: {{ training_items|length }}`, 14, 28);
+            
+            // Get table element
+            const table = document.getElementById('trainingTable');
+            
+            if (!table) {
+                alert('No data to export');
+                return;
+            }
+            
+            // Extract table data
+            const headers = [];
+            const rows = [];
+            
+            // Get headers
+            const headerCells = table.querySelectorAll('thead th');
+            headerCells.forEach(cell => {
+                headers.push(cell.textContent.trim());
+            });
+            
+            // Get rows
+            const bodyRows = table.querySelectorAll('tbody tr');
+            bodyRows.forEach(row => {
+                const rowData = [];
+                const cells = row.querySelectorAll('td');
+                cells.forEach(cell => {
+                    rowData.push(cell.textContent.trim());
+                });
+                rows.push(rowData);
+            });
+            
+            // Generate table
+            doc.autoTable({
+                head: [headers],
+                body: rows,
+                startY: 35,
+                theme: 'grid',
+                headStyles: { 
+                    fillColor: [13, 110, 253],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    halign: 'center'
+                },
+                styles: { 
+                    fontSize: 8,
+                    cellPadding: 2
+                },
+                columnStyles: {
+                    0: { halign: 'center', cellWidth: 10 },  // #
+                    1: { cellWidth: 40 },  // Item Name
+                    2: { cellWidth: 25 },  // Category
+                    3: { cellWidth: 25 },  // Brand
+                    7: { halign: 'right' }, // Quantity
+                },
+                margin: { top: 35, left: 14, right: 14 }
+            });
+            
+            // Generate filename with current date
+            const date = new Date().toISOString().split('T')[0];
+            const filename = `Training_Use_Report_${date}.pdf`;
+            
+            // Save the PDF
+            doc.save(filename);
+            
+            console.log('PDF file exported successfully');
+        } catch (error) {
+            console.error('Error exporting to PDF:', error);
+            alert('Error exporting to PDF: ' + error.message);
+        }
+    }
+</script>
+
+<style>
+    .table-responsive {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    
+    .table-responsive::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    
+    .table-responsive::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+    
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+    
+    .table-responsive::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+    
+    .table thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa;
+        z-index: 10;
+        box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn {
+        margin-left: 0.5rem;
+    }
+</style>
+{% endblock %}

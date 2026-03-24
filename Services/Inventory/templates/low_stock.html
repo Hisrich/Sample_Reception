@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Low Stock Items{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="page-title"><i class="fas fa-exclamation-circle"></i> Low Stock Items</h2>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card card-hover bg-gradient">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Total Low Stock Items</h6>
+                    <h3 class="text-danger">{{ low_stock_items|length }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card card-hover">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Critical Items</h6>
+                    <h3 class="text-danger">{{ low_stock_items|selectattr('Quantity', 'equalto', 0)|list|length }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Items Table -->
+    {% if low_stock_items %}
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="fas fa-warehouse"></i> Items Below Minimum Quantity</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Current Qty</th>
+                            <th>Minimum Qty</th>
+                            <th>Unit</th>
+                            <th>Status</th>
+                            <th>Expiry Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in low_stock_items %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.ProductName }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ item.category }}</span>
+                            </td>
+                            <td>
+                                <strong class="{% if item.Quantity == 0 %}text-danger{% elif item.Quantity <= item.MinimumQuantity / 2 %}text-warning{% endif %}">
+                                    {{ item.Quantity }}
+                                </strong>
+                            </td>
+                            <td>{{ item.MinimumQuantity }}</td>
+                            <td>{{ item.Unit }}</td>
+                            <td>
+                                {% if item.Quantity == 0 %}
+                                    <span class="badge bg-danger"><i class="fas fa-times"></i> Out of Stock</span>
+                                {% elif item.Quantity <= item.MinimumQuantity / 2 %}
+                                    <span class="badge bg-warning"><i class="fas fa-exclamation-triangle"></i> Critical</span>
+                                {% else %}
+                                    <span class="badge bg-warning"><i class="fas fa-info-circle"></i> Low Stock</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.ExpiryDate != 'N/A' %}
+                                    <small>{{ item.ExpiryDate }}</small>
+                                {% else %}
+                                    <small class="text-muted">No expiry</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/product/{{ item.ProductID }}" class="btn btn-sm btn-primary" title="View Details">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                <a href="/product/{{ item.ProductID }}/edit" class="btn btn-sm btn-warning" title="Edit Product">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                <a href="/product/new?product_id={{ item.ProductID }}" class="btn btn-sm btn-success" title="Receive Stock">
+                                    <i class="fas fa-plus"></i> Receive
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-success" role="alert">
+        <i class="fas fa-check-circle"></i> <strong>Great!</strong> All items are above their minimum quantity thresholds.
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .card-hover {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .bg-gradient {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        color: white;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+
+{% block title %}Email Configuration — NFSL{% endblock %}
+{% block breadcrumb %}Email Configuration{% endblock %}
+
+{% block content %}
+
+<div class="ph">
+    <div>
+        <div class="ph-title">Email Configuration</div>
+    </div>
+    {% if config and config.smtp_host %}
+    <div style="display:flex; align-items:center; gap:8px;
+                background:var(--g5); border:1px solid var(--g4);
+                padding:8px 16px; border-radius:20px;
+                font-size:12px; font-weight:600; color:var(--g1);">
+        <div class="sys-pip"></div>
+        Email Configured &amp; Active
+    </div>
+    {% endif %}
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 340px; gap:24px; align-items:start;">
+
+    <!-- ── LEFT: Config Form ── -->
+    <div>
+
+        <!-- SMTP Settings -->
+        <div class="table-wrap" style="margin-bottom:20px;">
+            <div class="table-header">
+                <span class="table-title">SMTP Server Settings</span>
+            </div>
+            <div style="padding:26px;">
+                <div class="form-section">
+                    <div class="form-section-title">Server Connection</div>
+                    <div class="form-grid">
+                        <div class="form-group form-full">
+                            <label class="form-label">SMTP Host <span class="req">*</span></label>
+                            <input class="form-control" id="smtp_host" type="text"
+                                   value="{{ config.smtp_host or '' }}"
+                                   placeholder="e.g. smtp.gmail.com, smtp.office365.com">
+                            <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+                                Common hosts: smtp.gmail.com · smtp.office365.com · smtp-mail.outlook.com
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">SMTP Port <span class="req">*</span></label>
+                            <input class="form-control" id="smtp_port" type="number"
+                                   value="{{ config.smtp_port or 587 }}"
+                                   placeholder="587">
+                            <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+                                587 for TLS · 465 for SSL
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Encryption</label>
+                            <select class="form-control" id="use_tls">
+                                <option value="true"  {% if not config or config.use_tls %}selected{% endif %}>TLS (Recommended)</option>
+                                <option value="false" {% if config and not config.use_tls %}selected{% endif %}>None / SSL</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-section-title">Authentication</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">SMTP Username <span class="req">*</span></label>
+                            <input class="form-control" id="smtp_user" type="text"
+                                   value="{{ config.smtp_user or '' }}"
+                                   placeholder="e.g. yourname@gmail.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">SMTP Password</label>
+                            <input class="form-control" id="smtp_pass" type="password"
+                                   placeholder="{{ '••••••••  (leave blank to keep current)' if config and config.smtp_host else 'App password or email password' }}">
+                            <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+                                Gmail users: use an
+                                <a href="https://support.google.com/accounts/answer/185833" target="_blank"
+                                   style="color:var(--g1);">App Password</a>
+                                {% if config and config.smtp_host %} · Leave blank to keep current{% endif %}
+                            </div>
+                        </div>
+                        <div class="form-group form-full">
+                            <label class="form-label">From Email Address <span class="req">*</span></label>
+                            <input class="form-control" id="from_email" type="email"
+                                   value="{{ config.from_email or '' }}"
+                                   placeholder="e.g. nfsl-lab@lab.gh">
+                            <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+                                This address will appear as the sender on all outgoing emails.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Notification Recipients ── -->
+                <div class="form-section">
+                    <div class="form-section-title">Notification Recipients</div>
+                    <div class="form-grid">
+                        <div class="form-group form-full">
+                            <label class="form-label">
+                                Recipient Email Addresses <span class="req">*</span>
+                            </label>
+                            <textarea class="form-control" id="notification_emails"
+                                      rows="3"
+                                      placeholder="e.g. lab@nfsl.gh, manager@nfsl.gh"
+                                      style="resize:vertical; font-family:'DM Mono',monospace; font-size:13px;">{{ config.notification_emails or '' }}</textarea>
+                            <div style="font-size:11px; color:var(--muted); margin-top:5px;">
+                                Separate multiple addresses with commas.
+                                These addresses receive a notification email every time a new sample is registered.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div style="display:flex; gap:10px; flex-wrap:wrap; padding-top:8px;">
+                    <button class="btn btn-pr" onclick="saveConfig()">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M2 1a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1V4.414A1 1 0 0014.707 3.707l-2.414-2.414A1 1 0 0011.586 1H2zm6 11a2 2 0 110-4 2 2 0 010 4zm3-8a1 1 0 01-1 1H4a1 1 0 01-1-1V3h8v1z"/>
+                        </svg>
+                        Save Configuration
+                    </button>
+                    <button class="btn btn-gh" onclick="openTestModal()">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M15.964.686a.5.5 0 00-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 00-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 00.886-.083l6-15Zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 00-.154-.154l-.338-.215 7.494-7.494 1.178-.471-.47 1.178Z"/>
+                        </svg>
+                        Send Test Email
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── RIGHT: Info Panel ── -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+
+        <!-- Status card -->
+        <div class="table-wrap">
+            <div class="table-header">
+                <span class="table-title">Configuration Status</span>
+            </div>
+            <div style="padding:18px;">
+                {% if config and config.smtp_host %}
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+                    <div style="width:10px; height:10px; background:var(--g2); border-radius:50%;
+                                box-shadow:0 0 6px var(--g2); flex-shrink:0;
+                                animation: pip 2.4s ease-in-out infinite;"></div>
+                    <span style="font-size:13px; font-weight:600; color:var(--g1);">Email Active</span>
+                </div>
+                <div class="view-grid" style="gap:0;">
+                    <div class="view-field view-full">
+                        <div class="view-label">SMTP Host</div>
+                        <div class="view-value mono" style="font-size:12px;">{{ config.smtp_host }}</div>
+                    </div>
+                    <div class="view-field">
+                        <div class="view-label">Port</div>
+                        <div class="view-value mono" style="font-size:12px;">{{ config.smtp_port }}</div>
+                    </div>
+                    <div class="view-field">
+                        <div class="view-label">TLS</div>
+                        <div class="view-value" style="font-size:12px;">
+                            {% if config.use_tls %}
+                                <span class="badge badge-completed">Enabled</span>
+                            {% else %}
+                                <span class="badge badge-rejected">Disabled</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="view-field view-full">
+                        <div class="view-label">From Address</div>
+                        <div class="view-value mono" style="font-size:12px;">{{ config.from_email or '—' }}</div>
+                    </div>
+                    <div class="view-field view-full">
+                        <div class="view-label">Notification Recipients</div>
+                        <div class="view-value" style="font-size:11px; line-height:1.7; word-break:break-all;">
+                            {% if config.notification_emails %}
+                                {% for addr in config.notification_emails.split(',') %}
+                                    {% set a = addr.strip() %}
+                                    {% if a %}
+                                    <span style="display:inline-block; background:var(--g5);
+                                                 border:1px solid var(--g4); border-radius:12px;
+                                                 padding:2px 9px; margin:2px 2px 2px 0;
+                                                 font-size:11px; color:var(--g1);">{{ a }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <span style="color:var(--muted); font-style:italic;">None configured</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if config.updated_at %}
+                    <div class="view-field view-full" style="border-bottom:none;">
+                        <div class="view-label">Last Updated</div>
+                        <div class="view-value" style="font-size:12px; color:var(--muted);">
+                            {{ config.updated_at.strftime('%d %b %Y, %H:%M') }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div style="text-align:center; padding:20px 10px; color:var(--muted);">
+                    <svg width="32" height="32" viewBox="0 0 16 16" fill="currentColor"
+                         style="opacity:.3; margin-bottom:10px; display:block; margin-left:auto; margin-right:auto;">
+                        <path d="M0 4a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H2a2 2 0 01-2-2V4zm2-1a1 1 0 00-1 1v.217l7 4.2 7-4.2V4a1 1 0 00-1-1H2z"/>
+                    </svg>
+                    <div style="font-size:13px;">No email configured yet.</div>
+                    <div style="font-size:11px; margin-top:4px;">Fill in the form and save.</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Help card -->
+        <div class="table-wrap">
+            <div class="table-header">
+                <span class="table-title">Setup Guide</span>
+            </div>
+            <div style="padding:18px; font-size:12px; color:var(--muted); line-height:1.7;">
+
+                <div style="margin-bottom:12px;">
+                    <div style="font-weight:700; color:var(--text-md); margin-bottom:4px;">Gmail</div>
+                    Host: smtp.gmail.com · Port: 587<br>
+                    Enable 2FA, then generate an
+                    <a href="https://support.google.com/accounts/answer/185833" target="_blank"
+                       style="color:var(--g1); font-weight:600;">App Password</a>
+                    to use as the SMTP password.
+                </div>
+
+                <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:12px;">
+                    <div style="font-weight:700; color:var(--text-md); margin-bottom:4px;">Office 365</div>
+                    Host: smtp.office365.com · Port: 587<br>
+                    Use your full email address as the username.
+                </div>
+
+                <div style="border-top:1px solid var(--border); padding-top:12px;">
+                    <div style="font-weight:700; color:var(--text-md); margin-bottom:4px;">
+                        Notification Recipients
+                    </div>
+                    Enter one or more email addresses (comma-separated) for the lab
+                    staff who should receive a notification each time a new sample
+                    is registered in the system.
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Template preview -->
+        <div class="table-wrap">
+            <div class="table-header">
+                <span class="table-title">Email Preview</span>
+            </div>
+            <div style="padding:18px;">
+                <div style="
+                    border:1px solid var(--border); border-radius:8px;
+                    padding:14px; background:var(--bg-alt);
+                    font-size:11.5px; color:var(--text-md); line-height:1.7;
+                    font-family:'DM Mono',monospace;
+                ">
+                    <div><strong>From:</strong> {{ config.from_email or 'nfsl-sample reception@lab.gh' }}</div>
+                    <div><strong>To:</strong>
+                        {% if config and config.notification_emails %}
+                            {{ config.notification_emails }}
+                        {% else %}
+                            (notification recipients)
+                        {% endif %}
+                    </div>
+                    <div><strong>Subject:</strong> Sample Received — SN-2026-00001</div>
+                    <div style="border-top:1px solid var(--border); margin:10px 0;"></div>
+                    <div>Hello,</div>
+                    <div style="margin-top:6px;">A new sample has been registered:</div>
+                    <ul style="margin:8px 0 0 16px; padding:0;">
+                        <li><strong>SN:</strong> SN-2026-00001</li>
+                        <li><strong>Lab ID:</strong> FS/001/26</li>
+                        <li><strong>Type:</strong> Blood</li>
+                        <li><strong>Received by:</strong> KM</li>
+                        <li><strong>Section:</strong> Bacteriology</li>
+                    </ul>
+                    <div style="margin-top:8px; color:var(--muted);">Log in to view full details.</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- ── Test Email Modal ── -->
+<div id="testEmailModal" style="
+    display:none; position:fixed; inset:0; z-index:1000;
+    background:rgba(0,0,0,.45); align-items:center; justify-content:center;">
+    <div style="
+        background:var(--bg); border:1px solid var(--border); border-radius:12px;
+        padding:28px 32px; width:420px; max-width:94vw;
+        box-shadow:0 8px 32px rgba(0,0,0,.18);">
+        <div style="font-size:16px; font-weight:700; color:var(--text-hd); margin-bottom:6px;">
+            Send Test Email
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:18px;">
+            Enter the address you want to send the test to. This verifies your SMTP
+            settings are working correctly.
+        </div>
+        <div class="form-group" style="margin-bottom:18px;">
+            <label class="form-label">Recipient Address</label>
+            <input class="form-control" id="test_email_to" type="email"
+                   placeholder="e.g. you@example.com"
+                   onkeydown="if(event.key==='Enter') doSendTest()">
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button class="btn btn-gh" onclick="closeTestModal()">Cancel</button>
+            <button class="btn btn-pr" id="testSendBtn" onclick="doSendTest()">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M15.964.686a.5.5 0 00-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 00-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 00.886-.083l6-15Zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 00-.154-.154l-.338-.215 7.494-7.494 1.178-.471-.47 1.178Z"/>
+                </svg>
+                Send Test
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+/* ── Save Configuration ── */
+function saveConfig() {
+    const payload = {
+        smtp_host:           document.getElementById('smtp_host').value.trim(),
+        smtp_port:           parseInt(document.getElementById('smtp_port').value) || 587,
+        smtp_user:           document.getElementById('smtp_user').value.trim(),
+        use_tls:             document.getElementById('use_tls').value === 'true',
+        from_email:          document.getElementById('from_email').value.trim(),
+        notification_emails: document.getElementById('notification_emails').value.trim(),
+    };
+
+    const pass = document.getElementById('smtp_pass').value;
+    if (pass) payload.smtp_pass = pass;
+
+    if (!payload.smtp_host || !payload.smtp_user || !payload.from_email) {
+        showToast('Please fill in SMTP host, username and from-address.', 'error');
+        return;
+    }
+
+    fetch('/api/email-config', {
+        method:  'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast('Email configuration saved successfully!');
+        setTimeout(() => location.reload(), 1400);
+    })
+    .catch(() => showToast('Request failed. Please try again.', 'error'));
+}
+
+/* ── Test Email Modal ── */
+function openTestModal() {
+    const modal = document.getElementById('testEmailModal');
+    modal.style.display = 'flex';
+    setTimeout(() => document.getElementById('test_email_to').focus(), 80);
+}
+
+function closeTestModal() {
+    document.getElementById('testEmailModal').style.display = 'none';
+    document.getElementById('test_email_to').value = '';
+}
+
+document.getElementById('testEmailModal').addEventListener('click', function(e) {
+    if (e.target === this) closeTestModal();
+});
+
+function doSendTest() {
+    const to  = document.getElementById('test_email_to').value.trim();
+    const btn = document.getElementById('testSendBtn');
+
+    if (!to) { showToast('Please enter a recipient address.', 'error'); return; }
+
+    const orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"
+             style="animation:spin 1s linear infinite;">
+            <path d="M8 3a5 5 0 105 5H8V3z"/>
+        </svg> Sending…`;
+
+    fetch('/api/email-config/test', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ to: to }),
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast(`Test email sent to ${to}!`);
+        closeTestModal();
+    })
+    .catch(() => {
+        btn.disabled = false;
+        btn.innerHTML = orig;
+        showToast('Test email request failed.', 'error');
+    });
+}
+
+/* Spin keyframe */
+const _s = document.createElement('style');
+_s.textContent = '@keyframes spin { to { transform:rotate(360deg); } }';
+document.head.appendChild(_s);
+</script>
+{% endblock %}

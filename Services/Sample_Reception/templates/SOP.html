@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+{% set active_page = 'sop' %}
+
+{% block title %}Sample Reception - SOPs{% endblock %}
+{% block breadcrumb %}Standard Operating Procedures{% endblock %}
+
+{% block content %}
+<div class="ph">
+    <div>
+        <div class="ph-title">Standard Operating Procedures</div>
+        <div class="ph-sub">View or download official NFSL SOP documents</div>
+    </div>
+    {% if current_user.role_name == 'admin' %}
+    <button class="btn btn-pr" onclick="openUploadModal()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+            <path d="M7.646 1.146a.5.5 0 01.708 0l3 3a.5.5 0 01-.708.708L8.5 2.707V11.5a.5.5 0 01-1 0V2.707L5.354 4.854a.5.5 0 11-.708-.708l3-3z"/>
+        </svg>
+        Upload SOP
+    </button>
+    {% endif %}
+</div>
+
+<div class="table-wrap">
+    <div class="table-header">
+        <div class="table-title">SOP Documents</div>
+        <span style="font-size:12px;color:#8892a4;">{{ sop_docs|length }} document(s)</span>
+    </div>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+        <table style="min-width:640px;">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Document Name</th>
+                <th>File</th>
+                <th>Size</th>
+                <th>Uploaded By</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in sop_docs %}
+            <tr>
+                <td class="mono" style="color:#8892a4;">{{ loop.index }}</td>
+                <td>
+                    <div style="font-weight:600;color:var(--text);">{{ doc.name }}</div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:2px;">{{ doc.original_filename }}</div>
+                </td>
+                <td>
+                    {% set ext = doc.original_filename.rsplit('.',1)[-1].upper() if '.' in doc.original_filename else 'FILE' %}
+                    {% if ext == 'PDF' %}
+                    <span class="badge" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-family:'DM Mono',monospace;">PDF</span>
+                    {% elif ext in ['DOC','DOCX'] %}
+                    <span class="badge" style="background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;font-family:'DM Mono',monospace;">{{ ext }}</span>
+                    {% else %}
+                    <span class="badge" style="background:#f3f4f6;color:#6b7280;border:1px solid #d1d5db;font-family:'DM Mono',monospace;">{{ ext }}</span>
+                    {% endif %}
+                </td>
+                <td class="mono" style="color:#8892a4;font-size:12px;">
+                    {% if doc.file_size %}
+                        {% if doc.file_size > 1048576 %}
+                            {{ "%.1f"|format(doc.file_size / 1048576) }} MB
+                        {% else %}
+                            {{ "%.1f"|format(doc.file_size / 1024) }} KB
+                        {% endif %}
+                    {% else %}—{% endif %}
+                </td>
+                <td style="font-size:12px;">{{ doc.uploaded_by.full_name if doc.uploaded_by else '—' }}</td>
+                <td style="color:#8892a4;font-size:12px;">{{ doc.uploaded_at.strftime('%d %b %Y') if doc.uploaded_at else '—' }}</td>
+                <td>
+                    <div class="actions">
+                        <a class="btn btn-gh btn-sm"
+                           href="{{ url_for('serve_sop_file', filename=doc.filename) }}"
+                           target="_blank">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 011.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0114.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 011.172 8z"/>
+                                <path d="M8 5.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM4.5 8a3.5 3.5 0 117 0 3.5 3.5 0 01-7 0z"/>
+                            </svg>
+                            View
+                        </a>
+                        <a class="btn btn-pr btn-sm"
+                           href="{{ url_for('serve_sop_file', filename=doc.filename) }}"
+                           download="{{ doc.original_filename }}">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2v-2.5a.5.5 0 01.5-.5z"/>
+                                <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+                            </svg>
+                            Download
+                        </a>
+                        {% if current_user.role_name == 'admin' %}
+                        <button class="btn btn-red btn-sm" onclick="confirmDeleteSOP({{ doc.id }}, '{{ doc.name|replace("'", "\\'") }}')">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M5.5 5.5A.5.5 0 016 6v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm2.5 0a.5.5 0 01.5.5v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm3 .5a.5.5 0 00-1 0v6a.5.5 0 001 0V6z"/>
+                                <path fill-rule="evenodd" d="M14.5 3a1 1 0 01-1 1H13v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4h-.5a1 1 0 01-1-1V2a1 1 0 011-1H6a1 1 0 011-1h2a1 1 0 011 1h3.5a1 1 0 011 1v1zM4.118 4L4 4.059V13a1 1 0 001 1h6a1 1 0 001-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                            </svg>
+                            Delete
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state">
+                        <svg width="40" height="40" viewBox="0 0 16 16" fill="#8892a4">
+                            <path d="M4 0h8a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V2a2 2 0 012-2zm0 1a1 1 0 00-1 1v12a1 1 0 001 1h8a1 1 0 001-1V2a1 1 0 00-1-1H4z"/>
+                            <path d="M4.5 8a.5.5 0 000 1h7a.5.5 0 000-1h-7zm0-2.5a.5.5 0 000 1h7a.5.5 0 000-1h-7zm0-2.5a.5.5 0 000 1h3a.5.5 0 000-1h-3z"/>
+                        </svg>
+                        <p>No SOP documents uploaded yet.
+                            {% if current_user.role_name == 'admin' %}
+                            Click <strong>Upload SOP</strong> to add one.
+                            {% endif %}
+                        </p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- UPLOAD MODAL (admin only) -->
+<!-- ============================================================ -->
+{% if current_user.role_name == 'admin' %}
+<div class="modal" id="sopUploadModal">
+    <div class="modal-card" style="max-width:500px;">
+        <div class="modal-head">
+            <div>
+                <div class="modal-head-title">Upload SOP Document</div>
+                <div class="modal-head-sub">PDF, DOC, or DOCX · max 20 MB</div>
+            </div>
+            <button class="close-btn" onclick="closeUploadModal()">×</button>
+        </div>
+        <div class="modal-body" style="padding:22px;">
+
+            <div class="form-group" style="margin-bottom:16px;">
+                <label class="form-label">Document Name <span class="req">*</span></label>
+                <input class="form-control" id="sopName" placeholder="e.g. Sample Reception SOP v2.1" style="font-size:13px;">
+                <div style="font-size:11px;color:#8892a4;margin-top:4px;">A descriptive name shown in the documents table.</div>
+            </div>
+
+            <!-- Drop zone -->
+            <div id="sopDropZone" class="sop-drop-zone"
+                 onclick="document.getElementById('sopFile').click()"
+                 ondragover="event.preventDefault();this.classList.add('dz-active');"
+                 ondragleave="this.classList.remove('dz-active');"
+                 ondrop="sopHandleDrop(event)">
+                <svg width="28" height="28" viewBox="0 0 16 16" fill="#8892a4" style="display:block;margin:0 auto 10px;">
+                    <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                    <path d="M7.646 1.146a.5.5 0 01.708 0l3 3a.5.5 0 01-.708.708L8.5 2.707V11.5a.5.5 0 01-1 0V2.707L5.354 4.854a.5.5 0 11-.708-.708l3-3z"/>
+                </svg>
+                <div id="sopDropLabel" style="font-size:13px;font-weight:600;color:#8892a4;">
+                    Drop file here or click to browse
+                </div>
+                <div style="font-size:11px;color:#4a5568;margin-top:3px;">PDF, DOC, DOCX · max 20 MB</div>
+                <input type="file" id="sopFile" accept=".pdf,.doc,.docx" style="display:none;" onchange="sopHandleFileSelect(event)">
+            </div>
+
+            <!-- Progress -->
+            <div id="sopUploadProgress" style="display:none;margin-top:14px;">
+                <div style="font-size:11px;color:#8892a4;margin-bottom:5px;" id="sopProgressLabel">Uploading…</div>
+                <div style="background:#1e2638;border-radius:20px;height:5px;overflow:hidden;">
+                    <div id="sopProgressBar" style="height:100%;background:linear-gradient(90deg,#2ecc71,#3498db);width:0%;transition:width .3s;border-radius:20px;"></div>
+                </div>
+            </div>
+
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeUploadModal()">Cancel</button>
+            <button class="btn btn-pr" id="sopUploadBtn" onclick="doSopUpload()" disabled>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                    <path d="M7.646 1.146a.5.5 0 01.708 0l3 3a.5.5 0 01-.708.708L8.5 2.707V11.5a.5.5 0 01-1 0V2.707L5.354 4.854a.5.5 0 11-.708-.708l3-3z"/>
+                </svg>
+                Upload
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ── DELETE CONFIRM MODAL ── -->
+<div class="modal" id="sopDeleteModal">
+    <div class="modal-card confirm-modal">
+        <div class="modal-head">
+            <div class="modal-head-title">Delete SOP Document</div>
+            <button class="close-btn" onclick="closeSopDeleteModal()">×</button>
+        </div>
+        <div class="confirm-body">
+            Are you sure you want to delete <strong id="sopDeleteLabel" style="color:#e74c3c;"></strong>?
+            This will permanently remove the file and cannot be undone.
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeSopDeleteModal()">Cancel</button>
+            <button class="btn btn-red" onclick="doSopDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.sop-drop-zone {
+    border: 2px dashed #222a38;
+    border-radius: 10px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .18s;
+    background: #0f1420;
+    margin-top: 4px;
+}
+.sop-drop-zone:hover,
+.sop-drop-zone.dz-active {
+    border-color: #3498db;
+    background: #0f1e30;
+}
+.sop-drop-zone.has-file {
+    border-color: #2ecc71;
+    background: #0d1f18;
+}
+</style>
+
+{% endblock %}
+
+
+{% block scripts %}
+{% if current_user.role_name == 'admin' %}
+<script>
+let sopSelectedFile = null;
+let sopDeletingId   = null;
+
+/* ── Modal open/close ── */
+function openUploadModal() {
+    sopSelectedFile = null;
+    document.getElementById('sopName').value = '';
+    document.getElementById('sopDropLabel').textContent = 'Drop file here or click to browse';
+    document.getElementById('sopDropZone').classList.remove('has-file', 'dz-active');
+    document.getElementById('sopUploadBtn').disabled = true;
+    document.getElementById('sopUploadProgress').style.display = 'none';
+    document.getElementById('sopProgressBar').style.width = '0%';
+    document.getElementById('sopFile').value = '';
+    document.getElementById('sopUploadModal').classList.add('show');
+}
+function closeUploadModal() {
+    document.getElementById('sopUploadModal').classList.remove('show');
+}
+
+/* ── File selection ── */
+function sopHandleFileSelect(e) { sopSetFile(e.target.files[0]); }
+function sopHandleDrop(e) {
+    e.preventDefault();
+    document.getElementById('sopDropZone').classList.remove('dz-active');
+    sopSetFile(e.dataTransfer.files[0]);
+}
+function sopSetFile(file) {
+    if (!file) return;
+    if (file.size > 20 * 1024 * 1024) { showToast('File exceeds 20 MB', 'error'); return; }
+    const n = file.name.toLowerCase();
+    if (!n.endsWith('.pdf') && !n.endsWith('.doc') && !n.endsWith('.docx')) {
+        showToast('Only PDF, DOC, DOCX files are accepted', 'error'); return;
+    }
+    sopSelectedFile = file;
+
+    // Auto-fill name from filename if empty
+    const nameEl = document.getElementById('sopName');
+    if (!nameEl.value.trim()) {
+        nameEl.value = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+    }
+
+    const sizeStr = file.size > 1048576
+        ? (file.size / 1048576).toFixed(1) + ' MB'
+        : (file.size / 1024).toFixed(1) + ' KB';
+    document.getElementById('sopDropLabel').innerHTML =
+        `<strong style="color:#2ecc71;">${file.name}</strong>
+         <span style="color:#8892a4;font-size:11px;margin-left:6px;">${sizeStr}</span>`;
+    document.getElementById('sopDropZone').classList.add('has-file');
+    document.getElementById('sopUploadBtn').disabled = false;
+}
+
+/* ── Upload ── */
+async function doSopUpload() {
+    const name = document.getElementById('sopName').value.trim();
+    if (!name) { showToast('Please enter a document name', 'error'); return; }
+    if (!sopSelectedFile) { showToast('No file selected', 'error'); return; }
+
+    const fd = new FormData();
+    fd.append('file', sopSelectedFile);
+    fd.append('name', name);
+
+    const btn  = document.getElementById('sopUploadBtn');
+    const prog = document.getElementById('sopUploadProgress');
+    const bar  = document.getElementById('sopProgressBar');
+    const lbl  = document.getElementById('sopProgressLabel');
+
+    btn.disabled = true;
+    prog.style.display = 'block';
+    bar.style.width = '10%';
+    lbl.textContent = 'Uploading…';
+
+    let pct = 10;
+    const tick = setInterval(() => { pct = Math.min(pct + 8, 80); bar.style.width = pct + '%'; }, 250);
+
+    try {
+        const resp = await fetch('/api/sop/upload', { method: 'POST', body: fd });
+        clearInterval(tick);
+        bar.style.width = '100%';
+        lbl.textContent = 'Done!';
+
+        const data = await resp.json();
+        if (!resp.ok) { showToast(data.error || 'Upload failed', 'error'); return; }
+
+        showToast('SOP uploaded successfully', 'success');
+        setTimeout(() => { closeUploadModal(); location.reload(); }, 600);
+    } catch (e) {
+        clearInterval(tick);
+        showToast('Network error during upload', 'error');
+    } finally {
+        btn.disabled = false;
+        prog.style.display = 'none';
+        bar.style.width = '0%';
+    }
+}
+
+/* ── Delete ── */
+function confirmDeleteSOP(id, name) {
+    sopDeletingId = id;
+    document.getElementById('sopDeleteLabel').textContent = name;
+    document.getElementById('sopDeleteModal').classList.add('show');
+}
+function closeSopDeleteModal() {
+    document.getElementById('sopDeleteModal').classList.remove('show');
+}
+async function doSopDelete() {
+    if (!sopDeletingId) return;
+    try {
+        const resp = await fetch(`/api/sop/${sopDeletingId}`, { method: 'DELETE' });
+        if (resp.ok) {
+            showToast('Document deleted', 'success');
+            closeSopDeleteModal();
+            setTimeout(() => location.reload(), 600);
+        } else {
+            const data = await resp.json().catch(() => ({}));
+            showToast(data.error || 'Delete failed', 'error');
+        }
+    } catch (e) {
+        showToast('Network error', 'error');
+    }
+}
+
+/* ── Close on backdrop click ── */
+['sopUploadModal', 'sopDeleteModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', function(e) {
+        if (e.target === this) this.classList.remove('show');
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

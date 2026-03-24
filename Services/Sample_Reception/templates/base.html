@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='images/NFSL_logo.png') }}">
+<title>{% block title %}NFSL — AMR Reference Lab{% endblock %}</title>
+{% block head %}{% endblock %}
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ================= TOKENS ================= */
+:root {
+    /* Base */
+    --bg:         #f0f7f5;
+    --bg-alt:     #e8f4f0;
+    --white:      #ffffff;
+    --white-dim:  #f7fbfa;
+
+    /* Borders */
+    --border:     #c8e0d8;
+    --border-hi:  #a8cfc4;
+
+    /* Green palette */
+    --g1: #00875a;
+    --g2: #00a36c;
+    --g3: #00c984;
+    --g4: #d4f0e6;
+    --g5: #eaf7f2;
+
+    /* Blue palette */
+    --b1: #0077a8;
+    --b2: #0099cc;
+    --b3: #00c2f0;
+    --b4: #d0ecf7;
+    --b5: #e8f5fb;
+
+    /* Text */
+    --text:    #1a3a30;
+    --text-md: #2e5a4a;
+    --muted:   #6a9080;
+    --muted2:  #9ab8ae;
+
+    /* Semantic */
+    --warn:    #d97706;
+    --danger:  #dc2626;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 4px rgba(0,135,90,.08), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 16px rgba(0,135,90,.10), 0 2px 6px rgba(0,0,0,.05);
+    --shadow-lg: 0 8px 32px rgba(0,135,90,.12), 0 4px 12px rgba(0,0,0,.06);
+}
+
+/* ================= RESET ================= */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-width: 900px;
+    overflow-x: auto;
+}
+.rg-page {
+    font-family: unset;
+}
+
+/* ================= LAYOUT ================= */
+.layout { display:flex; min-height:100vh; min-width: 900px; }
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    width: 256px;
+    background: linear-gradient(180deg, #006b48 0%, #005a3c 50%, #004d33 100%);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-shrink: 0;
+    box-shadow: 4px 0 20px rgba(0,100,65,.18);
+}
+
+/* Decorative radial glows */
+.sidebar::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(0,201,130,.18) 0%, transparent 65%);
+    pointer-events: none;
+}
+
+.sidebar::after {
+    content: '';
+    position: absolute;
+    bottom: 60px; left: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(0,180,220,.14) 0%, transparent 65%);
+    pointer-events: none;
+}
+
+.sidebar-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 24px 16px;
+}
+
+/* BRAND */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+.brand-logo { width:80px; height:80px; flex-shrink:0; }
+.brand-logo img { width:100%; height:100%; display:block; }
+
+.brand-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700; font-size: 13px;
+    color: #ffffff; line-height: 1.25;
+}
+
+.brand-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,.55);
+    letter-spacing: .03em; margin-top: 3px;
+}
+
+/* NAV */
+.nav { display:flex; flex-direction:column; gap:3px; padding-top:16px; flex:1; }
+
+.nav-group-label {
+    font-size: 9.5px;
+    text-transform: uppercase; letter-spacing: .14em;
+    color: rgba(255,255,255,.38);
+    font-weight: 700; padding: 12px 10px 5px;
+}
+
+/* Divider between nav sections */
+.nav-divider {
+    height: 1px;
+    background: rgba(255,255,255,.10);
+    margin: 10px 10px 6px;
+}
+
+.nl {
+    text-decoration: none;
+    padding: 10px 13px;
+    border-radius: 9px;
+    color: rgba(255,255,255,.65);
+    transition: all .18s ease;
+    font-size: 13.5px; font-weight: 500;
+    display: flex; align-items: center; gap: 9px;
+    position: relative; letter-spacing: .01em;
+}
+
+.nl:hover {
+    color: #fff;
+    background: rgba(255,255,255,.12);
+}
+
+.nl.on {
+    background: rgba(255,255,255,.18);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.22);
+}
+
+.nl.on::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 22%; bottom: 22%;
+    width: 3px;
+    background: linear-gradient(180deg, #00e5ff, #00ff9d);
+    border-radius: 0 3px 3px 0;
+}
+
+.nl-icon { width:15px; height:15px; opacity:.7; flex-shrink:0; transition:opacity .18s; }
+.nl:hover .nl-icon, .nl.on .nl-icon { opacity:1; }
+
+/* Reviewer badge accent */
+.nl-reviewer { color: rgba(180,220,255,.75); }
+.nl-reviewer.on,
+.nl-reviewer:hover { color: #b4dcff; }
+.nl-reviewer.on::before {
+    background: linear-gradient(180deg, #00c2f0, #0099cc);
+}
+
+/* Admin badge accent */
+.nl-admin { color: rgba(255,200,120,.75); }
+.nl-admin.on,
+.nl-admin:hover { color: #ffc878; }
+.nl-admin.on::before {
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+}
+
+/* Sidebar footer */
+.sidebar-foot {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,.12);
+}
+
+/* User info pill */
+.sidebar-user {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 10px 12px;
+}
+
+.user-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--g2), var(--b2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+
+.user-info { min-width: 0; flex: 1; }
+
+.user-name {
+    font-size: 12.5px; font-weight: 600; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.user-role {
+    font-size: 10px; color: rgba(255,255,255,.45);
+    text-transform: uppercase; letter-spacing: .08em; margin-top: 1px;
+}
+
+.user-role-pill {
+    font-size: 9px; font-weight: 700;
+    padding: 2px 7px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: .06em;
+}
+
+.role-pill-staff    { background: rgba(0,201,130,.2);  color: #00e5a0; }
+.role-pill-reviewer { background: rgba(0,194,240,.2);  color: #00c2f0; }
+.role-pill-admin    { background: rgba(245,158,11,.2); color: #f59e0b; }
+
+.logout-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 13px; border-radius: 9px;
+    text-decoration: none;
+    color: rgba(255,255,255,.5);
+    font-size: 12.5px; font-weight: 500;
+    transition: all .18s ease;
+    margin-top: 2px;
+}
+
+.logout-btn:hover {
+    background: rgba(220,38,38,.18);
+    color: #fca5a5;
+}
+
+.sidebar-status {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: rgba(255,255,255,.5);
+    padding: 8px 10px;
+}
+
+.status-pip {
+    width: 7px; height: 7px;
+    background: #00e5a0;
+    border-radius: 50%;
+    animation: pip 2.4s ease-in-out infinite;
+    flex-shrink: 0;
+    box-shadow: 0 0 6px #00e5a0;
+}
+
+@keyframes pip {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:.35; transform:scale(.8); }
+}
+
+/* ================= MAIN ================= */
+.main { flex:1; display:flex; flex-direction:column; min-width:0; background:var(--bg); }
+
+/* ================= TOPBAR ================= */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    height: 60px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    position: sticky; top:0; z-index:50; flex-shrink:0;
+}
+
+.topbar::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--g1) 0%, var(--b1) 50%, var(--g2) 100%);
+    opacity: .7;
+}
+
+.breadcrumb {
+    font-size: 13px; color: var(--muted);
+    display: flex; align-items: center; gap: 7px;
+}
+.breadcrumb .sep { color: var(--muted2); }
+.breadcrumb em { color: var(--text); font-style:normal; font-weight:600; }
+
+.tb-right { display:flex; align-items:center; gap:18px; }
+
+.sys-status {
+    display: flex; align-items:center; gap:7px;
+    font-size: 12px; color: var(--g1); font-weight:600;
+    background: var(--g5); border:1px solid var(--g4);
+    padding: 5px 12px; border-radius: 20px;
+}
+
+.sys-pip {
+    width: 7px; height: 7px;
+    background: var(--g2); border-radius:50%;
+    animation: pip 2.4s ease-in-out infinite;
+}
+
+.clk {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px; color: var(--text-md);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 7px; letter-spacing:.05em;
+}
+
+/* ================= PAGE ================= */
+.page { padding:28px 32px; flex:1; overflow:auto; min-width: 0; }
+
+.ph { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:28px; }
+
+.ph-eyebrow {
+    font-size: 10px;
+    text-transform: uppercase; letter-spacing:.14em;
+    color: var(--g1); font-weight:700; margin-bottom:5px;
+}
+
+.ph-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; font-weight:700;
+    color: var(--text); line-height:1.2;
+}
+
+.ph-sub { font-size:13px; color:var(--muted); margin-top:5px; }
+
+/* ================= BUTTONS ================= */
+.btn {
+    padding: 9px 18px; border:none; border-radius:8px; cursor:pointer;
+    font-size:13px; font-family:'Outfit',sans-serif; font-weight:600;
+    display:inline-flex; align-items:center; gap:7px;
+    transition: all .18s ease; letter-spacing:.02em;
+}
+
+.btn-pr {
+    background: linear-gradient(135deg, var(--g1) 0%, var(--b1) 100%);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(0,135,90,.25);
+}
+.btn-pr:hover {
+    background: linear-gradient(135deg, var(--g2) 0%, var(--b2) 100%);
+    box-shadow: 0 4px 18px rgba(0,135,90,.35);
+    transform: translateY(-1px);
+}
+
+.btn-gh {
+    background: var(--white); color: var(--text-md);
+    border: 1px solid var(--border-hi);
+    box-shadow: var(--shadow-sm);
+}
+.btn-gh:hover { background:var(--bg-alt); border-color:var(--muted2); }
+
+.btn-red {
+    background: #fff5f5; color:var(--danger);
+    border: 1px solid #fecaca;
+}
+.btn-red:hover { background:#fee2e2; border-color:#fca5a5; }
+
+.btn-sm { font-size:11px; padding:4px 10px; border-radius:6px; }
+
+/* ================= TABLE ================= */
+.table-wrap {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.table-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content:space-between; align-items:center;
+    background: linear-gradient(90deg, var(--g5) 0%, var(--b5) 100%);
+}
+
+.table-title {
+    font-size: 11px; font-weight:700;
+    color: var(--g1); text-transform:uppercase; letter-spacing:.1em;
+}
+
+.search-input {
+    background: var(--white); border:1px solid var(--border-hi); border-radius:7px;
+    padding: 7px 14px; font-size:13px; color:var(--text);
+    width:230px; font-family:'Outfit',sans-serif; transition:.2s;
+    box-shadow: var(--shadow-sm);
+}
+.search-input:focus {
+    outline:none; border-color:var(--g1);
+    box-shadow: 0 0 0 3px rgba(0,135,90,.12);
+}
+.search-input::placeholder { color:var(--muted2); }
+
+table { width:100%; border-collapse:collapse; }
+th, td { padding:11px 20px; text-align:left; font-size:13px; }
+
+thead { background: linear-gradient(90deg, var(--g5) 0%, var(--b5) 100%); }
+
+th {
+    color: var(--text-md); font-weight:700;
+    font-size: 10.5px; text-transform:uppercase; letter-spacing:.08em;
+    border-bottom: 2px solid var(--border);
+}
+
+tbody tr { border-top:1px solid var(--border); transition:background .13s; }
+tbody tr:hover { background: var(--g5); }
+
+.mono { font-family:'DM Mono',monospace; font-size:12px; }
+.td-primary { color:var(--b1); font-weight:600; }
+
+/* ================= BADGES ================= */
+.badge {
+    padding:3px 9px; border-radius:20px; font-size:11px;
+    font-weight:700; font-family:'DM Mono',monospace; letter-spacing:.02em;
+}
+.badge-pending   { background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
+.badge-progress  { background:var(--b5); color:var(--b1); border:1px solid var(--b4); }
+.badge-completed { background:var(--g5); color:var(--g1); border:1px solid var(--g4); }
+.badge-rejected  { background:#fef2f2; color:var(--danger); border:1px solid #fecaca; }
+.badge-hold      { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+.badge-section   { background:var(--bg-alt); color:var(--muted); border:1px solid var(--border); }
+.badge-reviewed  { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+.badge-pending-review { background:#fdf4ff; color:#7e22ce; border:1px solid #e9d5ff; }
+
+/* ================= ACTIONS ================= */
+.actions { display:flex; gap:5px; flex-wrap:nowrap; }
+
+/* ================= MODAL ================= */
+.modal {
+    position:fixed; inset:0;
+    background: rgba(10,50,38,.45);
+    backdrop-filter: blur(5px);
+    display:none; justify-content:center; align-items:flex-start;
+    padding:40px 20px; z-index:100; overflow-y:auto;
+}
+.modal.show { display:flex; }
+
+.modal-card {
+    background: var(--white);
+    width:100%; max-width:780px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    margin:auto;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn .22s ease;
+}
+
+@keyframes modalIn {
+    from { opacity:0; transform:translateY(14px) scale(.98); }
+    to   { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.modal-head {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 26px; border-bottom:1px solid var(--border);
+    background: linear-gradient(90deg, var(--g5) 0%, var(--b5) 100%);
+    border-radius: 14px 14px 0 0;
+}
+
+.modal-head-title {
+    font-family:'Playfair Display',serif;
+    font-size:18px; font-weight:700; color:var(--text);
+}
+.modal-head-sub { font-size:12px; color:var(--muted); margin-top:3px; }
+
+.close-btn {
+    background: var(--white); border:1px solid var(--border-hi);
+    width:30px; height:30px; border-radius:7px;
+    font-size:16px; color:var(--muted); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:.15s; flex-shrink:0;
+    box-shadow: var(--shadow-sm);
+}
+.close-btn:hover { color:var(--text); border-color:var(--muted2); background:var(--bg-alt); }
+
+.modal-body { padding:26px; }
+
+/* FORM */
+.form-section { margin-bottom:26px; }
+
+.form-section-title {
+    font-size:10.5px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.1em;
+    color: var(--g1);
+    margin-bottom:16px; padding-bottom:8px;
+    border-bottom:2px solid var(--g4);
+    display:flex; align-items:center; gap:8px;
+}
+.form-section-title::before {
+    content:''; width:3px; height:14px;
+    background: linear-gradient(180deg, var(--g1), var(--b1));
+    border-radius:2px; display:block; flex-shrink:0;
+}
+
+.form-grid   { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+.form-full   { grid-column:1/-1; }
+
+.form-group { display:flex; flex-direction:column; gap:6px; }
+
+.form-label {
+    font-size:11px; color:var(--text-md); font-weight:700;
+    text-transform:uppercase; letter-spacing:.06em;
+}
+.form-label .req { color:var(--danger); margin-left:2px; }
+
+.form-control {
+    background: var(--white); border:1px solid var(--border-hi);
+    border-radius:7px; padding:9px 13px;
+    font-size:13px; color:var(--text);
+    font-family:'Outfit',sans-serif; width:100%;
+    transition:all .18s ease;
+    box-shadow: var(--shadow-sm);
+}
+.form-control:focus {
+    outline:none; border-color:var(--g1);
+    box-shadow: 0 0 0 3px rgba(0,135,90,.12);
+    background: var(--g5);
+}
+.form-control::placeholder { color:var(--muted2); }
+select.form-control { cursor:pointer; }
+textarea.form-control { resize:vertical; min-height:75px; }
+
+.modal-footer {
+    padding:18px 26px; border-top:1px solid var(--border);
+    display:flex; justify-content:flex-end; gap:10px;
+    background: var(--bg-alt);
+    border-radius: 0 0 14px 14px;
+}
+
+/* ================= TOAST ================= */
+.toast {
+    position:fixed; bottom:26px; right:26px;
+    padding:13px 20px; border-radius:10px;
+    font-size:13px; font-weight:600;
+    display:none; z-index:200; border:1px solid;
+    max-width:320px;
+    box-shadow: var(--shadow-lg);
+    animation:toastIn .22s ease;
+    font-family:'Outfit',sans-serif;
+}
+@keyframes toastIn {
+    from { opacity:0; transform:translateY(12px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+.toast.show { display:flex; align-items:center; gap:10px; }
+.toast-success { background:var(--g5); color:var(--g1); border-color:var(--g4); }
+.toast-error   { background:#fef2f2; color:var(--danger); border-color:#fecaca; }
+.toast-success::before { content:'✓'; font-weight:800; font-size:15px; }
+.toast-error::before   { content:'✕'; font-weight:800; font-size:15px; }
+
+/* ================= EMPTY STATE ================= */
+.empty-state {
+    padding:64px 20px; text-align:center; color:var(--muted);
+}
+.empty-state svg { margin-bottom:18px; opacity:.25; }
+.empty-state p { font-size:14px; line-height:1.6; }
+
+/* ================= VIEW MODAL ================= */
+.view-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 28px; }
+.view-field { padding:11px 0; border-bottom:1px solid var(--border); }
+.view-label {
+    font-size:10px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.08em;
+    margin-bottom:5px; font-weight:700;
+}
+.view-value { font-size:13px; color:var(--text); }
+.view-full  { grid-column:1/-1; }
+
+/* ================= CONFIRM ================= */
+.confirm-modal { max-width:400px; }
+.confirm-body  { padding:22px 26px; font-size:14px; color:var(--muted); line-height:1.7; }
+
+/* ================= STAT CARDS ================= */
+.stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding:20px 22px;
+    position:relative; overflow:hidden;
+    transition: all .2s ease;
+    box-shadow: var(--shadow-sm);
+}
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-hi);
+}
+.stat-card::before {
+    content:''; position:absolute;
+    top:0; left:0; right:0; height:3px;
+}
+.stat-card:nth-child(1)::before { background:linear-gradient(90deg, var(--g1), var(--b1)); }
+.stat-card:nth-child(2)::before { background:linear-gradient(90deg, #d97706, #f59e0b); }
+.stat-card:nth-child(3)::before { background:linear-gradient(90deg, var(--b1), var(--b3)); }
+.stat-card:nth-child(4)::before { background:linear-gradient(90deg, var(--g2), var(--g3)); }
+
+.stat-label {
+    font-size:10.5px; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--muted); font-weight:700; margin-bottom:10px;
+}
+.stat-value {
+    font-family:'Playfair Display',serif;
+    font-size:36px; font-weight:700; line-height:1; color:var(--text);
+}
+
+/* ================= FOOTER ================= */
+footer {
+    border-top: 1px solid var(--border);
+    background: linear-gradient(90deg, var(--g5) 0%, var(--white) 50%, var(--b5) 100%);
+    padding: 0 32px;
+    height: 48px;
+    display: flex; align-items:center; justify-content:center;
+    flex-shrink: 0;
+    position: relative;
+}
+
+footer::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--g1) 0%, var(--b1) 50%, var(--g2) 100%);
+    opacity: .5;
+}
+
+.footer-copy {
+    font-size:13.5px; color: black; letter-spacing:.02em; font-weight: 800;
+}
+.footer-copy strong { color:black; font-weight:800; }
+
+/* ================= SCROLLBAR ================= */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:var(--bg-alt); }
+::-webkit-scrollbar-thumb { background:var(--border-hi); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(--muted2); }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar">
+        <div class="sidebar-inner">
+
+            <div class="brand">
+                <div class="brand-logo">
+                    <img src="{{ url_for('static', filename='images/NFSL_logo.png') }}" alt="NFSL Logo">
+                </div>
+                <div>
+                    <div class="brand-title">NATIONAL FOOD SAFETY LABORATORY</div>
+                    <div class="brand-sub">AMR Reference Lab</div>
+                </div>
+            </div>
+
+            <nav class="nav">
+
+                <!-- ── CORE (all roles: staff, reviewer, admin) ── -->
+                <span class="nav-group-label">Main</span>
+
+                <a class="nl {% if active_page == 'dashboard' %}on{% endif %}" href="{{ url_for('dashboard') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M0 1.5A1.5 1.5 0 011.5 0h5A1.5 1.5 0 018 1.5v5A1.5 1.5 0 016.5 8h-5A1.5 1.5 0 010 6.5v-5zm8 0A1.5 1.5 0 019.5 0h5A1.5 1.5 0 0116 1.5v5A1.5 1.5 0 0114.5 8h-5A1.5 1.5 0 018 6.5v-5zm-8 8A1.5 1.5 0 011.5 8h5A1.5 1.5 0 018 9.5v5A1.5 1.5 0 016.5 16h-5A1.5 1.5 0 010 14.5v-5zm8 0A1.5 1.5 0 019.5 8h5A1.5 1.5 0 0116 9.5v5A1.5 1.5 0 0114.5 16h-5A1.5 1.5 0 018 14.5v-5z"/>
+                    </svg>
+                    Dashboard
+                </a>
+
+                <a class="nl {% if active_page == 'samples' %}on{% endif %}" href="{{ url_for('samples') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M5 10.5a.5.5 0 01.5-.5h2a.5.5 0 010 1h-2a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5zm0-2a.5.5 0 01.5-.5h5a.5.5 0 010 1h-5a.5.5 0 01-.5-.5z"/>
+                        <path d="M3 0h10a2 2 0 012 2v12a2 2 0 01-2 2H3a2 2 0 01-2-2V2a2 2 0 012-2zm0 1a1 1 0 00-1 1v12a1 1 0 001 1h10a1 1 0 001-1V2a1 1 0 00-1-1H3z"/>
+                    </svg>
+                    Sample Registry
+                </a>
+
+                <a class="nl {% if active_page == 'workflows' %}on{% endif %}" href="{{ url_for('workflows') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path fill-rule="evenodd" d="M6 3.5A1.5 1.5 0 017.5 2h1A1.5 1.5 0 0110 3.5v1A1.5 1.5 0 018.5 6v1H14a.5.5 0 01.5.5v1a.5.5 0 01-1 0V8h-5v.5a.5.5 0 01-1 0V8h-5v.5a.5.5 0 01-1 0v-1A.5.5 0 012 7h5.5V6A1.5 1.5 0 016 4.5v-1z"/>
+                    </svg>
+                    Workflows
+                </a>
+
+                <a class="nl {% if active_page == 'lab_referral' %}on{% endif %}" href="{{ url_for('lab_referral') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M12 0H4a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V2a2 2 0 00-2-2zM5 4h6a.5.5 0 010 1H5a.5.5 0 010-1zm-.5 2.5A.5.5 0 015 6h6a.5.5 0 010 1H5a.5.5 0 01-.5-.5zM5 8h6a.5.5 0 010 1H5a.5.5 0 010-1zm0 2h3a.5.5 0 010 1H5a.5.5 0 010-1z"/>
+                    </svg>
+                    Lab Referral
+                </a>
+
+                <a class="nl {% if active_page == 'rejected_samples' %}on{% endif %}"
+                href="{{ url_for('rejected_samples') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 15A7 7 0 118 1a7 7 0 010 14zm0 1A8 8 0 108 0a8 8 0 000 16z"/>
+                        <path d="M4.646 4.646a.5.5 0 01.708 0L8 7.293l2.646-2.647a.5.5 0 01.708.708L8.707 8l2.647 2.646a.5.5 0 01-.708.708L8 8.707l-2.646 2.647a.5.5 0 01-.708-.708L7.293 8 4.646 5.354a.5.5 0 010-.708z"/>
+                    </svg>
+                    Rejected Samples
+                </a>
+                
+                <a class="nl {% if active_page == 'file_management' %}on{% endif %}" href="{{ url_for('file_management') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                        <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+                    </svg>
+                    File Management
+                </a>
+
+                <a class="nl {% if active_page == 'report_generator' %}on{% endif %}" href="{{ url_for('report_generator') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M4 11H2v3h2v-3zm5-4H7v7h2V7zm5-5h-2v12h2V2zm-2-1a1 1 0 00-1 1v12a1 1 0 001 1h2a1 1 0 001-1V2a1 1 0 00-1-1h-2zM6 7a1 1 0 00-1-1H3a1 1 0 00-1 1v7a1 1 0 001 1h2a1 1 0 001-1V7zm5-5a1 1 0 00-1-1H8a1 1 0 00-1 1v12a1 1 0 001 1h2a1 1 0 001-1V2z"/>
+                    </svg>
+                    Report Generator
+                </a>
+                <a class="nl {% if active_page == 'print' %}on{% endif %}" href="{{ url_for('print_page') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M2.5 8a.5.5 0 100 1 .5.5 0 000-1z"/>
+                        <path d="M5 1a2 2 0 00-2 2v2H2a2 2 0 00-2 2v3a2 2 0 002 2h1v1a2 2 0 002 2h6a2 2 0 002-2v-1h1a2 2 0 002-2V7a2 2 0 00-2-2h-1V3a2 2 0 00-2-2H5zM4 3a1 1 0 011-1h6a1 1 0 011 1v2H4V3zm1 5a2 2 0 00-2 2v1H2a1 1 0 01-1-1V7a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-1 1h-1v-1a2 2 0 00-2-2H5zm7 2v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3a1 1 0 011-1h6a1 1 0 011 1z"/>
+                    </svg>
+                    Print
+                </a>
+                
+                <a class="nl {% if active_page == 'sop' %}on{% endif %}" href="{{ url_for('sop') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M14 4.5V14a2 2 0 01-2 2H4a2 2 0 01-2-2V2a2 2 0 012-2h5.5L14 4.5zm-3 0A1.5 1.5 0 019.5 3V1H4a1 1 0 00-1 1v12a1 1 0 001 1h8a1 1 0 001-1V4.5h-2z"/>
+                        <path d="M4.5 8a.5.5 0 010-1h7a.5.5 0 010 1h-7zm0 2.5a.5.5 0 010-1h7a.5.5 0 010 1h-7zm0 2.5a.5.5 0 010-1h4a.5.5 0 010 1h-4z"/>
+                    </svg>
+                    SOP
+                </a>
+
+                <!-- ── REVIEWER (reviewer + admin) ── -->
+                {% if current_user.role_name in ('reviewer', 'admin') %}
+                <div class="nav-divider"></div>
+                <span class="nav-group-label">Review</span>
+
+                <a class="nl nl-reviewer {% if active_page == 'review' %}on{% endif %}" href="{{ url_for('review') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M10.97 4.97a.75.75 0 011.07 1.05l-3.99 4.99a.75.75 0 01-1.08.02L4.324 8.384a.75.75 0 111.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 01.02-.022z"/>
+                        <path d="M1 2.5A1.5 1.5 0 012.5 1h11A1.5 1.5 0 0115 2.5v11a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 011 13.5v-11zm1.5 0a.5.5 0 00-.5.5v11a.5.5 0 00.5.5h11a.5.5 0 00.5-.5V3a.5.5 0 00-.5-.5H2.5z"/>
+                    </svg>
+                    Sample Review
+                </a>
+                {% endif %}
+
+                <!-- ── ADMIN ONLY ── -->
+                {% if current_user.role_name == 'admin' %}
+                <div class="nav-divider"></div>
+                <span class="nav-group-label">Admin</span>
+
+                <a class="nl nl-admin {% if active_page == 'admin_users' %}on{% endif %}" href="{{ url_for('admin_users') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8zm-7.978-1A.261.261 0 017 13c.001-.246.154-.986.832-1.664C8.49 10.68 9.475 10 11 10c1.524 0 2.512.68 3.168 1.336.678.678.83 1.418.832 1.664H7.022zM11 7a2 2 0 100-4 2 2 0 000 4z"/>
+                        <path d="M1 14s-1 0-1-1 1-4 5-4c.39 0 .758.019 1.105.054C5.36 9.965 5 10.938 5 12v2H1zm5-4a2 2 0 10-2-2 2 2 0 002 2z"/>
+                    </svg>
+                    Manage Users
+                </a>
+
+                <a class="nl nl-admin {% if active_page == 'admin_lookup_tables' %}on{% endif %}" href="{{ url_for('admin_lookup_tables') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M0 2a2 2 0 012-2h12a2 2 0 012 2v1a2 2 0 01-2 2H2a2 2 0 01-2-2V2zm15 2a1 1 0 001-1V2a1 1 0 00-1-1H1a1 1 0 00-1 1v1a1 1 0 001 1h14zM0 6h16v1H0V6zm0 2h16v1H0V8zm0 2h16v1H0v-1zm0 2h16v1H0v-1z"/>
+                    </svg>
+                    Update Tables
+                </a>
+
+                <a class="nl nl-admin {% if active_page == 'admin_email_config' %}on{% endif %}" href="{{ url_for('admin_email_config') }}">
+                    <svg class="nl-icon" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M0 4a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H2a2 2 0 01-2-2V4zm2-1a1 1 0 00-1 1v.217l7 4.2 7-4.2V4a1 1 0 00-1-1H2zm13 2.383l-4.758 2.855L15 11.114v-5.73zm-.034 6.878L9.271 8.82 8 9.583 6.728 8.82l-5.694 3.44A1 1 0 002 13h12a1 1 0 00.966-.739zM1 11.114l4.758-2.876L1 5.383v5.73z"/>
+                    </svg>
+                    Email Configuration
+                </a>
+                {% endif %}
+
+            </nav>
+
+            <!-- Sidebar Footer: user info + logout -->
+            <div class="sidebar-foot">
+                <div class="sidebar-user">
+                    <div class="user-avatar">{{ current_user.initials }}</div>
+                    <div class="user-info">
+                        <div class="user-name">{{ current_user.full_name }}</div>
+                        <div class="user-role">
+                            <span class="user-role-pill role-pill-{{ current_user.role_name }}">
+                                {{ current_user.role_name | capitalize }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 12.5a.5.5 0 01-.5.5h-8a.5.5 0 01-.5-.5v-9a.5.5 0 01.5-.5h8a.5.5 0 01.5.5v2a.5.5 0 001 0v-2A1.5 1.5 0 009.5 2h-8A1.5 1.5 0 000 3.5v9A1.5 1.5 0 001.5 14h8a1.5 1.5 0 001.5-1.5v-2a.5.5 0 00-1 0v2z"/>
+                        <path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 000-.708l-3-3a.5.5 0 10-.708.708L14.293 7.5H5.5a.5.5 0 000 1h8.793l-2.147 2.146a.5.5 0 00.708.708l3-3z"/>
+                    </svg>
+                    Sign Out
+                </a>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main">
+
+        <div class="topbar">
+            <div class="breadcrumb">
+                Sample Reception <span class="sep">›</span>
+                <em>{% block breadcrumb %}{% endblock %}</em>
+            </div>
+            <div class="tb-right">
+                <div class="sys-status">
+                    <div class="sys-pip"></div>
+                    System Online
+                </div>
+                <div class="clk" id="clock">--:--:--</div>
+            </div>
+        </div>
+
+        <div class="page">
+            {% block content %}{% endblock %}
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <footer>
+            <div class="footer-copy">
+                &copy; 2026 <strong>National Food Safety Laboratory (AMR Reference). All Rights Reserved</strong>
+            </div>
+        </footer>
+
+    </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+function updateClock(){
+    const now = new Date();
+    document.getElementById("clock").innerText =
+        now.getHours().toString().padStart(2,'0') + ":" +
+        now.getMinutes().toString().padStart(2,'0') + ":" +
+        now.getSeconds().toString().padStart(2,'0');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+function showToast(msg, type='success'){
+    const t = document.getElementById("toast");
+    t.className = `toast toast-${type} show`;
+    t.innerText = msg;
+    setTimeout(() => t.classList.remove("show"), 3500);
+}
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

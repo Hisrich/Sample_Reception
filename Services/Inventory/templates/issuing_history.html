@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Issuing History - Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-clock-history"></i> Issuing History
+    </h1>
+    <a href="/issuing" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Issue New Item
+    </a>
+</div>
+
+<!-- Filters Card -->
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h6 class="mb-0">
+            <i class="bi bi-funnel"></i> Filter Records
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="/issuing-history">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label for="search" class="form-label">Search Item</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ request.args.get('search', '') }}" 
+                           placeholder="Search by item name...">
+                </div>
+                
+                <div class="col-md-2 mb-3">
+                    <label for="category" class="form-label">Category</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>
+                                {{ cat }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-2 mb-3">
+                    <label for="staff" class="form-label">Issued By</label>
+                    <select class="form-select" id="staff" name="staff">
+                        <option value="">All Staff</option>
+                        {% for staff_member in staff_list %}
+                            <option value="{{ staff_member }}" {% if request.args.get('staff') == staff_member %}selected{% endif %}>
+                                {{ staff_member }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-2 mb-3">
+                    <label for="date_from" class="form-label">From Date</label>
+                    <input type="date" class="form-control" id="date_from" name="date_from" 
+                           value="{{ request.args.get('date_from', '') }}">
+                </div>
+                
+                <div class="col-md-2 mb-3">
+                    <label for="date_to" class="form-label">To Date</label>
+                    <input type="date" class="form-control" id="date_to" name="date_to" 
+                           value="{{ request.args.get('date_to', '') }}">
+                </div>
+                
+                <div class="col-md-1 mb-3">
+                    <label class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+            
+            {% if request.args.get('search') or request.args.get('category') or request.args.get('staff') or request.args.get('date_from') or request.args.get('date_to') %}
+            <div class="text-end">
+                <a href="/issuing-history" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Clear Filters
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Statistics Card -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ issuing_records.total }}</h3>
+                <p class="mb-0">Total Issuing Records</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Issuing Records Table -->
+<div class="card">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-table"></i> Issuing Records
+        </h5>
+        <span class="badge bg-light text-primary">
+            Showing {{ issuing_records.start }} - {{ issuing_records.end }} of {{ issuing_records.total }}
+        </span>
+    </div>
+    <div class="card-body">
+        {% if issuing_records.items %}
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Date & Time</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Brand</th>
+                        <th>Quantity Issued</th>
+                        <th>Issued By</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in issuing_records.items %}
+                    <tr>
+                        <td>{{ record.IssuingID }}</td>
+                        <td>
+                            <small>
+                                {{ record.IssuingDate.strftime('%Y-%m-%d') }}<br>
+                                <span class="text-muted">{{ record.IssuingDate.strftime('%H:%M:%S') }}</span>
+                            </small>
+                        </td>
+                        <td>
+                            <strong>{{ record.ItemName }}</strong>
+                        </td>
+                        <td>
+                            {% if record.Category %}
+                                <span class="badge bg-info">{{ record.Category }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if record.Brand %}
+                                <span class="badge bg-secondary">{{ record.Brand }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-warning text-dark">{{ record.QuantityIssued }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-success">{{ record.IssuedBy }}</span>
+                        </td>
+                        <td>
+                            <small>{{ record.Purpose[:50] }}{% if record.Purpose|length > 50 %}...{% endif %}</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if issuing_records.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if issuing_records.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ issuing_records.prev_num }}&search={{ request.args.get('search', '') }}&category={{ request.args.get('category', '') }}&staff={{ request.args.get('staff', '') }}&date_from={{ request.args.get('date_from', '') }}&date_to={{ request.args.get('date_to', '') }}">
+                        Previous
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for page_num in issuing_records.iter_pages() %}
+                <li class="page-item {% if page_num == issuing_records.page %}active{% endif %}">
+                    <a class="page-link" href="?page={{ page_num }}&search={{ request.args.get('search', '') }}&category={{ request.args.get('category', '') }}&staff={{ request.args.get('staff', '') }}&date_from={{ request.args.get('date_from', '') }}&date_to={{ request.args.get('date_to', '') }}">
+                        {{ page_num }}
+                    </a>
+                </li>
+                {% endfor %}
+                
+                {% if issuing_records.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ issuing_records.next_num }}&search={{ request.args.get('search', '') }}&category={{ request.args.get('category', '') }}&staff={{ request.args.get('staff', '') }}&date_from={{ request.args.get('date_from', '') }}&date_to={{ request.args.get('date_to', '') }}">
+                        Next
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle"></i> No issuing records found.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .table th {
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .table td {
+        vertical-align: middle;
+    }
+    
+    .badge {
+        padding: 0.4em 0.8em;
+    }
+</style>
+{% endblock %}

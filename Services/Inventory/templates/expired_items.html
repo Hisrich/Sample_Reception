@@ -1,0 +1,491 @@
+{% extends "base.html" %}
+
+{% block title %}Expired Items{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-exclamation-triangle"></i> Expired Items
+    </h1>
+    <div class="d-flex gap-2">
+        <a href="/training-use-report" class="btn btn-info">
+            <i class="bi bi-book"></i> Training Use 
+        </a>
+        <a href="/disposed-report" class="btn btn-warning">
+            <i class="bi bi-trash"></i> Disposed Items 
+        </a>
+        <a href="/" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Home
+        </a>
+    </div>
+</div>
+
+<!-- Alert for expired items count -->
+<!-- <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <strong>Attention!</strong> You have <strong id="expiredCount">{{ expired_items|length }}</strong> expired items that need attention.
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div> -->
+
+<!-- Search Bar -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="input-group">
+            <span class="input-group-text">
+                <i class="bi bi-search"></i>
+            </span>
+            <input 
+                type="text" 
+                class="form-control" 
+                id="searchInput" 
+                placeholder="Search by item name, brand, or lot number..."
+            >
+        </div>
+    </div>
+</div>
+
+<!-- Expired Items Table -->
+<div class="card">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-calendar-x"></i> Expired Items List
+        </h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Item Name</th>
+                    <th>Brand</th>
+                    <th>Category</th>
+                    <th>Lot/Batch</th>
+                    <th>Expiry Date</th>
+                    <th>Quantity</th>
+                    <th>Days Expired</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="itemsTableBody">
+                {% if expired_items %}
+                    {% for item in expired_items %}
+                    <tr class="align-middle" data-product-id="{{ item.ProductID }}">
+                        <td>
+                            <strong>{{ item.ProductName }}</strong>
+                        </td>
+                        <td>
+                            {% if item.brand %}
+                                {{ item.brand.BrandNames }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.category %}
+                                <span class="badge bg-secondary">{{ item.category.CategoryName }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small>
+                                {% if item.LotNumber %}Lot: {{ item.LotNumber }}{% endif %}
+                                {% if item.BatchNumber %}<br>Batch: {{ item.BatchNumber }}{% endif %}
+                                {% if not item.LotNumber and not item.BatchNumber %}<span class="text-muted">-</span>{% endif %}
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge bg-danger">
+                                {{ item.ExpiryDate.strftime('%Y-%m-%d') if item.ExpiryDate else 'N/A' }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ item.Quantity }} {% if item.unit %}{{ item.unit.Units }}{% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-danger">
+                                {% if item.ExpiryDate %}
+                                    {% set days_expired = (now - item.ExpiryDate).days %}
+                                    {{ days_expired }} day{{ 's' if days_expired != 1 else '' }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons-vertical">
+                                <!-- Edit Button -->
+                                <a 
+                                    href="/product/{{ item.ProductID }}" 
+                                    class="btn"
+                                    title="Edit item details"
+                                >
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+                                
+                                <!-- Use for Training Button -->
+                                <button 
+                                    type="button" 
+                                    class="btn training-btn"
+                                    data-product-id="{{ item.ProductID }}"
+                                    title="Move to training use"
+                                >
+                                    <i class="bi bi-book"></i> For Training
+                                </button>
+                                
+                                <!-- Dispose Button -->
+                                <button 
+                                    type="button" 
+                                    class="btn dispose-btn"
+                                    data-product-id="{{ item.ProductID }}"
+                                    title="Mark as disposed"
+                                >
+                                    <i class="bi bi-trash"></i> Dispose
+                                </button>
+                                
+                                <!-- Delete Button -->
+                                <button 
+                                    type="button" 
+                                    class="btn delete-btn"
+                                    data-product-id="{{ item.ProductID }}"
+                                    title="Permanently delete"
+                                >
+                                    <i class="bi bi-x-circle"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <i class="bi bi-check-circle" style="font-size: 3rem; color: #28a745;"></i>
+                            <p class="mt-3 text-muted">No expired items! </p>
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal for Training Use Notes -->
+<div class="modal fade" id="trainingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">Move to Training Use</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong id="trainingItemName"></strong></p>
+                <label for="trainingNotes" class="form-label">Notes (Optional)</label>
+                <textarea class="form-control" id="trainingNotes" rows="3" placeholder="Add any notes about this training material..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning" id="confirmTrainingBtn">Move to Training</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Dispose -->
+<div class="modal fade" id="disposeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info">
+                <h5 class="modal-title">Mark as Disposed</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong id="disposeItemName"></strong></p>
+                <label for="disposalMethod" class="form-label">Disposal Method</label>
+                <select class="form-select" id="disposalMethod">
+                    <option value="Standard disposal protocol">Standard disposal protocol</option>
+                    <option value="Incineration">Incineration</option>
+                    <option value="Biohazard disposal">Biohazard disposal</option>
+                    <option value="Chemical disposal">Chemical disposal</option>
+                    <option value="Other">Other</option>
+                </select>
+                <label for="disposeNotes" class="form-label mt-3">Notes (Optional)</label>
+                <textarea class="form-control" id="disposeNotes" rows="3" placeholder="Add disposal notes..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-info" id="confirmDisposeBtn">Mark as Disposed</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Delete Confirmation -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger">
+                <h5 class="modal-title">Permanently Delete Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle-fill"></i> This action cannot be undone!
+                </div>
+                <p>Are you sure you want to permanently delete <strong id="deleteItemName"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Yes, Delete Permanently</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background-color: rgba(220, 53, 69, 0.05);
+    }
+    
+    .btn-group-sm .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.85rem;
+    }
+    
+    .badge {
+        font-weight: 500;
+    }
+    
+    /* Action buttons styling */
+    .action-buttons-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .action-buttons-vertical .btn {
+        background-color: #000;
+        border-color: #000;
+        color: white;
+        padding: 0.35rem 0.65rem;
+        font-size: 0.80rem;
+        width: 100%;
+    }
+    
+    .action-buttons-vertical .btn:hover {
+        background-color: #333;
+        border-color: #333;
+        color: white;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentProductId = null;
+    
+    // Training buttons
+    document.querySelectorAll('.training-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            currentProductId = this.dataset.productId;
+            const row = document.querySelector(`tr[data-product-id="${currentProductId}"]`);
+            const itemName = row.querySelector('td strong').textContent;
+            document.getElementById('trainingItemName').textContent = itemName;
+            document.getElementById('trainingNotes').value = '';
+            new bootstrap.Modal(document.getElementById('trainingModal')).show();
+        });
+    });
+    
+    document.getElementById('confirmTrainingBtn').addEventListener('click', async function() {
+        const notes = document.getElementById('trainingNotes').value;
+        const formData = new FormData();
+        formData.append('notes', notes);
+        
+        try {
+            console.log('Sending training request for product:', currentProductId);
+            const response = await fetch(`/api/archive-training/${currentProductId}`, {
+                method: 'POST',
+                body: formData
+            });
+            
+            console.log('Response status:', response.status);
+            const data = await response.json();
+            console.log('Response data:', data);
+            
+            if (data.success) {
+                // Hide modal first
+                const modal = bootstrap.Modal.getInstance(document.getElementById('trainingModal'));
+                if (modal) {
+                    modal.hide();
+                }
+                
+                // Then show alert
+                showAlert(data.message, 'success');
+                
+                // Then remove row after 1 second
+                setTimeout(() => {
+                    const row = document.querySelector(`tr[data-product-id="${currentProductId}"]`);
+                    if (row) {
+                        row.remove();
+                    }
+                    updateExpiredCount();
+                }, 1000);
+            } else {
+                showAlert(data.message || 'Failed to move item to training', 'danger');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showAlert('Error: ' + error.message, 'danger');
+        }
+    });
+    
+    // Dispose buttons
+    document.querySelectorAll('.dispose-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            currentProductId = this.dataset.productId;
+            const row = document.querySelector(`tr[data-product-id="${currentProductId}"]`);
+            const itemName = row.querySelector('td strong').textContent;
+            document.getElementById('disposeItemName').textContent = itemName;
+            document.getElementById('disposalMethod').value = 'Standard disposal protocol';
+            document.getElementById('disposeNotes').value = '';
+            new bootstrap.Modal(document.getElementById('disposeModal')).show();
+        });
+    });
+    
+    document.getElementById('confirmDisposeBtn').addEventListener('click', async function() {
+        const method = document.getElementById('disposalMethod').value;
+        const notes = document.getElementById('disposeNotes').value;
+        const formData = new FormData();
+        formData.append('disposal_method', method);
+        formData.append('notes', notes);
+        
+        try {
+            console.log('Sending dispose request for product:', currentProductId);
+            const response = await fetch(`/api/archive-disposed/${currentProductId}`, {
+                method: 'POST',
+                body: formData
+            });
+            
+            console.log('Response status:', response.status);
+            const data = await response.json();
+            console.log('Response data:', data);
+            
+            if (data.success) {
+                // Hide modal first
+                const modal = bootstrap.Modal.getInstance(document.getElementById('disposeModal'));
+                if (modal) {
+                    modal.hide();
+                }
+                
+                // Then show alert
+                showAlert(data.message, 'success');
+                
+                // Then remove row after 1 second
+                setTimeout(() => {
+                    const row = document.querySelector(`tr[data-product-id="${currentProductId}"]`);
+                    if (row) {
+                        row.remove();
+                    }
+                    updateExpiredCount();
+                }, 1000);
+            } else {
+                showAlert(data.message || 'Failed to mark item as disposed', 'danger');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showAlert('Error: ' + error.message, 'danger');
+        }
+    });
+    
+    // Delete buttons
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            currentProductId = this.dataset.productId;
+            const row = document.querySelector(`tr[data-product-id="${currentProductId}"]`);
+            const itemName = row.querySelector('td strong').textContent;
+            document.getElementById('deleteItemName').textContent = itemName;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        });
+    });
+    
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async function() {
+        try {
+            console.log('Sending delete request for product:', currentProductId);
+            const response = await fetch(`/api/delete-expired/${currentProductId}`, {
+                method: 'POST'
+            });
+            
+            console.log('Response status:', response.status);
+            const data = await response.json();
+            console.log('Response data:', data);
+            
+            if (data.success) {
+                // Hide modal first
+                const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+                if (modal) {
+                    modal.hide();
+                }
+                
+                // Then show alert
+                showAlert(data.message, 'success');
+                
+                // Then remove row after 1 second
+                setTimeout(() => {
+                    const row = document.querySelector(`tr[data-product-id="${currentProductId}"]`);
+                    if (row) {
+                        row.remove();
+                    }
+                    updateExpiredCount();
+                }, 1000);
+            } else {
+                showAlert(data.message || 'Failed to delete item', 'danger');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showAlert('Error: ' + error.message, 'danger');
+        }
+    });
+    
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        const searchTerm = this.value.toLowerCase();
+        document.querySelectorAll('#itemsTableBody tr').forEach(row => {
+            if (row.textContent.toLowerCase().includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+    
+    // Helper functions
+    function showAlert(message, type) {
+        const alertHtml = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        
+        // Create a container div for the alert
+        const alertDiv = document.createElement('div');
+        alertDiv.innerHTML = alertHtml;
+        const alertElement = alertDiv.firstElementChild;
+        
+        // Insert at the top of the page, before any cards
+        const pageContent = document.querySelector('main') || document.querySelector('.container') || document.body;
+        pageContent.insertBefore(alertElement, pageContent.firstChild);
+        
+        // Auto-dismiss after 5 seconds
+        setTimeout(() => {
+            if (alertElement && alertElement.parentElement) {
+                alertElement.remove();
+            }
+        }, 5000);
+    }
+    
+    function updateExpiredCount() {
+        const count = document.querySelectorAll('#itemsTableBody tr:not([style*="display: none"])').length;
+        document.getElementById('expiredCount').textContent = count;
+    }
+});
+</script>
+
+{% endblock %}

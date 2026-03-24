@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Report - Inventory Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-file-earmark-bar-graph"></i> Generate Report
+    </h1>
+</div>
+
+<!-- Main Report Generation Card -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form id="reportForm" method="POST" action="/generate-report">
+            <!-- Step 1: Report Period Selection -->
+            <div class="report-section mb-4">
+                <h5 class="section-title mb-3">
+                    <span class="step-number">1</span> Select Report Period
+                </h5>
+                
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <div class="btn-group report-type-selector w-100" role="group">
+                            <input type="radio" class="btn-check" name="report_type" id="monthly" value="monthly" checked>
+                            <label class="btn btn-outline-primary" for="monthly">
+                                <i class="bi bi-calendar-month"></i> Monthly
+                            </label>
+
+                            <input type="radio" class="btn-check" name="report_type" id="quarterly" value="quarterly">
+                            <label class="btn btn-outline-primary" for="quarterly">
+                                <i class="bi bi-calendar3"></i> Quarterly
+                            </label>
+
+                            <input type="radio" class="btn-check" name="report_type" id="yearly" value="yearly">
+                            <label class="btn btn-outline-primary" for="yearly">
+                                <i class="bi bi-calendar-year"></i> Yearly
+                            </label>
+
+                            <input type="radio" class="btn-check" name="report_type" id="custom" value="custom">
+                            <label class="btn btn-outline-primary" for="custom">
+                                <i class="bi bi-calendar-range"></i> Custom Date Range
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar Options (Dynamic based on selection) -->
+                <div id="calendarContainer" class="calendar-options">
+                    <!-- Monthly Calendar -->
+                    <div id="monthlyCalendar" class="calendar-option active">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="monthSelect" class="form-label">Select Month</label>
+                                <input type="month" class="form-control" id="monthSelect" name="report_month">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quarterly Calendar -->
+                    <div id="quarterlyCalendar" class="calendar-option">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="quarterYear" class="form-label">Select Year</label>
+                                <select class="form-select" id="quarterYear" name="quarter_year">
+                                    <option value="">-- Select Year --</option>
+                                    <option value="2023">2023</option>
+                                    <option value="2024">2024</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2026">2026</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2028">2028</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="quarterSelect" class="form-label">Select Quarter</label>
+                                <select class="form-select" id="quarterSelect" name="quarter">
+                                    <option value="">-- Select Quarter --</option>
+                                    <option value="Q1">Q1 (Jan - Mar)</option>
+                                    <option value="Q2">Q2 (Apr - Jun)</option>
+                                    <option value="Q3">Q3 (Jul - Sep)</option>
+                                    <option value="Q4">Q4 (Oct - Dec)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Yearly Calendar -->
+                    <div id="yearlyCalendar" class="calendar-option">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="yearSelect" class="form-label">Select Year</label>
+                                <select class="form-select" id="yearSelect" name="report_year">
+                                    <option value="">-- Select Year --</option>
+                                    <option value="2023">2023</option>
+                                    <option value="2024">2024</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2026">2026</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2028">2028</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Date Range -->
+                    <div id="customCalendar" class="calendar-option">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="customStartDate" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="customStartDate" name="start_date">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="customEndDate" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="customEndDate" name="end_date">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Report Information -->
+            <div class="report-section mb-4">
+                <h5 class="section-title mb-3">
+                    <span class="step-number">2</span> Report Information
+                </h5>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="form-check form-switch report-option-card">
+                            <input class="form-check-input" type="checkbox" name="include_transactions" id="includeTransactions" checked>
+                            <label class="form-check-label" for="includeTransactions">
+                                <i class="bi bi-arrow-left-right text-primary"></i>
+                                <strong>Transaction Summary</strong>
+                                <small class="d-block text-muted">Receiving & Issuing trends</small>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="form-check form-switch report-option-card">
+                            <input class="form-check-input" type="checkbox" name="include_low_stock" id="includeLowStock" checked>
+                            <label class="form-check-label" for="includeLowStock">
+                                <i class="bi bi-exclamation-triangle text-warning"></i>
+                                <strong>Low Stock Items</strong>
+                                <small class="d-block text-muted">Items below minimum levels</small>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="form-check form-switch report-option-card">
+                            <input class="form-check-input" type="checkbox" name="include_expired" id="includeExpired" checked>
+                            <label class="form-check-label" for="includeExpired">
+                                <i class="bi bi-calendar-x text-danger"></i>
+                                <strong>Expired Items</strong>
+                                <small class="d-block text-muted">Expired and expiring supplies</small>
+                            </label>
+                        </div>
+                    </div>
+
+            <!-- Generate Button -->
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary btn-lg px-5" id="generateBtn">
+                    <i class="bi bi-file-earmark-bar-graph"></i> Generate Report
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Report History Section -->
+<div class="card shadow-sm">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">
+            <i class="bi bi-clock-history"></i> Report History
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Report Name</th>
+                        <th>Report Type</th>
+                        <th>Date Generated</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="reportHistoryTable">
+                    {% if reports and reports|length > 0 %}
+                        {% for report in reports %}
+                        <tr class="report-row" data-report-id="{{ report.ReportID }}" data-status="{{ report.Status }}">
+                            <td>
+                                <i class="bi bi-file-earmark-word text-primary"></i>
+                                {{ report.ReportName }}
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ report.ReportType }}</span>
+                            </td>
+                            <td>{{ report.DateGenerated.strftime('%B %d, %Y at %I:%M %p') }}</td>
+                            <td>
+                                <span class="status-badge">
+                                    {% if report.Status == 'ready' %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle"></i> Ready
+                                        </span>
+                                    {% elif report.Status == 'generating' %}
+                                        <span class="badge bg-warning">
+                                            <i class="bi bi-hourglass-split"></i> Generating
+                                        </span>
+                                    {% elif report.Status == 'downloaded' %}
+                                        <span class="badge bg-info">
+                                            <i class="bi bi-download"></i> Downloaded
+                                        </span>
+                                    {% elif report.Status == 'error' %}
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-exclamation-circle"></i> Error
+                                        </span>
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    {% if report.Status == 'ready' %}
+                                        <a href="/download-report/{{ report.ReportID }}" class="btn btn-sm btn-primary download-btn" data-report-id="{{ report.ReportID }}">
+                                            <i class="bi bi-download"></i> Download
+                                        </a>
+                                    {% elif report.Status == 'generating' %}
+                                        <button class="btn btn-sm btn-secondary" disabled title="Report is still being generated">
+                                            <i class="bi bi-hourglass-split"></i> Processing...
+                                        </button>
+                                    {% elif report.Status == 'downloaded' %}
+                                        <a href="/download-report/{{ report.ReportID }}" class="btn btn-sm btn-outline-primary" title="Download again">
+                                            <i class="bi bi-arrow-clockwise"></i> Re-download
+                                        </a>
+                                    {% elif report.Status == 'error' %}
+                                        <button class="btn btn-sm btn-outline-danger" disabled title="Report generation failed">
+                                            <i class="bi bi-exclamation-circle"></i> Failed
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                <p class="mt-2">No reports generated yet. Create your first report above!</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        font-weight: bold;
+        margin-right: 10px;
+        font-size: 0.9rem;
+    }
+
+    .section-title {
+        color: #2c3e50;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .report-section {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+    }
+
+    .report-type-selector .btn {
+        padding: 12px 20px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .report-type-selector .btn-check:checked + .btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+        box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+    }
+
+    .calendar-option {
+        display: none;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        margin-top: 15px;
+        border: 2px solid #e9ecef;
+    }
+
+    .calendar-option.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .report-option-card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .report-option-card:hover {
+        border-color: #667eea;
+        box-shadow: 0 4px 10px rgba(102, 126, 234, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .report-option-card .form-check-input {
+        width: 3em;
+        height: 1.5em;
+        cursor: pointer;
+        margin-top: 0;
+    }
+
+    .report-option-card .form-check-input:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+
+    .report-option-card .form-check-label {
+        cursor: pointer;
+        width: 100%;
+        margin-left: 10px;
+    }
+
+    .report-option-card i {
+        font-size: 1.5rem;
+        margin-bottom: 5px;
+        display: inline-block;
+    }
+
+    #generateBtn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        transition: all 0.3s ease;
+    }
+
+    #generateBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(102, 126, 234, 0.05);
+    }
+
+    .download-btn {
+        transition: all 0.3s ease;
+    }
+
+    .download-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 5px;
+    }
+
+    .action-buttons .btn {
+        white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+        .report-type-selector .btn {
+            font-size: 0.85rem;
+            padding: 10px 15px;
+        }
+        
+        .report-option-card {
+            padding: 15px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-buttons .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize date fields
+        const today = new Date().toISOString().split('T')[0];
+        const currentMonth = new Date().toISOString().slice(0, 7);
+        
+        document.getElementById('monthSelect').value = currentMonth;
+        document.getElementById('customStartDate').setAttribute('max', today);
+        document.getElementById('customEndDate').setAttribute('max', today);
+
+        // Handle report type selection
+        const reportTypes = document.querySelectorAll('input[name="report_type"]');
+        const calendarOptions = document.querySelectorAll('.calendar-option');
+
+        reportTypes.forEach(radio => {
+            radio.addEventListener('change', function() {
+                // Hide all calendar options
+                calendarOptions.forEach(option => option.classList.remove('active'));
+                
+                // Show selected calendar option
+                const selectedCalendar = document.getElementById(this.value + 'Calendar');
+                if (selectedCalendar) {
+                    selectedCalendar.classList.add('active');
+                }
+            });
+        });
+
+        // Custom date range validation
+        const startDate = document.getElementById('customStartDate');
+        const endDate = document.getElementById('customEndDate');
+        
+        startDate.addEventListener('change', function() {
+            endDate.setAttribute('min', this.value);
+        });
+        
+        endDate.addEventListener('change', function() {
+            startDate.setAttribute('max', this.value);
+        });
+
+        // Form submission
+        const reportForm = document.getElementById('reportForm');
+        reportForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(reportForm);
+            const generateBtn = document.getElementById('generateBtn');
+            
+            // Show loading state
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Generating...';
+            
+            // Submit form via AJAX
+            fetch('/generate-report', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success notification
+                    showNotification('Report generation started! You will be notified when it\'s ready.', 'success');
+                    
+                    // Reset button
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="bi bi-file-earmark-bar-graph"></i> Generate Report';
+
+                    const tbody = document.getElementById('reportHistoryTable');
+                    const emptyRow = tbody.querySelector('td[colspan="5"]');
+                    if (emptyRow) emptyRow.closest('tr').remove();
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'report-row';
+                    tr.dataset.reportId = data.report_id;
+                    tr.dataset.status = 'generating';
+                    tr.innerHTML = `
+                        <td><i class="bi bi-file-earmark-word text-primary"></i> Generating...</td>
+                        <td><span class="badge bg-secondary">—</span></td>
+                        <td>${new Date().toLocaleString()}</td>
+                        <td><span class="status-badge">
+                            <span class="badge bg-warning">
+                                <i class="bi bi-hourglass-split"></i> Generating
+                            </span>
+                        </span></td>
+                        <td><div class="action-buttons">
+                            <button class="btn btn-sm btn-secondary" disabled>
+                                <i class="bi bi-hourglass-split"></i> Processing...
+                            </button>
+                        </div></td>
+                    `;
+                    tbody.prepend(tr); 
+                } else {
+                    showNotification(data.message || 'Error generating report', 'error');
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="bi bi-file-earmark-bar-graph"></i> Generate Report';
+                }
+            })
+            .catch(error => {
+                showNotification('Error generating report', 'error');
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="bi bi-file-earmark-bar-graph"></i> Generate Report';
+            });
+        });
+
+        // Handle download button clicks
+        document.querySelectorAll('.download-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const reportId = this.dataset.reportId;
+                // Mark as downloaded after successful download
+                setTimeout(() => {
+                    markReportAsDownloaded(reportId);
+                }, 1000);
+            });
+        });
+
+        // Check for status updates every 10 seconds for generating reports
+        setInterval(checkReportStatus, 10000);
+
+        // Auto-refresh if there are generating reports
+        
+    });
+
+    function showNotification(message, type) {
+        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        const icon = type === 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill';
+        
+        const notification = document.createElement('div');
+        notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+        notification.style.zIndex = '9999';
+        notification.style.minWidth = '300px';
+        notification.innerHTML = `
+            <i class="bi bi-${icon} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 5000);
+    }
+
+    function markReportAsDownloaded(reportId) {
+        fetch(`/mark-report-downloaded/${reportId}`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the row status without reloading
+                updateReportRow(reportId, 'downloaded');
+                showNotification('Report download recorded!', 'success');
+            }
+        })
+        .catch(error => console.error('Error marking report as downloaded:', error));
+    }
+
+    function checkReportStatus() {
+        const generatingReports = document.querySelectorAll('[data-status="generating"]');
+        generatingReports.forEach(row => {
+            const reportId = row.dataset.reportId;
+            fetch(`/check-report-status/${reportId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.status !== 'generating') {
+                    updateReportRow(reportId, data.status, data.report_name, data.report_type); // ← pass them
+                    if (data.status === 'ready') {
+                        showNotification('Report is ready for download!', 'success');
+                    } else if (data.status === 'error') {
+                        showNotification('Report generation failed!', 'error');
+                    }
+                }
+            })
+            .catch(error => console.error('Error checking report status:', error));
+        });
+    }
+
+    function updateReportRow(reportId, newStatus, reportName, reportType) {
+        const row = document.querySelector(`[data-report-id="${reportId}"]`);
+        if (!row) return;
+
+        row.dataset.status = newStatus;
+
+        // Update name and type cells if we have the real values
+        if (reportName) {
+            row.cells[0].innerHTML = `<i class="bi bi-file-earmark-word text-primary"></i> ${reportName}`;
+        }
+        if (reportType) {
+            row.cells[1].innerHTML = `<span class="badge bg-secondary">${reportType}</span>`;
+        }
+
+        const statusBadge = row.querySelector('.status-badge');
+        const actionButtons = row.querySelector('.action-buttons');
+
+        if (newStatus === 'ready') {
+            statusBadge.innerHTML = `
+                <span class="badge bg-success">
+                    <i class="bi bi-check-circle"></i> Ready
+                </span>`;
+            actionButtons.innerHTML = `
+                <a href="/download-report/${reportId}" class="btn btn-sm btn-primary download-btn" data-report-id="${reportId}">
+                    <i class="bi bi-download"></i> Download
+                </a>`;
+            actionButtons.querySelector('.download-btn').addEventListener('click', function() {
+                setTimeout(() => markReportAsDownloaded(reportId), 1000);
+            });
+        } else if (newStatus === 'downloaded') {
+            statusBadge.innerHTML = `
+                <span class="badge bg-info">
+                    <i class="bi bi-download"></i> Downloaded
+                </span>`;
+            actionButtons.innerHTML = `
+                <a href="/download-report/${reportId}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-arrow-clockwise"></i> Re-download
+                </a>`;
+        } else if (newStatus === 'error') {
+            statusBadge.innerHTML = `
+                <span class="badge bg-danger">
+                    <i class="bi bi-exclamation-circle"></i> Error
+                </span>`;
+            actionButtons.innerHTML = `
+                <button class="btn btn-sm btn-outline-danger" disabled>
+                    <i class="bi bi-exclamation-circle"></i> Failed
+                </button>`;
+        }
+    }
+</script>
+
+{% endblock %}

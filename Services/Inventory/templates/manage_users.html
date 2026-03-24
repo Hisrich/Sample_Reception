@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2><i class="fas fa-users-cog"></i> User Management</h2>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
+                <i class="fas fa-user-plus"></i> Create New User
+            </button>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Existing Users</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Last Login</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td><strong>{{ user.Username }}</strong></td>
+                            <td>
+                                {% if user.staff %}
+                                    {{ user.staff.FullName }}
+                                {% else %}
+                                    Administrator
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.Role == 'admin' %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-user-shield"></i> Admin
+                                    </span>
+                                {% elif user.Role == 'superuser' %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-user-crown"></i> Superuser
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-user"></i> Staff
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.IsActive %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.LastLogin %}
+                                    {{ user.LastLogin.strftime('%Y-%m-%d %H:%M') }}
+                                {% else %}
+                                    <em>Never</em>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.CreatedDate.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-warning" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#editUserModal{{ user.UserID }}"
+                                            title="Edit User">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <a href="{{ url_for('toggle_user_status', user_id=user.UserID) }}" 
+                                       class="btn btn-outline-secondary" 
+                                       title="{% if user.IsActive %}Deactivate{% else %}Activate{% endif %}">
+                                        <i class="fas fa-{% if user.IsActive %}ban{% else %}check{% endif %}"></i>
+                                    </a>
+                                    <button class="btn btn-outline-primary" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#resetPasswordModal{{ user.UserID }}"
+                                            title="Reset Password">
+                                        <i class="fas fa-key"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create User Modal -->
+<div class="modal fade" id="createUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New User Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('create_user') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">User Role</label>
+                        <select class="form-select" name="role" id="roleSelect" required>
+                            <option value="">-- Select Role --</option>
+                            <option value="staff">Staff</option>
+                            <option value="superuser">Superuser</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="staffSelectDiv" style="display: none;">
+                        <label class="form-label">Select Staff Member</label>
+                        <select class="form-select" name="staff_id" id="staffSelect">
+                            <option value="">-- Select Staff --</option>
+                            {% for staff in staff_without_accounts %}
+                                <option value="{{ staff.StaffID }}">
+                                    {{ staff.StaffInitials }} - {{ staff.FullName }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Username will be staff initials</small>
+                    </div>
+
+                    <div class="mb-3" id="adminUsernameDiv" style="display: none;">
+                        <label class="form-label">Admin Username</label>
+                        <input type="text" class="form-control" name="username" id="adminUsername">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-control" name="password" required minlength="6">
+                        <small class="text-muted">Minimum 6 characters</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- All Edit User Modals (Outside Table) -->
+{% for user in users %}
+<div class="modal fade" id="editUserModal{{ user.UserID }}" tabindex="-1" aria-labelledby="editUserModalLabel{{ user.UserID }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editUserModalLabel{{ user.UserID }}">Edit User: {{ user.Username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('edit_user', user_id=user.UserID) }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">User Information</label>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <p class="mb-1"><strong>Username:</strong> {{ user.Username }}</p>
+                                <p class="mb-1"><strong>Full Name:</strong> 
+                                    {% if user.staff %}
+                                        {{ user.staff.FullName }}
+                                    {% else %}
+                                        Administrator
+                                    {% endif %}
+                                </p>
+                                <p class="mb-0"><strong>Created:</strong> {{ user.CreatedDate.strftime('%Y-%m-%d') }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">User Role</label>
+                        <select class="form-select" name="role" required>
+                            <option value="staff" {% if user.Role == 'staff' %}selected{% endif %}>Staff</option>
+                            <option value="superuser" {% if user.Role == 'superuser' %}selected{% endif %}>Superuser</option>
+                            <option value="admin" {% if user.Role == 'admin' %}selected{% endif %}>Admin</option>
+                        </select>
+                        <small class="text-muted">Change the user's access level</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Account Status</label>
+                        <select class="form-select" name="is_active" required>
+                            <option value="1" {% if user.IsActive %}selected{% endif %}>Active</option>
+                            <option value="0" {% if not user.IsActive %}selected{% endif %}>Inactive</option>
+                        </select>
+                        <small class="text-muted">Inactive users cannot log in</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Password Modal for {{ user.Username }} -->
+<div class="modal fade" id="resetPasswordModal{{ user.UserID }}" tabindex="-1" aria-labelledby="resetPasswordModalLabel{{ user.UserID }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="resetPasswordModalLabel{{ user.UserID }}">Reset Password for {{ user.Username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('reset_password', user_id=user.UserID) }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="new_password{{ user.UserID }}" class="form-label">New Password</label>
+                        <input type="password" class="form-control" 
+                               id="new_password{{ user.UserID }}" 
+                               name="new_password" required minlength="6">
+                        <small class="text-muted">Minimum 6 characters</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+document.getElementById('roleSelect').addEventListener('change', function() {
+    const staffDiv = document.getElementById('staffSelectDiv');
+    const adminDiv = document.getElementById('adminUsernameDiv');
+    const staffSelect = document.getElementById('staffSelect');
+    const adminInput = document.getElementById('adminUsername');
+    
+    if (this.value === 'admin') {
+        // Admin role: only needs username, no staff selection
+        staffDiv.style.display = 'none';
+        adminDiv.style.display = 'block';
+        staffSelect.removeAttribute('required');
+        adminInput.setAttribute('required', 'required');
+    } else if (this.value === 'superuser' || this.value === 'staff') {
+        // Superuser or Staff: needs staff selection
+        staffDiv.style.display = 'block';
+        adminDiv.style.display = 'none';
+        staffSelect.setAttribute('required', 'required');
+        adminInput.removeAttribute('required');
+    } else {
+        // No role selected
+        staffDiv.style.display = 'none';
+        adminDiv.style.display = 'none';
+        staffSelect.removeAttribute('required');
+        adminInput.removeAttribute('required');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% set active_page = 'print' %}
+
+{% block title %}Sample Reception - Print Samples{% endblock %}
+{% block breadcrumb %}Print Samples{% endblock %}
+
+{% block content %}
+<div class="ph">
+    <div>
+        <div class="ph-title">Print Samples</div>
+        <div class="ph-sub">Select a range of Lab IDs to print</div>
+    </div>
+</div>
+
+<div class="table-wrap">
+    <div class="table-header">
+        <div class="table-title">Select Lab ID Range</div>
+    </div>
+
+    <div style="padding:24px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:16px;align-items:end;max-width:700px;">
+
+            <div class="form-group">
+                <label class="form-label">From Lab ID <span class="req">*</span></label>
+                <select class="form-control" id="fromLabId" onchange="updatePreview()">
+                    <option value="">Select start…</option>
+                    {% for s in samples %}
+                        <option value="{{ s.id }}" data-labid="{{ s.lab_id }}">{{ s.lab_id }} — {{ s.sender_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">To Lab ID <span class="req">*</span></label>
+                <select class="form-control" id="toLabId" onchange="updatePreview()">
+                    <option value="">Select end…</option>
+                    {% for s in samples %}
+                        <option value="{{ s.id }}" data-labid="{{ s.lab_id }}">{{ s.lab_id }} — {{ s.sender_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button class="btn btn-pr" onclick="printRange()" id="printBtn" disabled
+                style="height:38px;display:inline-flex;align-items:center;gap:6px;">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M2.5 8a.5.5 0 100 1 .5.5 0 000-1z"/>
+                    <path d="M5 1a2 2 0 00-2 2v2H2a2 2 0 00-2 2v3a2 2 0 002 2h1v1a2 2 0 002 2h6a2 2 0 002-2v-1h1a2 2 0 002-2V7a2 2 0 00-2-2h-1V3a2 2 0 00-2-2H5zM4 3a1 1 0 011-1h6a1 1 0 011 1v2H4V3zm1 5a2 2 0 00-2 2v1H2a1 1 0 01-1-1V7a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-1 1h-1v-1a2 2 0 00-2-2H5zm7 2v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3a1 1 0 011-1h6a1 1 0 011 1z"/>
+                </svg>
+                Print
+            </button>
+        </div>
+
+        <!-- Preview badge -->
+        <div id="previewBadge" style="display:none;margin-top:16px;
+            background:#1a2d45;border:1px solid #2a4a6e;border-radius:8px;
+            padding:12px 18px;max-width:700px;font-size:13px;color:#3498db;">
+        </div>
+
+        <!-- Error message -->
+        <div id="rangeError" style="display:none;margin-top:12px;
+            background:#2d1a1a;border:1px solid #6e2a2a;border-radius:8px;
+            padding:12px 18px;max-width:700px;font-size:13px;color:#e74c3c;">
+        </div>
+    </div>
+</div>
+
+<script>
+function updatePreview() {
+    const fromSel = document.getElementById('fromLabId');
+    const toSel   = document.getElementById('toLabId');
+    const badge   = document.getElementById('previewBadge');
+    const errDiv  = document.getElementById('rangeError');
+    const printBtn= document.getElementById('printBtn');
+
+    const fromId  = parseInt(fromSel.value);
+    const toId    = parseInt(toSel.value);
+    const fromLab = fromSel.options[fromSel.selectedIndex]?.dataset.labid;
+    const toLab   = toSel.options[toSel.selectedIndex]?.dataset.labid;
+
+    badge.style.display  = 'none';
+    errDiv.style.display = 'none';
+    printBtn.disabled    = true;
+
+    if (!fromSel.value || !toSel.value) return;
+
+    if (fromId > toId) {
+        errDiv.style.display = '';
+        errDiv.textContent   = '⚠ "From" Lab ID must come before "To" Lab ID.';
+        return;
+    }
+
+    // Count samples in range
+    const allOptions = [...document.querySelectorAll('#fromLabId option[value]')];
+    const inRange = allOptions.filter(o => {
+        const v = parseInt(o.value);
+        return v >= fromId && v <= toId;
+    });
+
+    badge.style.display = '';
+    badge.innerHTML = `
+        <strong>Range:</strong> ${fromLab} → ${toLab}
+        &nbsp;|&nbsp;
+        <strong>${inRange.length}</strong> sample(s) selected
+        &nbsp;|&nbsp;
+        Page 1 will show full details of <strong>${fromLab}</strong>,
+        Page 2+ will show summary table of remaining samples.
+    `;
+    printBtn.disabled = false;
+}
+
+async function printRange() {
+    const fromId = parseInt(document.getElementById('fromLabId').value);
+    const toId   = parseInt(document.getElementById('toLabId').value);
+
+    if (!fromId || !toId || fromId > toId) {
+        return;
+    }
+
+    try {
+        const resp = await fetch(`/api/samples/range?from_id=${fromId}&to_id=${toId}`);
+        const samples = await resp.json();
+
+        if (!samples.length) {
+            alert('No samples found in this range.');
+            return;
+        }
+
+        const first = samples[0];
+        const rest  = samples.slice(1);
+
+        // Lab ID range label
+        const labIdRange = samples.length > 1
+            ? `${samples[0].lab_id} — ${samples[samples.length - 1].lab_id}`
+            : samples[0].lab_id;
+
+        const row = (label, val) =>
+            `<tr><td class="lbl">${label}</td><td class="val">${val || '—'}</td></tr>`;
+        const section = (title, rows) =>
+            `<div class="section"><div class="section-title">${title}</div><table>${rows}</table></div>`;
+
+        // ── First sample descriptor section ──
+        let descSection = '';
+        if (first.sample_descriptor === 'Product') {
+            descSection = section('Product Details',
+                row('Food Type', first.food_type) +
+                row('Product Category', first.product_category) +
+                row('Product Name', first.product_name) +
+                row('Brand Name', first.brand_name) +
+                row('Description', first.product_description) +
+                row('Manufacturer', first.manufacturer) +
+                row('Best Before / Batch Date', first.best_before_date ? new Date(first.best_before_date).toLocaleDateString() : '—') +
+                row('Code / Lot No.', first.lot_number));
+        } else if (first.sample_descriptor === 'Specimen') {
+            descSection = section('Specimen Details',
+                row('Animal Species', first.species) +
+                row('Total Stock', first.total_stock) +
+                row('Age / Stage', first.age_stage) +
+                row('Farm Type', first.farm_type) +
+                row('Description', first.specimen_description) +
+                row('Clinical History', first.clinical_history));
+        }
+
+        // ── Page 1 columns ──
+        const col1 = `
+            ${section('Identification',
+                row('Serial No.', first.sn) +
+                row('Lab ID', labIdRange) +
+                row('Sample ID', first.sample_id) +
+                row('Origin', first.origin) +
+                row('Date Received', first.date_received ? new Date(first.date_received).toLocaleDateString() : '—') +
+                row('Time Received', first.time_received || '—'))}
+            ${section('Sender &amp; Owner',
+                row('Sender Name', first.sender_name) +
+                row('Sender Contact', first.sender_contact) +
+                row('Owner Name', first.owner_name) +
+                row('Owner Contact', first.owner_contact) +
+                row('Contact Email', first.owner_email))}
+            ${section('Location Information',
+                row('Country', first.country) +
+                row('Region', first.region) +
+                row('MMDA', first.mmda) +
+                row('Town', first.town) +
+                row('Place of Collection', first.place_of_collection) +
+                row('GPS Address', first.gps_address) +
+                row('Latitude', first.latitude) +
+                row('Longitude', first.longitude))}
+            ${section('Laboratory Tests Requested',
+                row('Test(s) Requested', first.test_request) +
+                row('Section Assigned', first.section_assigned))}`;
+
+        const col2 = `
+            ${section('Sample Details',
+                row('Sample Type', first.sample_type) +
+                row('No. of Samples', first.num_samples) +
+                row('Sample Description', first.sample_descriptor) +
+                row('Sample Temperature (°C)', first.sample_temperature) +
+                row('Sample Quality', first.sample_quality) +
+                row('Date Collected', first.date_collected ? new Date(first.date_collected).toLocaleDateString() : '—') +
+                row('Time Collected', first.time_collected || '—') +
+                row('Sampling Plan', first.sampling_plan) +
+                row('Pooled Sample', first.pooled_sample))}
+            ${descSection}
+            ${section('Reason for Examination',
+                row('Reason(s)', first.reason) +
+                row('Surveillance Type', first.surveillance_type) +
+                row('Surveillance Level', first.surveillance_level) +
+                row('Surveillance Section', first.surveillance_section) +
+                row('Purpose', first.purpose))}
+            ${section('Additional Information',
+                row('Remarks', first.remarks) +
+                row('Status', first.progress) +
+                row('Received By', first.received_by_name
+                    ? `${first.received_by_name} (${first.received_by_initials})`
+                    : (first.received_by_initials || '—'))
+            )}`;
+
+        // ── Page 2 summary table ──
+        let page2 = '';
+        if (rest.length > 0) {
+            const tableRows = rest.map(s => `
+                <tr>
+                    <td>${s.lab_id}</td>
+                    <td>${s.sample_id || '—'}</td>
+                    <td>${s.owner_name || '—'}</td>
+                    <td>${s.town || '—'}</td>
+                    <td>${s.latitude || '—'}</td>
+                    <td>${s.longitude || '—'}</td>
+                    <td>${s.sample_type || '—'}</td>
+                    <td>${s.date_collected ? new Date(s.date_collected).toLocaleDateString() : '—'}</td>
+                    <td>${s.product_category || '—'}</td>
+                    <td>${s.product_description || '—'}</td>
+                    <td>${s.species || '—'}</td>
+                    <td>${s.specimen_description || '—'}</td>
+                </tr>`).join('');
+
+            page2 = `
+                <div class="page-break"></div>
+                <img class="header-img" src="/static/images/header.png" alt="Letterhead">
+                <div class="lab-id-banner">
+                    <div class="lab-label">Laboratory Identification Number</div>
+                    <div class="lab-value">${labIdRange}</div>
+                    <div class="lab-meta">Summary Table &nbsp;|&nbsp; Printed: ${new Date().toLocaleString()}</div>
+                </div>
+                <div style="font-size:9px;font-weight:700;text-transform:uppercase;
+                    letter-spacing:.08em;color:#000;background:#eef4fc;padding:4px 8px;
+                    border-left:3px solid #000;margin-bottom:0;">
+                    Sample Summary — ${rest.length} Sample(s)
+                </div>
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th>Lab ID</th>
+                            <th>Sample ID</th>
+                            <th>Owner Name</th>
+                            <th>Town</th>
+                            <th>Latitude</th>
+                            <th>Longitude</th>
+                            <th>Sample Type</th>
+                            <th>Date Collected</th>
+                            <th>Product Category</th>
+                            <th>Product Description</th>
+                            <th>Animal Species</th>
+                            <th>Description of Specimen</th>
+                        </tr>
+                    </thead>
+                    <tbody>${tableRows}</tbody>
+                </table>`;
+        }
+
+        // ── Write print window ──
+        const w = window.open('', '_blank');
+        w.document.write(`<!DOCTYPE html><html><head>
+            <meta charset="UTF-8">
+            <title>Print — ${labIdRange}</title>
+            <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+            <style>
+                *{margin:0;padding:0;box-sizing:border-box;}
+                body{font-family:'Times New Roman',Times,serif;color:#111;background:#fff;padding:10px 14px 30px;font-size:9.5px;}
+                .header-img{width:100%;max-height:90px;object-fit:contain;object-position:center;display:block;margin-bottom:14px;}
+                .lab-id-banner{text-align:center;margin-bottom:16px;padding:10px 0 12px;border-top:2px solid #000;border-bottom:2px solid #000;}
+                .lab-id-banner .lab-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#666;margin-bottom:2px;}
+                .lab-id-banner .lab-value{font-family:'Times New Roman',Times,serif;font-size:15px;font-weight:700;color:#000;letter-spacing:.04em;}
+                .lab-id-banner .lab-meta{font-size:10px;color:#888;margin-top:3px;}
+                .columns{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start;}
+                .section{margin-bottom:10px;break-inside:avoid;}
+                .section-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#000;background:#eef4fc;padding:4px 8px;border-left:3px solid #000;margin-bottom:0;}
+                table{width:100%;border-collapse:collapse;margin-bottom:0;border:1px solid #e8edf3;border-top:none;}
+                tr{border-bottom:1px solid #f0f0f0;}
+                tr:last-child{border-bottom:none;}
+                tr:nth-child(even){background:#fafbfc;}
+                td{padding:3px 7px;vertical-align:top;line-height:1.4;}
+                td.lbl{width:42%;color:#555;font-weight:500;font-size:10px;white-space:nowrap;}
+                td.val{color:#111;font-size:10px;word-break:break-word;}
+                .summary-table{border-top:1px solid #e8edf3;margin-top:8px;}
+                .summary-table thead tr{background:#eef4fc;}
+                .summary-table th{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+                    color:#000;padding:5px 6px;border:1px solid #d0d8e8;text-align:left;}
+                .summary-table td{font-size:9px;padding:4px 6px;border:1px solid #e8edf3;vertical-align:top;word-break:break-word;}
+                .summary-table tr:nth-child(even){background:#fafbfc;}
+                .footer{margin-top:16px;padding-top:8px;border-top:2px solid #000;font-size:9px;color:#000;line-height:1.8;text-align:center;}
+                .page-break{page-break-after:always;}
+                .review-section{margin-top:14px;break-inside:avoid;}
+                @media print{body{padding:6px 10px;}@page{margin:4mm;size:A4 portrait;}}
+            </style>
+        </head>
+        <body>
+            <img class="header-img" src="/static/images/header.png" alt="Letterhead">
+            <div class="lab-id-banner">
+                <div class="lab-label">Laboratory Identification Number</div>
+                <div class="lab-value">${labIdRange}</div>
+                <div class="lab-meta">Sample ID: ${first.sample_id} &nbsp;|&nbsp; Printed: ${new Date().toLocaleString()}</div>
+            </div>
+            <div class="columns"><div class="col">${col1}</div><div class="col">${col2}</div></div>
+            <div class="review-section">
+                <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#000;background:#eef4fc;padding:4px 8px;border-left:3px solid #000;margin-bottom:0;">Review</div>
+                <table style="width:100%;border-collapse:collapse;border:1px solid #e8edf3;border-top:none;">
+                    <tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="width:30%;color:#555;font-weight:500;font-size:10px;padding:3px 7px;white-space:nowrap;">Reviewed By:</td>
+                        <td style="font-size:10px;padding:3px 7px;border-bottom:1px solid #ccc;min-width:200px;">&nbsp;</td>
+                    </tr>
+                    <tr style="border-bottom:1px solid #f0f0f0;">
+                        <td style="width:30%;color:#555;font-weight:500;font-size:10px;padding:3px 7px;white-space:nowrap;">Comments:</td>
+                        <td style="font-size:10px;padding:3px 7px;border-bottom:1px solid #ccc;min-height:40px;">&nbsp;<br>&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td style="width:30%;color:#555;font-weight:500;font-size:10px;padding:3px 7px;white-space:nowrap;">Date:</td>
+                        <td style="font-size:10px;padding:3px 7px;border-bottom:1px solid #ccc;">&nbsp;</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="footer">
+                <div><strong>Address:</strong> Veterinary Services Directorate, Post Office, P. O. Box M 161, Ministries - Accra, Ghana</div>
+                <div><strong>Ghana Post Address:</strong> GL-005-6899</div>
+                <div><strong>Email:</strong> nationalfoodsafetylab@gmail.com; qa.nfsamrlab@gmail.com</div>
+                <div><strong>Contact:</strong> +233-55-333-9667; +233-27-983-7715</div>
+            </div>
+            ${page2}
+            ${rest.length > 0 ? `<div class="footer" style="margin-top:16px;">
+                <div><strong>Address:</strong> Veterinary Services Directorate, Post Office, P. O. Box M 161, Ministries - Accra, Ghana</div>
+                <div><strong>Ghana Post Address:</strong> GL-005-6899</div>
+                <div><strong>Email:</strong> nationalfoodsafetylab@gmail.com; qa.nfsamrlab@gmail.com</div>
+                <div><strong>Contact:</strong> +233-55-333-9667; +233-27-983-7715</div>
+            </div>` : ''}
+        <script>window.onload=()=>{ window.print(); }<\/script>
+        </body></html>`);
+        w.document.close();
+
+    } catch(e) {
+        console.error(e);
+        alert('Failed to load samples for print.');
+    }
+}
+</script>
+{% endblock %}

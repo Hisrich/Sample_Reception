@@ -1,0 +1,92 @@
+2026-02-17 12:38:05,934 - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-02-17 12:38:05,938 - apscheduler.scheduler - INFO - Added job "run_all_scheduled_checks" to job store "default"
+2026-02-17 12:38:05,939 - apscheduler.scheduler - INFO - Scheduler started
+2026-02-17 12:38:05,983 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://192.168.100.47:5001
+2026-02-17 12:38:05,983 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-02-17 12:38:05,987 - werkzeug - INFO -  * Restarting with stat
+2026-02-17 12:38:48,385 - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-02-17 12:38:48,388 - apscheduler.scheduler - INFO - Added job "run_all_scheduled_checks" to job store "default"
+2026-02-17 12:38:48,388 - apscheduler.scheduler - INFO - Scheduler started
+2026-02-17 12:38:48,410 - werkzeug - WARNING -  * Debugger is active!
+2026-02-17 12:38:48,416 - werkzeug - INFO -  * Debugger PIN: 122-978-281
+2026-02-17 12:40:16,822 - apscheduler.scheduler - INFO - Scheduler has been shut down
+2026-02-17 12:40:17,322 - apscheduler.scheduler - INFO - Scheduler has been shut down
+2026-02-17 12:41:54,896 - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-02-17 12:41:54,902 - apscheduler.scheduler - INFO - Added job "run_all_scheduled_checks" to job store "default"
+2026-02-17 12:41:54,903 - apscheduler.scheduler - INFO - Scheduler started
+2026-02-17 12:41:54,972 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://192.168.100.47:5001
+2026-02-17 12:41:54,974 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-02-17 12:41:54,978 - werkzeug - INFO -  * Restarting with stat
+2026-02-17 12:42:38,163 - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-02-17 12:42:38,166 - apscheduler.scheduler - INFO - Added job "run_all_scheduled_checks" to job store "default"
+2026-02-17 12:42:38,166 - apscheduler.scheduler - INFO - Scheduler started
+2026-02-17 12:42:38,188 - werkzeug - WARNING -  * Debugger is active!
+2026-02-17 12:42:38,194 - werkzeug - INFO -  * Debugger PIN: 122-978-281
+2026-02-17 12:49:45,637 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 12:49:45] "GET /health HTTP/1.1" 200 -
+2026-02-17 12:49:48,681 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 12:49:48] "GET /health HTTP/1.1" 200 -
+2026-02-17 12:52:42,931 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 12:52:42] "GET /health HTTP/1.1" 200 -
+2026-02-17 12:52:45,957 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 12:52:45] "GET /health HTTP/1.1" 200 -
+2026-02-17 12:54:09,344 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 12:54:09] "GET /health HTTP/1.1" 200 -
+2026-02-17 12:54:12,360 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 12:54:12] "GET /health HTTP/1.1" 200 -
+2026-02-17 13:01:57,205 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 13:01:57] "GET /health HTTP/1.1" 200 -
+2026-02-17 13:02:00,214 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 13:02:00] "GET /health HTTP/1.1" 200 -
+2026-02-17 13:02:21,605 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 13:02:21] "GET /health HTTP/1.1" 200 -
+2026-02-17 13:02:21,932 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 13:02:21] "[32mGET / HTTP/1.1[0m" 302 -
+2026-02-17 14:14:34,932 - werkzeug - INFO -  * Detected change in 'D:\\NFSL\\Web_App\\Services\\Inventory\\main.py', reloading
+2026-02-17 14:14:34,947 - apscheduler.scheduler - INFO - Scheduler has been shut down
+2026-02-17 14:14:35,593 - werkzeug - INFO -  * Restarting with stat
+2026-02-17 14:15:18,242 - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-02-17 14:15:18,244 - apscheduler.scheduler - INFO - Added job "run_all_scheduled_checks" to job store "default"
+2026-02-17 14:15:18,244 - apscheduler.scheduler - INFO - Scheduler started
+2026-02-17 14:15:18,271 - werkzeug - WARNING -  * Debugger is active!
+2026-02-17 14:15:18,287 - werkzeug - INFO -  * Debugger PIN: 122-978-281
+2026-02-17 14:15:18,331 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:15:18] "GET /health HTTP/1.1" 200 -
+2026-02-17 14:15:18,338 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:15:18] "GET /health HTTP/1.1" 200 -
+2026-02-17 14:15:18,344 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:15:18] "GET /health HTTP/1.1" 200 -
+2026-02-17 14:17:01,550 - apscheduler.scheduler - INFO - Scheduler has been shut down
+2026-02-17 14:17:02,047 - apscheduler.scheduler - INFO - Scheduler has been shut down
+2026-02-17 14:18:38,161 - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-02-17 14:18:38,167 - apscheduler.scheduler - INFO - Added job "run_all_scheduled_checks" to job store "default"
+2026-02-17 14:18:38,167 - apscheduler.scheduler - INFO - Scheduler started
+2026-02-17 14:18:38,246 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://192.168.100.47:5001
+2026-02-17 14:18:38,247 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-02-17 14:18:38,254 - werkzeug - INFO -  * Restarting with stat
+2026-02-17 14:19:21,855 - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-02-17 14:19:21,858 - apscheduler.scheduler - INFO - Added job "run_all_scheduled_checks" to job store "default"
+2026-02-17 14:19:21,859 - apscheduler.scheduler - INFO - Scheduler started
+2026-02-17 14:19:21,881 - werkzeug - WARNING -  * Debugger is active!
+2026-02-17 14:19:21,888 - werkzeug - INFO -  * Debugger PIN: 122-978-281
+2026-02-17 14:19:21,929 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:19:21] "[32mGET / HTTP/1.1[0m" 302 -
+2026-02-17 14:19:22,038 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:19:22] "GET /login HTTP/1.1" 200 -
+2026-02-17 14:19:22,101 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:19:22] "GET /static/images/NFSL_logo.png HTTP/1.1" 200 -
+2026-02-17 14:19:22,458 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:19:22] "GET /static/images/NFSL_logo.jpg HTTP/1.1" 200 -
+2026-02-17 14:23:41,104 - apscheduler.scheduler - INFO - Scheduler has been shut down
+2026-02-17 14:23:41,584 - apscheduler.scheduler - INFO - Scheduler has been shut down
+2026-02-17 14:58:56,104 - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-02-17 14:58:56,105 - apscheduler.scheduler - INFO - Added job "run_all_scheduled_checks" to job store "default"
+2026-02-17 14:58:56,105 - apscheduler.scheduler - INFO - Scheduler started
+2026-02-17 14:58:56,123 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://192.168.100.47:5001
+2026-02-17 14:58:56,124 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-02-17 14:58:56,124 - werkzeug - INFO -  * Restarting with stat
+2026-02-17 14:59:25,274 - apscheduler.scheduler - INFO - Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-02-17 14:59:25,275 - apscheduler.scheduler - INFO - Added job "run_all_scheduled_checks" to job store "default"
+2026-02-17 14:59:25,275 - apscheduler.scheduler - INFO - Scheduler started
+2026-02-17 14:59:25,286 - werkzeug - WARNING -  * Debugger is active!
+2026-02-17 14:59:25,289 - werkzeug - INFO -  * Debugger PIN: 122-978-281
+2026-02-17 14:59:25,299 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:59:25] "GET /health HTTP/1.1" 200 -
+2026-02-17 14:59:25,300 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:59:25] "GET /health HTTP/1.1" 200 -
+2026-02-17 14:59:25,332 - werkzeug - INFO - 127.0.0.1 - - [17/Feb/2026 14:59:25] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-02-17 15:02:07,150 - apscheduler.scheduler - INFO - Scheduler has been shut down
+2026-02-17 15:02:07,464 - apscheduler.scheduler - INFO - Scheduler has been shut down

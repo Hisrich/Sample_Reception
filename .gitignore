@@ -1,0 +1,9 @@
+# Homepage 
+homenv/
+.env
+
+# Inventory 
+Services/Inventory/.env
+Services/Inventory/dbenv/
+Services/Inventory/access_export/
+

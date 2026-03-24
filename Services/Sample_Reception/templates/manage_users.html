@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+{% block title %}Sample Reception - Manage Users{% endblock %}
+{% block breadcrumb %}Manage Users{% endblock %}
+
+{% block content %}
+
+<div class="ph">
+    <div>
+        <!-- <div class="ph-eyebrow">Administration</div> -->
+        <div class="ph-title">User Management</div>
+        <!-- <div class="ph-sub">Create and manage staff, reviewer, and admin accounts.</div> -->
+    </div>
+    <button class="btn btn-pr" onclick="openModal('createModal')">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z"/>
+        </svg>
+        Create New User
+    </button>
+</div>
+
+<!-- ── Stats Row ── -->
+<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px;">
+    <div class="stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="stat-total">{{ users|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Staff</div>
+        <div class="stat-value" id="stat-staff">{{ users|selectattr('role_name','equalto','staff')|list|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Reviewers</div>
+        <div class="stat-value" id="stat-reviewer">{{ users|selectattr('role_name','equalto','reviewer')|list|length }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Admins</div>
+        <div class="stat-value" id="stat-admin">{{ users|selectattr('role_name','equalto','admin')|list|length }}</div>
+    </div>
+</div>
+
+<!-- ── Users Table ── -->
+<div class="table-wrap">
+    <div class="table-header">
+        <span class="table-title">All Accounts</span>
+        <input class="search-input" type="text" id="searchInput" placeholder="Search users…" oninput="filterTable()">
+    </div>
+    <table id="usersTable">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <!-- Avatar + name -->
+                <td>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="
+                            width:32px; height:32px; border-radius:50%; flex-shrink:0;
+                            background: linear-gradient(135deg,
+                                {% if user.role_name == 'admin' %}#d97706, #f59e0b
+                                {% elif user.role_name == 'reviewer' %}#0077a8, #00c2f0
+                                {% else %}#00875a, #00a36c{% endif %});
+                            display:flex; align-items:center; justify-content:center;
+                            font-size:11px; font-weight:700; color:#fff;
+                            box-shadow: 0 2px 6px rgba(0,0,0,.15);
+                        ">{{ user.initials }}</div>
+                        <span style="font-weight:600; color:var(--text);">{{ user.full_name }}</span>
+                    </div>
+                </td>
+                <td class="mono td-primary">{{ user.username }}</td>
+                <td style="color:var(--muted); font-size:12px;">{{ user.email or '—' }}</td>
+                <td>
+                    {% if user.role_name == 'admin' %}
+                        <span class="badge" style="background:#fff7ed; color:#d97706; border:1px solid #fed7aa;">
+                            Admin
+                        </span>
+                    {% elif user.role_name == 'reviewer' %}
+                        <span class="badge" style="background:var(--b5); color:var(--b1); border:1px solid var(--b4);">
+                            Reviewer
+                        </span>
+                    {% else %}
+                        <span class="badge" style="background:var(--g5); color:var(--g1); border:1px solid var(--g4);">
+                            Staff
+                        </span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if user.is_active %}
+                        <span class="badge badge-completed">Active</span>
+                    {% else %}
+                        <span class="badge badge-rejected">Inactive</span>
+                    {% endif %}
+                </td>
+                <td class="mono" style="font-size:12px; color:var(--muted);">
+                    {{ user.last_login.strftime('%d %b %Y %H:%M') if user.last_login else '—' }}
+                </td>
+                <td class="mono" style="font-size:12px; color:var(--muted);">
+                    {{ user.created_at.strftime('%d %b %Y') if user.created_at else '—' }}
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="btn btn-gh btn-sm"
+                                title="Edit"
+                                onclick="openEditModal({{ user.id }}, '{{ user.username }}', '{{ user.first_name }}', '{{ user.last_name }}', '{{ user.email }}', '{{ user.role_name }}', {{ 'true' if user.is_active else 'false' }})">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M12.854.146a.5.5 0 00-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 000-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 01.5.5v.5h.5a.5.5 0 01.5.5v.5h.5a.5.5 0 01.5.5v.5h.5a.5.5 0 01.5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 016 13.5V13h-.5a.5.5 0 01-.5-.5V12h-.5a.5.5 0 01-.5-.5V11h-.5a.5.5 0 01-.5-.5V10h-.5a.499.499 0 01-.175-.032l-.179.178a.5.5 0 00-.11.168l-2 5a.5.5 0 00.65.65l5-2a.5.5 0 00.168-.11l.178-.178z"/>
+                            </svg>
+                            Edit
+                        </button>
+                        <button class="btn btn-gh btn-sm"
+                                title="Reset Password"
+                                onclick="openResetModal({{ user.id }}, '{{ user.username }}')">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M11.5 8h-7a1 1 0 00-1 1v5a1 1 0 001 1h7a1 1 0 001-1V9a1 1 0 00-1-1zm-3.5 4.5a1 1 0 110-2 1 1 0 010 2zM4.865 7A4.002 4.002 0 018 1a4 4 0 014 4 .5.5 0 11-1 0 3 3 0 10-3 3 .5.5 0 110 1A4 4 0 014.865 7z"/>
+                            </svg>
+                            Password
+                        </button>
+                        {% if user.username != 'admin' %}
+                        <button class="btn btn-red btn-sm"
+                                title="Delete"
+                                onclick="confirmDelete({{ user.id }}, '{{ user.username }}')">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M5.5 5.5A.5.5 0 016 6v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm2.5 0a.5.5 0 01.5.5v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm3 .5a.5.5 0 00-1 0v6a.5.5 0 001 0V6z"/>
+                                <path fill-rule="evenodd" d="M14.5 3a1 1 0 01-1 1H13v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4h-.5a1 1 0 01-1-1V2a1 1 0 011-1H6a1 1 0 011-1h2a1 1 0 011 1h3.5a1 1 0 011 1v1zM4.118 4L4 4.059V13a1 1 0 001 1h6a1 1 0 001-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                            </svg>
+                            Delete
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8">
+                    <div class="empty-state">
+                        <svg width="40" height="40" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 100-6 3 3 0 000 6z"/>
+                        </svg>
+                        <p>No users found.<br>Create the first user account above.</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     CREATE USER MODAL
+════════════════════════════════════════ -->
+<div class="modal" id="createModal">
+    <div class="modal-card" style="max-width:560px;">
+        <div class="modal-head">
+            <div>
+                <div class="modal-head-title">Create New User</div>
+                <div class="modal-head-sub">All fields marked <span style="color:var(--danger)">*</span> are required.</div>
+            </div>
+            <button class="close-btn" onclick="closeModal('createModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">First Name <span class="req">*</span></label>
+                    <input class="form-control" id="c-first" type="text" placeholder="e.g. Kwame">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name <span class="req">*</span></label>
+                    <input class="form-control" id="c-last" type="text" placeholder="e.g. Mensah">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Username <span class="req">*</span></label>
+                    <input class="form-control" id="c-username" type="text" placeholder="e.g. kmensah">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email <span class="req">*</span></label>
+                    <input class="form-control" id="c-email" type="email" placeholder="e.g. k.mensah@lab.gh">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role <span class="req">*</span></label>
+                    <select class="form-control" id="c-role">
+                        <option value="">— Select role —</option>
+                        <option value="staff">Staff</option>
+                        <option value="reviewer">Reviewer</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-control" id="c-active">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password <span class="req">*</span></label>
+                    <input class="form-control" id="c-pass" type="password" placeholder="Min. 6 characters">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password <span class="req">*</span></label>
+                    <input class="form-control" id="c-pass2" type="password" placeholder="Repeat password">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeModal('createModal')">Cancel</button>
+            <button class="btn btn-pr" onclick="submitCreate()">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z"/>
+                </svg>
+                Create User
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     EDIT USER MODAL
+════════════════════════════════════════ -->
+<div class="modal" id="editModal">
+    <div class="modal-card" style="max-width:560px;">
+        <div class="modal-head">
+            <div>
+                <div class="modal-head-title">Edit User</div>
+                <div class="modal-head-sub" id="edit-subtitle">Editing account details</div>
+            </div>
+            <button class="close-btn" onclick="closeModal('editModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="e-id">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">First Name</label>
+                    <input class="form-control" id="e-first" type="text">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Last Name</label>
+                    <input class="form-control" id="e-last" type="text">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input class="form-control" id="e-email" type="email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select class="form-control" id="e-role">
+                        <option value="staff">Staff</option>
+                        <option value="reviewer">Reviewer</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group form-full">
+                    <label class="form-label">Status</label>
+                    <select class="form-control" id="e-active">
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeModal('editModal')">Cancel</button>
+            <button class="btn btn-pr" onclick="submitEdit()">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     RESET PASSWORD MODAL
+════════════════════════════════════════ -->
+<div class="modal" id="resetModal">
+    <div class="modal-card" style="max-width:420px;">
+        <div class="modal-head">
+            <div>
+                <div class="modal-head-title">Reset Password</div>
+                <div class="modal-head-sub" id="reset-subtitle">Set a new password</div>
+            </div>
+            <button class="close-btn" onclick="closeModal('resetModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="r-id">
+            <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label">New Password <span class="req">*</span></label>
+                <input class="form-control" id="r-pass" type="password" placeholder="Min. 6 characters">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Confirm Password <span class="req">*</span></label>
+                <input class="form-control" id="r-pass2" type="password" placeholder="Repeat password">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeModal('resetModal')">Cancel</button>
+            <button class="btn btn-pr" onclick="submitReset()">Reset Password</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     DELETE CONFIRM MODAL
+════════════════════════════════════════ -->
+<div class="modal" id="deleteModal">
+    <div class="modal-card confirm-modal">
+        <div class="modal-head">
+            <div class="modal-head-title" style="color:var(--danger);">Delete User</div>
+            <button class="close-btn" onclick="closeModal('deleteModal')">✕</button>
+        </div>
+        <div class="confirm-body">
+            Are you sure you want to delete <strong id="delete-name"></strong>?
+            This action <strong>cannot be undone</strong>.
+        </div>
+        <input type="hidden" id="d-id">
+        <div class="modal-footer">
+            <button class="btn btn-gh" onclick="closeModal('deleteModal')">Cancel</button>
+            <button class="btn btn-red" onclick="submitDelete()">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M5.5 5.5A.5.5 0 016 6v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm2.5 0a.5.5 0 01.5.5v6a.5.5 0 01-1 0V6a.5.5 0 01.5-.5zm3 .5a.5.5 0 00-1 0v6a.5.5 0 001 0V6z"/>
+                    <path fill-rule="evenodd" d="M14.5 3a1 1 0 01-1 1H13v9a2 2 0 01-2 2H5a2 2 0 01-2-2V4h-.5a1 1 0 01-1-1V2a1 1 0 011-1H6a1 1 0 011-1h2a1 1 0 011 1h3.5a1 1 0 011 1v1zM4.118 4L4 4.059V13a1 1 0 001 1h6a1 1 0 001-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                </svg>
+                Delete User
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+/* ── Modal helpers ── */
+function openModal(id)  { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+/* Close on backdrop click */
+document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); });
+});
+
+/* ── Search / filter ── */
+function filterTable() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    document.querySelectorAll('#usersTable tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+
+/* ── CREATE ── */
+function submitCreate() {
+    const first    = document.getElementById('c-first').value.trim();
+    const last     = document.getElementById('c-last').value.trim();
+    const username = document.getElementById('c-username').value.trim();
+    const email    = document.getElementById('c-email').value.trim();
+    const role     = document.getElementById('c-role').value;
+    const active   = document.getElementById('c-active').value === 'true';
+    const pass     = document.getElementById('c-pass').value;
+    const pass2    = document.getElementById('c-pass2').value;
+
+    if (!first || !last || !username || !email || !role || !pass) {
+        showToast('Please fill in all required fields.', 'error'); return;
+    }
+    if (pass.length < 6) {
+        showToast('Password must be at least 6 characters.', 'error'); return;
+    }
+    if (pass !== pass2) {
+        showToast('Passwords do not match.', 'error'); return;
+    }
+
+    fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ first_name: first, last_name: last, username, email, role, is_active: active, password: pass })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast('User created successfully!');
+        closeModal('createModal');
+        setTimeout(() => location.reload(), 1200);
+    })
+    .catch(() => showToast('Request failed.', 'error'));
+}
+
+/* ── EDIT ── */
+function openEditModal(id, username, first, last, email, role, isActive) {
+    document.getElementById('e-id').value    = id;
+    document.getElementById('e-first').value = first;
+    document.getElementById('e-last').value  = last;
+    document.getElementById('e-email').value = email;
+    document.getElementById('e-role').value  = role;
+    document.getElementById('e-active').value = isActive ? 'true' : 'false';
+    document.getElementById('edit-subtitle').textContent = `Editing: ${username}`;
+    openModal('editModal');
+}
+
+function submitEdit() {
+    const id = document.getElementById('e-id').value;
+    fetch(`/api/users/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            first_name: document.getElementById('e-first').value.trim(),
+            last_name:  document.getElementById('e-last').value.trim(),
+            email:      document.getElementById('e-email').value.trim(),
+            role:       document.getElementById('e-role').value,
+            is_active:  document.getElementById('e-active').value === 'true',
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast('User updated successfully!');
+        closeModal('editModal');
+        setTimeout(() => location.reload(), 1200);
+    })
+    .catch(() => showToast('Request failed.', 'error'));
+}
+
+/* ── RESET PASSWORD ── */
+function openResetModal(id, username) {
+    document.getElementById('r-id').value = id;
+    document.getElementById('r-pass').value  = '';
+    document.getElementById('r-pass2').value = '';
+    document.getElementById('reset-subtitle').textContent = `Resetting password for: ${username}`;
+    openModal('resetModal');
+}
+
+function submitReset() {
+    const id    = document.getElementById('r-id').value;
+    const pass  = document.getElementById('r-pass').value;
+    const pass2 = document.getElementById('r-pass2').value;
+
+    if (pass.length < 6) {
+        showToast('Password must be at least 6 characters.', 'error'); return;
+    }
+    if (pass !== pass2) {
+        showToast('Passwords do not match.', 'error'); return;
+    }
+
+    fetch(`/api/users/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pass })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast('Password reset successfully!');
+        closeModal('resetModal');
+    })
+    .catch(() => showToast('Request failed.', 'error'));
+}
+
+/* ── DELETE ── */
+function confirmDelete(id, username) {
+    document.getElementById('d-id').value = id;
+    document.getElementById('delete-name').textContent = username;
+    openModal('deleteModal');
+}
+
+function submitDelete() {
+    const id = document.getElementById('d-id').value;
+    fetch(`/api/users/${id}`, { method: 'DELETE' })
+    .then(r => r.json())
+    .then(data => {
+        if (data.error) { showToast(data.error, 'error'); return; }
+        showToast('User deleted.');
+        closeModal('deleteModal');
+        setTimeout(() => location.reload(), 1200);
+    })
+    .catch(() => showToast('Request failed.', 'error'));
+}
+</script>
+{% endblock %}

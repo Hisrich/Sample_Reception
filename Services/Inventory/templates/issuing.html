@@ -1,0 +1,986 @@
+{% extends "base.html" %}
+
+{% block title %}Issue Items{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-box-arrow-right"></i> Issue Items
+    </h1>
+    <a href="/" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Home
+    </a>
+</div>
+
+<!-- Info Card -->
+<!-- <div class="alert alert-info alert-dismissible fade show" role="alert">
+    <div class="d-flex align-items-center">
+        <i class="bi bi-info-circle me-2" style="font-size: 1.5rem;"></i>
+        <div>
+            <strong>FIFO Issuing Process:</strong> Items with the nearest expiry dates are automatically selected first to ensure proper inventory rotation.
+        </div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div> -->
+
+<!-- User Info Display Card -->
+{% if current_user %}
+<div class="alert alert-primary alert-dismissible fade show" role="alert">
+    <div class="d-flex align-items-center">
+        <i class="bi bi-person-circle me-2" style="font-size: 1.5rem;"></i>
+        <div>
+            <strong>Issuer:</strong> <span id="currentUserDisplay">{{ current_user.StaffInitials }}</span> (Auto-assigned)
+        </div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endif %}
+
+<!-- Issuing Form Card -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-clipboard-check"></i> Item Issuing Form (FIFO)
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="/issuing" id="issuingForm">
+            <!-- Hidden field for Staff ID (auto-populated with logged-in user) -->
+            {% if current_user %}
+                <input type="hidden" id="StaffID" name="StaffID" value="{{ current_user.StaffID }}">
+            {% else %}
+                <input type="hidden" id="StaffID" name="StaffID" value="">
+            {% endif %}
+            
+            <div class="row">
+                <!-- Step 1: Category Selection -->
+                <div class="col-md-12 mb-4">
+                    <div class="step-header">
+                        <span class="step-number">1</span>
+                        <h6 class="step-title">Select Category</h6>
+                    </div>
+                    <label for="CategoryID" class="form-label">Category <span class="text-danger">*</span></label>
+                    <select class="form-select form-select-lg" id="CategoryID" name="CategoryID" required>
+                        <option value="">-- Select a Category --</option>
+                        {% for category in categories %}
+                            <option value="{{ category.CategoryID }}">{{ category.CategoryName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Step 2: Product Name Selection -->
+                <div class="col-md-12 mb-4" id="productSection" style="display: none;">
+                    <div class="step-header">
+                        <span class="step-number">2</span>
+                        <h6 class="step-title">Select Product</h6>
+                    </div>
+                    <label for="ProductName" class="form-label">Product Name <span class="text-danger">*</span></label>
+                    <select class="form-select form-select-lg" id="ProductName" name="ProductName" required disabled>
+                        <option value="">-- Select a Product --</option>
+                    </select>
+                    <div id="productLoader" class="text-center mt-2" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted small mt-2">Loading products...</p>
+                    </div>
+                </div>
+
+                <!-- Step 3: Brand Selection -->
+                <div class="col-md-12 mb-4" id="brandSection" style="display: none;">
+                    <div class="step-header">
+                        <span class="step-number">3</span>
+                        <h6 class="step-title">Select Brand</h6>
+                    </div>
+                    <label for="BrandName" class="form-label">Brand <span class="text-danger">*</span></label>
+                    <select class="form-select form-select-lg" id="BrandName" name="BrandName" required disabled>
+                        <option value="">-- Select a Brand --</option>
+                    </select>
+                    <div id="brandLoader" class="text-center mt-2" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="text-muted small mt-2">Loading brands...</p>
+                    </div>
+                </div>
+
+                <!-- Step 3.5: FIFO Confirmation or Edit -->
+                <div class="col-md-12 mb-4" id="fifoConfirmationSection" style="display: none;">
+                    <div class="step-header">
+                        <span class="step-number">3.5</span>
+                        <h6 class="step-title">Confirm FIFO Selection or Edit</h6>
+                    </div>
+                    
+                    <!-- FIFO Auto-Selected Product Preview -->
+                    <div class="fifo-preview-box mb-3">
+                        <h6 class="fifo-preview-title">
+                            <i class="bi bi-check-circle-fill text-success"></i> FIFO Auto-Selected Product
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <p class="mb-1"><small class="text-muted">Lot Number</small></p>
+                                <p class="fw-bold" id="previewLot">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="mb-1"><small class="text-muted">Batch Number</small></p>
+                                <p class="fw-bold" id="previewBatch">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="mb-1"><small class="text-muted">Expiry Date</small></p>
+                                <p class="fw-bold" id="previewExpiry">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p class="mb-1"><small class="text-muted">Available Stock</small></p>
+                                <p class="fw-bold" id="previewStock">-</p>
+                            </div>
+                        </div>
+                        <div id="previewExpiryBadge" class="mt-2"></div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 mb-3">
+                        <button type="button" class="btn btn-success" id="confirmFIFOBtn">
+                            <i class="bi bi-check-circle"></i> Confirm FIFO Selection
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="editSelectionBtn">
+                            <i class="bi bi-pencil-square"></i> Edit - View Other Batches
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3.6: Alternative Batch Selection (Modal-like) -->
+                <div class="col-md-12 mb-4" id="editBatchSection" style="display: none;">
+                    <div class="step-header">
+                        <span class="step-number">3.6</span>
+                        <h6 class="step-title">Select Alternative Batch</h6>
+                    </div>
+                    
+                    <p class="text-muted mb-3">
+                        <i class="bi bi-info-circle"></i> Select a different batch below. The FIFO recommended batch is marked with a badge.
+                    </p>
+
+                    <div id="alternativeBatchList" class="batch-list-container">
+                        <!-- Alternative batch options will be populated here -->
+                    </div>
+
+                    <button type="button" class="btn btn-secondary mt-3" id="backToFIFOBtn">
+                        <i class="bi bi-arrow-left"></i> Back to FIFO
+                    </button>
+                </div>
+
+                <!-- No Stock Alert -->
+                <div class="col-md-12 mb-4" id="noStockAlert" style="display: none;">
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert" data-no-auto-close="true">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-exclamation-triangle me-2" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <strong>No Stock Available:</strong> No items with this brand are currently in stock. Please select a different brand or item.
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+
+                <!-- Hidden ProductID field -->
+                <input type="hidden" id="ProductID" name="ProductID" required>
+
+                <!-- Product Information Display -->
+                <div class="col-md-12 mb-4" id="productInfoSection" style="display: none;">
+                    <div class="product-info-box">
+                        <h6 class="info-heading">
+                            <i class="bi bi-check-circle-fill"></i> Selected Product
+                        </h6>
+                        <div id="expiryWarningBadge" class="mb-2" style="display: none;">
+                            <span class="badge" id="expiryBadge"></span>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>Product:</strong>
+                                <p class="mb-0" id="selectedProduct">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Brand:</strong>
+                                <p class="mb-0" id="selectedBrand">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Lot Number:</strong>
+                                <p class="mb-0" id="selectedLot">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Batch Number:</strong>
+                                <p class="mb-0" id="selectedBatch">-</p>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-3">
+                                <strong>Expiry Date:</strong>
+                                <p class="mb-0" id="selectedExpiry">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Days Until Expiry:</strong>
+                                <p class="mb-0" id="daysUntilExpiry">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Available Stock:</strong>
+                                <p class="mb-0" id="currentStock">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Unit:</strong>
+                                <p class="mb-0" id="productUnit">-</p>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-3">
+                                <strong>Storage Location:</strong>
+                                <p class="mb-0" id="selectedLocation">-</p>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Storage Condition:</strong>
+                                <p class="mb-0" id="selectedCondition">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Issuing Details -->
+                <div class="col-md-12 mb-3" id="issuingDetailsSection" style="display: none;">
+                    <div class="step-header">
+                        <span class="step-number">4</span>
+                        <h6 class="step-title">Issuing Details</h6>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-3" id="quantitySection" style="display: none;">
+                    <label for="Quantity" class="form-label">Quantity to Issue <span class="text-danger">*</span></label>
+                    <input type="number" step="0.01" class="form-control" id="Quantity" name="Quantity" required disabled placeholder="Enter quantity" min="0.01">
+                    <small class="text-muted" id="quantityHelper"></small>
+                    <div id="quantityWarning" class="text-danger small mt-1" style="display: none;">
+                        <i class="bi bi-exclamation-triangle"></i> Insufficient stock!
+                    </div>
+                </div>
+
+                {% if current_user %}
+                <div class="col-md-6 mb-3" style="display: none;" id="issuerInfoSection">
+                    <label class="form-label">Issued By</label>
+                    <div class="form-control" style="background-color: #f8f9fa; border: 1px solid #dee2e6;">
+                        <i class="bi bi-check-circle-fill" style="color: #28a745;"></i> <strong id="issuerDisplay">{{ current_user.StaffInitials }}</strong> (Current User)
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="col-md-12 mb-3" id="purposeSection" style="display: none;">
+                    <label for="Purpose" class="form-label">Purpose <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="Purpose" name="Purpose" rows="3" required disabled placeholder="Enter the purpose for issuing this item"></textarea>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="col-md-12 mb-3" id="summarySection" style="display: none;">
+                    <div class="card bg-light">
+                        <div class="card-header">
+                            <h6 class="mb-0"><i class="bi bi-card-checklist"></i> Issue Summary</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Item:</strong> <span id="summaryProduct">-</span></p>
+                                    <p class="mb-1"><strong>Brand:</strong> <span id="summaryBrand">-</span></p>
+                                    <p class="mb-1"><strong>Lot/Batch:</strong> <span id="summaryLotBatch">-</span></p>
+                                    <p class="mb-1"><strong>Issued By:</strong> <span id="summaryIssuer">-</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Quantity:</strong> <span id="summaryQuantity">-</span></p>
+                                    <p class="mb-1"><strong>Stock After Issue:</strong> <span id="summaryNewStock">-</span></p>
+                                    <p class="mb-1"><strong>Expiry Date:</strong> <span id="summaryExpiry">-</span></p>
+                                    <p class="mb-1"><strong>Purpose:</strong> <span id="summaryPurpose">-</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="row mt-4" id="actionButtons" style="display: none;">
+                <div class="col-12">
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="reset" class="btn btn-outline-secondary" onclick="resetIssuingForm(); return false;">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="bi bi-check-circle"></i> Issue Item
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .step-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    
+    .step-number {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 12px;
+    }
+    
+    .step-title {
+        margin: 0;
+        color: #2c3e50;
+        font-weight: 600;
+    }
+    
+    .form-select-lg {
+        padding: 12px;
+        font-size: 1.1rem;
+    }
+    
+    .gap-2 {
+        gap: 0.5rem;
+    }
+    
+    .alert-success {
+        background-color: #d4edda;
+        border-left: 4px solid #27ae60;
+    }
+    
+    .alert-info {
+        border-left: 4px solid #3498db;
+    }
+    
+    .alert-primary {
+        border-left: 4px solid #3498db;
+    }
+    
+    .fifo-preview-box {
+        background-color: #e8f5e9;
+        border: 2px solid #27ae60;
+        border-radius: 8px;
+        padding: 20px;
+    }
+    
+    .fifo-preview-title {
+        color: #1b5e20;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+    
+    .product-info-box {
+        background-color: #e8f5e9;
+        border-left: 4px solid #27ae60;
+        border-radius: 8px;
+        padding: 15px 20px;
+    }
+    
+    .info-heading {
+        color: #1b5e20;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .expiry-critical {
+        background-color: #f8d7da !important;
+        border-left-color: #dc3545 !important;
+    }
+    
+    .expiry-warning {
+        background-color: #fff3cd !important;
+        border-left-color: #ffc107 !important;
+    }
+    
+    .badge-expiry-critical {
+        background-color: #dc3545;
+        font-size: 0.9rem;
+        padding: 8px 12px;
+    }
+    
+    .badge-expiry-warning {
+        background-color: #ffc107;
+        color: #000;
+        font-size: 0.9rem;
+        padding: 8px 12px;
+    }
+    
+    .badge-expiry-good {
+        background-color: #28a745;
+        font-size: 0.9rem;
+        padding: 8px 12px;
+    }
+    
+    .batch-list-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .batch-item {
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #f8f9fa;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .batch-item:hover {
+        border-color: #3498db;
+        background-color: #e3f2fd;
+    }
+    
+    .batch-item.batch-fifo {
+        border: 2px solid #27ae60;
+        background-color: #f0f8f4;
+    }
+    
+    .batch-item.batch-fifo:hover {
+        border-color: #27ae60;
+        background-color: #e8f5e9;
+    }
+    
+    .batch-item-content {
+        flex: 1;
+    }
+    
+    .batch-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+    
+    .batch-item-details {
+        display: flex;
+        gap: 20px;
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+    }
+    
+    .batch-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .select-batch-btn {
+        margin-left: 15px;
+        white-space: nowrap;
+    }
+    
+    @media (max-width: 768px) {
+        .d-flex.gap-2 {
+            flex-direction: column;
+        }
+        
+        .d-flex.gap-2 .btn {
+            width: 100%;
+        }
+        
+        .batch-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .batch-item-header {
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .batch-item-details {
+            gap: 10px;
+        }
+        
+        .select-batch-btn {
+            margin-left: 0;
+            margin-top: 10px;
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let allProducts = [];
+    let currentProductData = null;
+    let currentMatchingProducts = [];
+    let productLookup = {};
+    let uniqueProductNames = [];
+    
+    document.getElementById('noStockAlert').style.display = 'none';
+    
+    let currentUserStaffID = document.getElementById('StaffID').value || '';
+    let currentUserInitials = '';
+    
+    const issuerDisplay = document.getElementById('issuerDisplay');
+    if (issuerDisplay) {
+        currentUserInitials = issuerDisplay.textContent.trim();
+    }
+    
+    try {
+        allProducts = JSON.parse('{{ products | tojson | safe }}');
+        console.log('Products loaded:', allProducts.length);
+        
+        allProducts.forEach(product => {
+            if (product && product.ProductID) {
+                productLookup[product.ProductID] = product;
+            }
+        });
+        
+    } catch (e) {
+        console.error('Error parsing products data:', e);
+        alert('Error loading products data. Please refresh the page.');
+    }
+    
+    function calculateDaysUntilExpiry(expiryDateStr) {
+        if (!expiryDateStr) return null;
+        
+        const expiryDate = new Date(expiryDateStr);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        expiryDate.setHours(0, 0, 0, 0);
+        
+        const diffTime = expiryDate - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        return diffDays;
+    }
+    
+    function formatDate(dateStr) {
+        if (!dateStr) return 'N/A';
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    
+    function getExpiryBadgeHTML(daysUntilExpiry) {
+        if (daysUntilExpiry === null) return '<span class="badge bg-secondary">No expiry date</span>';
+        if (daysUntilExpiry < 0) return '<span class="badge badge-expiry-critical"><i class="bi bi-exclamation-triangle-fill"></i> EXPIRED</span>';
+        if (daysUntilExpiry <= 30) return '<span class="badge badge-expiry-critical"><i class="bi bi-exclamation-triangle-fill"></i> ' + daysUntilExpiry + ' days</span>';
+        if (daysUntilExpiry <= 90) return '<span class="badge badge-expiry-warning"><i class="bi bi-exclamation-circle-fill"></i> ' + daysUntilExpiry + ' days</span>';
+        return '<span class="badge badge-expiry-good"><i class="bi bi-check-circle-fill"></i> ' + daysUntilExpiry + ' days</span>';
+    }
+    
+    // Step 1: Category selection
+    document.getElementById('CategoryID').addEventListener('change', function() {
+        const categoryId = parseInt(this.value);
+        
+        if (categoryId) {
+            document.getElementById('productSection').style.display = 'block';
+            document.getElementById('productLoader').style.display = 'block';
+            
+            const productNameSelect = document.getElementById('ProductName');
+            productNameSelect.innerHTML = '<option value="">-- Select a Product --</option>';
+            
+            setTimeout(() => {
+                const filteredProducts = allProducts.filter(p => parseInt(p.CategoryID) === categoryId);
+                
+                const productNamesSet = new Set();
+                filteredProducts.forEach(product => {
+                    productNamesSet.add(product.ProductName);
+                });
+                
+                uniqueProductNames = Array.from(productNamesSet).sort();
+                
+                if (uniqueProductNames.length === 0) {
+                    productNameSelect.innerHTML = '<option value="">No products available in this category</option>';
+                } else {
+                    uniqueProductNames.forEach(productName => {
+                        const option = document.createElement('option');
+                        option.value = productName;
+                        option.textContent = productName;
+                        productNameSelect.appendChild(option);
+                    });
+                }
+                
+                document.getElementById('productLoader').style.display = 'none';
+                productNameSelect.disabled = false;
+            }, 300);
+        } else {
+            resetFromStep(1);
+        }
+    });
+    
+    // Step 2: Product Name selection
+    document.getElementById('ProductName').addEventListener('change', function() {
+        const productName = this.value;
+        
+        if (productName) {
+            const categoryId = parseInt(document.getElementById('CategoryID').value);
+            
+            document.getElementById('brandSection').style.display = 'block';
+            document.getElementById('brandLoader').style.display = 'block';
+            
+            const brandSelect = document.getElementById('BrandName');
+            brandSelect.innerHTML = '<option value="">-- Select a Brand --</option>';
+            
+            setTimeout(() => {
+                const filteredProducts = allProducts.filter(p => 
+                    parseInt(p.CategoryID) === categoryId && p.ProductName === productName
+                );
+                
+                const brandsSet = new Set();
+                filteredProducts.forEach(product => {
+                    brandsSet.add(product.brand_name || 'N/A');
+                });
+                
+                const uniqueBrands = Array.from(brandsSet).sort();
+                
+                if (uniqueBrands.length === 0) {
+                    brandSelect.innerHTML = '<option value="">No brands available for this product</option>';
+                } else {
+                    uniqueBrands.forEach(brandName => {
+                        const option = document.createElement('option');
+                        option.value = brandName;
+                        option.textContent = brandName;
+                        brandSelect.appendChild(option);
+                    });
+                }
+                
+                document.getElementById('brandLoader').style.display = 'none';
+                brandSelect.disabled = false;
+            }, 300);
+        } else {
+            resetFromStep(2);
+        }
+    });
+    
+    // Step 3: Brand selection - Show FIFO confirmation
+    document.getElementById('BrandName').addEventListener('change', function() {
+        const brandName = this.value;
+        
+        if (brandName) {
+            const categoryId = parseInt(document.getElementById('CategoryID').value);
+            const productName = document.getElementById('ProductName').value;
+            
+            // Filter products by category, product name, and brand
+            let matchingProducts = allProducts.filter(p => 
+                parseInt(p.CategoryID) === categoryId && 
+                p.ProductName === productName &&
+                (p.brand_name || 'N/A') === brandName &&
+                parseFloat(p.Quantity) > 0
+            );
+            
+            // FIFO: Sort by expiry date (earliest first)
+            matchingProducts.sort((a, b) => {
+                if (!a.ExpiryDate && !b.ExpiryDate) return 0;
+                if (!a.ExpiryDate) return 1;
+                if (!b.ExpiryDate) return -1;
+                
+                const dateA = new Date(a.ExpiryDate);
+                const dateB = new Date(b.ExpiryDate);
+                return dateA - dateB;
+            });
+            
+            if (matchingProducts.length > 0) {
+                currentMatchingProducts = matchingProducts;
+                currentProductData = matchingProducts[0]; // FIFO product
+                
+                // Hide no stock alert
+                document.getElementById('noStockAlert').style.display = 'none';
+                
+                // Show FIFO confirmation section
+                displayFIFOConfirmation(matchingProducts[0]);
+            }
+        } else {
+            document.getElementById('noStockAlert').style.display = 'none';
+            resetFromStep(3);
+        }
+    });
+    
+    function displayFIFOConfirmation(fifoProduct) {
+        const daysUntilExpiry = calculateDaysUntilExpiry(fifoProduct.ExpiryDate);
+        
+        document.getElementById('previewLot').textContent = fifoProduct.LotNumber || 'N/A';
+        document.getElementById('previewBatch').textContent = fifoProduct.BatchNumber || 'N/A';
+        document.getElementById('previewExpiry').textContent = formatDate(fifoProduct.ExpiryDate);
+        document.getElementById('previewStock').textContent = fifoProduct.Quantity + ' ' + (fifoProduct.unit || 'units');
+        
+        const badgeContainer = document.getElementById('previewExpiryBadge');
+        badgeContainer.innerHTML = getExpiryBadgeHTML(daysUntilExpiry);
+        
+        document.getElementById('fifoConfirmationSection').style.display = 'block';
+        
+        // Reset edit section
+        document.getElementById('editBatchSection').style.display = 'none';
+    }
+    
+    // Confirm FIFO button
+    document.getElementById('confirmFIFOBtn').addEventListener('click', function() {
+        if (currentProductData) {
+            document.getElementById('ProductID').value = currentProductData.ProductID;
+            document.getElementById('editBatchSection').style.display = 'none';
+            displayProductInfo();
+            showIssuingDetails();
+            
+            // Scroll to product info
+            setTimeout(() => {
+                document.getElementById('productInfoSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+    });
+    
+    // Edit selection button
+    document.getElementById('editSelectionBtn').addEventListener('click', function() {
+        displayEditBatchSelection();
+    });
+    
+    // Back to FIFO button
+    document.getElementById('backToFIFOBtn').addEventListener('click', function() {
+        document.getElementById('editBatchSection').style.display = 'none';
+        document.getElementById('fifoConfirmationSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    
+    function displayEditBatchSelection() {
+        const container = document.getElementById('alternativeBatchList');
+        container.innerHTML = '';
+        
+        currentMatchingProducts.forEach((product, index) => {
+            const daysUntilExpiry = calculateDaysUntilExpiry(product.ExpiryDate);
+            const isFIFO = index === 0;
+            
+            const batchItem = document.createElement('div');
+            batchItem.className = 'batch-item';
+            if (isFIFO) batchItem.classList.add('batch-fifo');
+            
+            batchItem.innerHTML = `
+                <div class="batch-item-content">
+                    <div class="batch-item-header">
+                        <div>
+                            <strong>Lot: ${product.LotNumber || 'N/A'} | Batch: ${product.BatchNumber || 'N/A'}</strong>
+                            ${isFIFO ? '<span class="badge bg-success ms-2"><i class="bi bi-check-circle"></i> FIFO</span>' : ''}
+                        </div>
+                        <div>
+                            ${getExpiryBadgeHTML(daysUntilExpiry)}
+                        </div>
+                    </div>
+                    <div class="batch-item-details">
+                        <span class="batch-detail-item"><strong>Expiry:</strong> ${formatDate(product.ExpiryDate)}</span>
+                        <span class="batch-detail-item"><strong>Days Left:</strong> ${daysUntilExpiry !== null ? daysUntilExpiry + ' days' : 'N/A'}</span>
+                        <span class="batch-detail-item"><strong>Stock:</strong> ${product.Quantity} ${product.unit || 'units'}</span>
+                        <span class="batch-detail-item"><strong>Location:</strong> ${product.StorageLocation || 'N/A'}</span>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm select-batch-btn">
+                    Select
+                </button>
+            `;
+            
+            batchItem.querySelector('.select-batch-btn').addEventListener('click', function() {
+                selectAlternativeBatch(product);
+            });
+            
+            container.appendChild(batchItem);
+        });
+        
+        document.getElementById('editBatchSection').style.display = 'block';
+    }
+    
+    function selectAlternativeBatch(selectedProduct) {
+        currentProductData = selectedProduct;
+        document.getElementById('ProductID').value = selectedProduct.ProductID;
+        
+        // Hide edit section
+        document.getElementById('editBatchSection').style.display = 'none';
+        
+        // Display product info and proceed
+        displayProductInfo();
+        showIssuingDetails();
+        
+        // Scroll to product info
+        setTimeout(() => {
+            document.getElementById('productInfoSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+    }
+    
+    function displayProductInfo() {
+        const daysUntilExpiry = calculateDaysUntilExpiry(currentProductData.ExpiryDate);
+        
+        document.getElementById('selectedProduct').textContent = currentProductData.ProductName || 'N/A';
+        document.getElementById('selectedBrand').textContent = currentProductData.brand_name || 'N/A';
+        document.getElementById('selectedLot').textContent = currentProductData.LotNumber || 'N/A';
+        document.getElementById('selectedBatch').textContent = currentProductData.BatchNumber || 'N/A';
+        document.getElementById('selectedExpiry').textContent = formatDate(currentProductData.ExpiryDate);
+        document.getElementById('currentStock').textContent = currentProductData.Quantity || '0';
+        document.getElementById('productUnit').textContent = currentProductData.unit || 'units';
+        document.getElementById('selectedLocation').textContent = currentProductData.StorageLocation || 'N/A';
+        document.getElementById('selectedCondition').textContent = currentProductData.StorageCondition || 'N/A';
+        
+        const daysEl = document.getElementById('daysUntilExpiry');
+        const productInfoBox = document.querySelector('.product-info-box');
+        const expiryWarningBadge = document.getElementById('expiryWarningBadge');
+        const expiryBadge = document.getElementById('expiryBadge');
+        
+        productInfoBox.classList.remove('expiry-critical', 'expiry-warning');
+        expiryBadge.className = 'badge';
+        
+        if (daysUntilExpiry !== null) {
+            if (daysUntilExpiry < 0) {
+                daysEl.innerHTML = '<span class="text-danger fw-bold">EXPIRED (' + Math.abs(daysUntilExpiry) + ' days ago)</span>';
+                productInfoBox.classList.add('expiry-critical');
+                expiryBadge.classList.add('badge-expiry-critical');
+                expiryBadge.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> EXPIRED ITEM';
+                expiryWarningBadge.style.display = 'block';
+            } else if (daysUntilExpiry <= 30) {
+                daysEl.innerHTML = '<span class="text-danger fw-bold">' + daysUntilExpiry + ' days (Critical)</span>';
+                productInfoBox.classList.add('expiry-critical');
+                expiryBadge.classList.add('badge-expiry-critical');
+                expiryBadge.innerHTML = '<i class="bi bi-exclamation-triangle-fill"></i> Expires in ' + daysUntilExpiry + ' days';
+                expiryWarningBadge.style.display = 'block';
+            } else if (daysUntilExpiry <= 90) {
+                daysEl.innerHTML = '<span class="text-warning fw-bold">' + daysUntilExpiry + ' days (Warning)</span>';
+                productInfoBox.classList.add('expiry-warning');
+                expiryBadge.classList.add('badge-expiry-warning');
+                expiryBadge.innerHTML = '<i class="bi bi-exclamation-circle-fill"></i> Expires in ' + daysUntilExpiry + ' days';
+                expiryWarningBadge.style.display = 'block';
+            } else {
+                daysEl.innerHTML = '<span class="text-success fw-bold">' + daysUntilExpiry + ' days</span>';
+                expiryBadge.classList.add('badge-expiry-good');
+                expiryBadge.innerHTML = '<i class="bi bi-check-circle-fill"></i> Good - ' + daysUntilExpiry + ' days remaining';
+                expiryWarningBadge.style.display = 'block';
+            }
+        } else {
+            daysEl.textContent = 'No expiry date';
+            expiryWarningBadge.style.display = 'none';
+        }
+        
+        document.getElementById('productInfoSection').style.display = 'block';
+    }
+    
+    function showIssuingDetails() {
+        document.getElementById('issuingDetailsSection').style.display = 'block';
+        document.getElementById('issuerInfoSection').style.display = 'block';
+        document.getElementById('quantitySection').style.display = 'block';
+        document.getElementById('purposeSection').style.display = 'block';
+        document.getElementById('actionButtons').style.display = 'block';
+        
+        document.getElementById('Quantity').disabled = false;
+        document.getElementById('Purpose').disabled = false;
+        
+        if (currentUserInitials) {
+            document.getElementById('issuerDisplay').textContent = currentUserInitials;
+            document.getElementById('summaryIssuer').textContent = currentUserInitials;
+        }
+        
+        document.getElementById('quantityHelper').textContent = `Available: ${currentProductData.Quantity} ${currentProductData.unit || 'units'}`;
+    }
+    
+    // Quantity validation
+    document.getElementById('Quantity').addEventListener('input', function() {
+        const quantity = parseFloat(this.value) || 0;
+        const available = parseFloat(currentProductData.Quantity) || 0;
+        
+        if (quantity > available) {
+            document.getElementById('quantityWarning').style.display = 'block';
+            document.getElementById('submitBtn').disabled = true;
+        } else {
+            document.getElementById('quantityWarning').style.display = 'none';
+            document.getElementById('submitBtn').disabled = false;
+            updateSummary();
+        }
+    });
+    
+    // Update summary
+    document.getElementById('Purpose').addEventListener('input', updateSummary);
+    
+    function updateSummary() {
+        const quantity = parseFloat(document.getElementById('Quantity').value) || 0;
+        const available = parseFloat(currentProductData.Quantity) || 0;
+        const purpose = document.getElementById('Purpose').value;
+        
+        if (quantity > 0 && purpose) {
+            document.getElementById('summaryProduct').textContent = currentProductData.ProductName;
+            document.getElementById('summaryBrand').textContent = currentProductData.brand_name || 'N/A';
+            
+            const lotBatch = [];
+            if (currentProductData.LotNumber) lotBatch.push('Lot: ' + currentProductData.LotNumber);
+            if (currentProductData.BatchNumber) lotBatch.push('Batch: ' + currentProductData.BatchNumber);
+            document.getElementById('summaryLotBatch').textContent = lotBatch.length > 0 ? lotBatch.join(', ') : 'N/A';
+            
+            document.getElementById('summaryQuantity').textContent = quantity + ' ' + (currentProductData.unit || 'units');
+            document.getElementById('summaryNewStock').textContent = (available - quantity).toFixed(2) + ' ' + (currentProductData.unit || 'units');
+            document.getElementById('summaryExpiry').textContent = formatDate(currentProductData.ExpiryDate);
+            document.getElementById('summaryPurpose').textContent = purpose.substring(0, 50) + (purpose.length > 50 ? '...' : '');
+            
+            document.getElementById('summarySection').style.display = 'block';
+        }
+    }
+    
+    function resetFromStep(step) {
+        if (step <= 1) {
+            document.getElementById('productSection').style.display = 'none';
+            document.getElementById('ProductName').disabled = true;
+        }
+        if (step <= 2) {
+            document.getElementById('brandSection').style.display = 'none';
+            document.getElementById('BrandName').disabled = true;
+        }
+        if (step <= 3) {
+            document.getElementById('fifoConfirmationSection').style.display = 'none';
+            document.getElementById('editBatchSection').style.display = 'none';
+            document.getElementById('productInfoSection').style.display = 'none';
+            document.getElementById('issuingDetailsSection').style.display = 'none';
+            document.getElementById('issuerInfoSection').style.display = 'none';
+            document.getElementById('quantitySection').style.display = 'none';
+            document.getElementById('purposeSection').style.display = 'none';
+            document.getElementById('summarySection').style.display = 'none';
+            document.getElementById('actionButtons').style.display = 'none';
+        }
+    }
+    
+    window.resetIssuingForm = function() {
+        currentProductData = null;
+        currentMatchingProducts = [];
+        document.getElementById('noStockAlert').style.display = 'none';
+        resetFromStep(0);
+        document.getElementById('CategoryID').value = '';
+        document.getElementById('issuingForm').reset();
+    };
+    
+    // Form submission validation
+    document.getElementById('issuingForm').addEventListener('submit', function(e) {
+        if (!currentProductData) {
+            e.preventDefault();
+            alert('Please select a product');
+            return;
+        }
+        
+        const quantity = parseFloat(document.getElementById('Quantity').value) || 0;
+        const available = parseFloat(currentProductData.Quantity) || 0;
+        
+        if (quantity > available) {
+            e.preventDefault();
+            alert('Cannot issue more than available stock!');
+        }
+    });
+});
+</script>
+
+{% endblock %}.display = 'none';
+                noStockAlert.classList.remove('show');
+                
+                // Show FIFO confirmation section
+                displayFIFOConfirmation(matchingProducts[0]);
+                
+            } else {
+                // NO STOCK AVAILABLE
+                const noStockAlert = document.getElementById('noStockAlert');
+                noStockAlert.innerHTML = '<div class="alert alert-warning alert-dismissible fade show" role="alert"><div class="d-flex align-items-center"><i class="bi bi-exclamation-triangle me-2" style="font-size: 1.5rem;"></i><div><strong>No Stock Available:</strong> No items with this brand are currently in stock. Please select a different brand or item.</div></div><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+                noStockAlert.style

@@ -1,0 +1,83 @@
+<!-- Export Options -->
+<div class="card">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0">
+            <i class="bi bi-download"></i> Export Options
+        </h6>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-3">
+            Export your inventory reports in different formats for external use.
+        </p>
+
+        <div class="export-buttons">
+            <button class="btn btn-outline-primary" id="exportCsv">
+                <i class="bi bi-filetype-csv"></i> Export to CSV
+            </button>
+
+            <button class="btn btn-outline-success" id="exportExcel">
+                <i class="bi bi-file-earmark-excel"></i> Export to Excel
+            </button>
+
+            <button class="btn btn-outline-danger" id="exportPdf">
+                <i class="bi bi-file-earmark-pdf"></i> Export to PDF
+            </button>
+
+            <button class="btn btn-outline-info" id="printReport">
+                <i class="bi bi-printer"></i> Print Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .export-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .export-buttons .btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    @media (max-width: 768px) {
+        .export-buttons {
+            flex-direction: column;
+        }
+
+        .export-buttons .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.getElementById("exportCsv").addEventListener("click", function () {
+        alert("CSV export functionality coming soon!");
+        // window.location.href = "/export/csv";
+    });
+
+    document.getElementById("exportExcel").addEventListener("click", function () {
+        alert("Excel export functionality coming soon!");
+        // window.location.href = "/export/excel";
+    });
+
+    document.getElementById("exportPdf").addEventListener("click", function () {
+        alert("PDF export functionality coming soon!");
+        // window.location.href = "/export/pdf";
+    });
+
+    document.getElementById("printReport").addEventListener("click", function () {
+        window.print();
+    });
+
+});
+</script>
+

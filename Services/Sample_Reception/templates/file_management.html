@@ -1,0 +1,910 @@
+{% extends "base.html" %}
+{% set active_page = 'file_management' %}
+
+{% block title %}File Management — NFSL AMR Reference Lab{% endblock %}
+{% block breadcrumb %}File Management{% endblock %}
+
+{% block content %}
+
+<div class="ph">
+    <div>
+        <div class="ph-title">File Management</div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     TOP ROW: Quick Export  +  Bulk Upload
+════════════════════════════════════════════════════════ -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px;">
+
+    <!-- ── Quick Export ── -->
+    <div class="table-wrap">
+        <div class="table-header">
+            <div class="table-title">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="margin-right:5px;vertical-align:middle;">
+                    <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                    <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+                </svg>
+                Quick Export
+            </div>
+        </div>
+        <div style="padding:20px;">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">
+                Download all samples or filter instantly by progress status. Each export includes all columns.
+            </p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+
+                <a href="{{ url_for('export_samples', preset='all') }}" class="erb erb-primary">
+                    <span class="erb-ico">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M0 1.5A1.5 1.5 0 011.5 0h13A1.5 1.5 0 0116 1.5V3H0V1.5zM0 4v9.5A1.5 1.5 0 001.5 15h13a1.5 1.5 0 001.5-1.5V4H0zm5 3h6a.5.5 0 010 1H5a.5.5 0 010-1zm0 2h3a.5.5 0 010 1H5a.5.5 0 010-1z"/>
+                        </svg>
+                    </span>
+                    <span class="erb-lbl">All Samples</span>
+                    <span class="erb-cnt" id="cnt-all">—</span>
+                    <svg class="erb-arr" width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                        <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+                    </svg>
+                </a>
+
+                {% for status, badge_cls in [
+                    ('Pending',     'badge-pending'),
+                    ('In Progress', 'badge-progress'),
+                    ('On Hold',     'badge-hold'),
+                    ('Completed',   'badge-completed'),
+                    ('Rejected',    'badge-rejected'),
+                ] %}
+                <a href="{{ url_for('export_samples', preset=status) }}"
+                   class="erb">
+                    <span class="erb-ico erb-ico-sm">
+                        <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                            <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+                        </svg>
+                    </span>
+                    <span class="erb-lbl">{{ status }}</span>
+                    <span class="badge {{ badge_cls }}" id="cnt-{{ status|lower|replace(' ','-') }}" style="font-size:10px;">—</span>
+                    <svg class="erb-arr" width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                        <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+                    </svg>
+                </a>
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Bulk Upload ── -->
+    <div class="table-wrap">
+        <div class="table-header">
+            <div class="table-title">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="margin-right:5px;vertical-align:middle;">
+                    <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                    <path d="M7.646 1.146a.5.5 0 01.708 0l3 3a.5.5 0 01-.708.708L8.5 2.707V11.5a.5.5 0 01-1 0V2.707L5.354 4.854a.5.5 0 11-.708-.708l3-3z"/>
+                </svg>
+                Bulk Upload Samples
+            </div>
+        </div>
+        <div style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+
+            <div id="dropZone" class="drop-zone"
+                 onclick="document.getElementById('bulkFile').click()"
+                 ondragover="event.preventDefault();this.classList.add('dz-active');"
+                 ondragleave="this.classList.remove('dz-active');"
+                 ondrop="handleDrop(event)">
+                <svg width="30" height="30" viewBox="0 0 16 16" fill="var(--muted2)" style="display:block;margin:0 auto 10px;">
+                    <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                    <path d="M7.646 1.146a.5.5 0 01.708 0l3 3a.5.5 0 01-.708.708L8.5 2.707V11.5a.5.5 0 01-1 0V2.707L5.354 4.854a.5.5 0 11-.708-.708l3-3z"/>
+                </svg>
+                <div id="dropLabel" style="font-size:13px;font-weight:600;color:var(--muted);">
+                    Drop Excel file here or click to browse
+                </div>
+                <div style="font-size:11px;color:var(--muted2);margin-top:3px;">.xlsx or .xls · max 10 MB</div>
+                <input type="file" id="bulkFile" accept=".xlsx,.xls" style="display:none;" onchange="handleFileSelect(event)">
+            </div>
+
+            <div id="uploadProgress" style="display:none;">
+                <div style="font-size:11px;color:var(--muted);margin-bottom:5px;" id="progressLabel">Uploading…</div>
+                <div style="background:var(--border);border-radius:20px;height:5px;overflow:hidden;">
+                    <div id="progressBar" style="height:100%;background:linear-gradient(90deg,var(--g1),var(--b1));width:0%;transition:width .3s;border-radius:20px;"></div>
+                </div>
+            </div>
+
+            <div id="uploadResult" style="display:none;"></div>
+
+            <div style="display:flex;gap:9px;flex-wrap:wrap;">
+                <button class="btn btn-pr" id="uploadBtn" onclick="doUpload()" style="display:none;font-size:12px;">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                        <path d="M7.646 1.146a.5.5 0 01.708 0l3 3a.5.5 0 01-.708.708L8.5 2.707V11.5a.5.5 0 01-1 0V2.707L5.354 4.854a.5.5 0 11-.708-.708l3-3z"/>
+                    </svg>
+                    Upload Samples
+                </button>
+                <a href="{{ url_for('export_samples_template') }}" class="btn btn-gh" style="font-size:12px;text-decoration:none;">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                        <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+                    </svg>
+                    Download Template
+                </a>
+            </div>
+
+            <div style="background:var(--bg-alt);border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-size:12px;color:var(--muted);line-height:1.65;">
+                <strong style="color:var(--text-md);">Note:</strong>
+                Each row becomes one sample. Dates must be <strong>YYYY-MM-DD</strong> format.
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ADVANCED EXPORT -->
+
+<!-- ═══════════════════════════════════════════════════════
+     ADVANCED EXPORT
+════════════════════════════════════════════════════════ -->
+<div class="table-wrap" style="margin-bottom:22px;">
+    <div class="table-header">
+        <div class="table-title">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" style="margin-right:5px;vertical-align:middle;">
+                <path d="M6 10.5a.5.5 0 01.5-.5h3a.5.5 0 010 1h-3a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h7a.5.5 0 010 1h-7a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h11a.5.5 0 010 1h-11a.5.5 0 01-.5-.5z"/>
+            </svg>
+            Advanced Export — Column Explorer
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:11px;color:var(--muted);" id="advFilterBadge"></span>
+            <button class="btn btn-gh btn-sm" onclick="toggleAdv()" id="advBtn">
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 01.753 1.659l-4.796 5.48a1 1 0 01-1.506 0z"/>
+                </svg>
+                Expand
+            </button>
+        </div>
+    </div>
+
+    <div id="advPanel" style="display:none;">
+
+        <!-- ══ Main explorer: columns left, values right ══ -->
+        <div style="display:grid;grid-template-columns:260px 1fr;border-bottom:1px solid var(--border);">
+
+            <!-- LEFT: Column list -->
+            <div style="border-right:1px solid var(--border);display:flex;flex-direction:column;">
+
+                <!-- Search + bulk actions -->
+                <div style="padding:12px 14px;border-bottom:1px solid var(--border);background:var(--bg-alt);">
+                    <input type="text" id="colSearch" class="form-control"
+                           placeholder="Search columns…"
+                           style="font-size:12px;padding:6px 10px;margin-bottom:8px;"
+                           oninput="filterColList()">
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        <button class="btn btn-gh btn-sm" style="flex:1;font-size:11px;" onclick="toggleAllCols(true)">All</button>
+                        <button class="btn btn-gh btn-sm" style="flex:1;font-size:11px;" onclick="toggleAllCols(false)">None</button>
+                        <span style="font-size:11px;color:var(--muted);white-space:nowrap;" id="colCount">— cols</span>
+                    </div>
+                </div>
+
+                <!-- ★ Fixed-height scrollable column list -->
+                <div id="colList" style="height:280px;overflow-y:auto;padding:6px 0;">
+                    {% set all_adv_cols = [
+                        ('sn','Serial No.','id'),
+                        ('lab_id','Lab ID','id'),
+                        ('sample_id','Sample ID','id'),
+                        ('origin','Origin','category'),
+                        ('date_received','Date Received','date'),
+                        ('received_at','Received At','date'),
+                        ('sender_name','Sender Name','text'),
+                        ('sender_contact','Sender Contact','text'),
+                        ('email','Sender Email','text'),
+                        ('owner_name','Owner Name','text'),
+                        ('owner_contact','Owner Contact','text'),
+                        ('owner_email','Owner Email','text'),
+                        ('country','Country','category'),
+                        ('region','Region','category'),
+                        ('mmda','MMDA','category'),
+                        ('town','Town','text'),
+                        ('place_of_collection','Place of Collection','category'),
+                        ('gps_address','GPS Address','text'),
+                        ('latitude','Latitude','number'),
+                        ('longitude','Longitude','number'),
+                        ('sample_type','Sample Type','category'),
+                        ('num_samples','No. of Samples','number'),
+                        ('sample_temperature','Sample Temp (°C)','number'),
+                        ('date_collected','Date Collected','date'),
+                        ('time_collected','Time Collected','text'),
+                        ('sampling_plan','Sampling Plan','category'),
+                        ('pooled_sample','Pooled Sample','category'),
+                        ('sample_descriptor','Descriptor','category'),
+                        ('product_category','Product Category','category'),
+                        ('product_name','Product Name','text'),
+                        ('brand_name','Brand Name','text'),
+                        ('manufacturer','Manufacturer','text'),
+                        ('best_before_date','Best Before Date','date'),
+                        ('lot_number','Lot No.','text'),
+                        ('species','Species','category'),
+                        ('total_stock','Total Stock','number'),
+                        ('age_stage','Age / Stage','text'),
+                        ('farm_type','Farm Type','category'),
+                        ('specimen_description','Specimen Description','text'),
+                        ('clinical_history','Clinical History','text'),
+                        ('reason','Reason','category'),
+                        ('surveillance_type','Surveillance Type','category'),
+                        ('surveillance_level','Surveillance Level','category'),
+                        ('surveillance_section','Surveillance Section','category'),
+                        ('purpose','Purpose','text'),
+                        ('test_request','Tests Requested','text'),
+                        ('section_assigned','Section Assigned','category'),
+                        ('remarks','Remarks','text'),
+                        ('send_to_other_lab','Sent to Other Lab','category'),
+                        ('referral_lab_name','Referral Lab','category'),
+                        ('referral_tests','Referral Tests','text'),
+                        ('progress','Status','category'),
+                        ('work_started_at','Work Started','date'),
+                        ('work_ended_at','Work Ended','date'),
+                        ('reviewer_comment','Reviewer Comment','text'),
+                        ('created_at','Created At','date'),
+                        ('updated_at','Updated At','date'),
+                    ] %}
+                    {% for col_key, col_label, col_type in all_adv_cols %}
+                    <div class="col-list-row"
+                         data-key="{{ col_key }}"
+                         data-label="{{ col_label }}"
+                         data-type="{{ col_type }}"
+                         onclick="selectCol('{{ col_key }}','{{ col_label }}','{{ col_type }}')">
+                        <label class="col-list-check" onclick="event.stopPropagation()">
+                            <input type="checkbox" class="col-check" value="{{ col_key }}" checked
+                                   onchange="refreshSummary();refreshPreview();">
+                        </label>
+                        <span class="col-list-label">{{ col_label }}</span>
+                        <span class="col-type-badge col-type-{{ col_type }}">{{ col_type }}</span>
+                        <span class="col-filter-dot" id="dot-{{ col_key }}" style="display:none;" title="Filter active">●</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <!-- RIGHT: Value picker -->
+            <div style="display:flex;flex-direction:column;">
+
+                <!-- Right panel header -->
+                <div style="padding:12px 18px;border-bottom:1px solid var(--border);background:var(--bg-alt);
+                            display:flex;align-items:center;justify-content:space-between;min-height:53px;">
+                    <div id="valuePanelTitle" style="font-size:13px;font-weight:600;color:var(--text-md);">
+                        <span style="color:var(--muted);font-weight:400;">← Click a column to explore its values</span>
+                    </div>
+                    <div id="valuePanelActions" style="display:none;gap:6px;" class="value-panel-actions">
+                        <button class="btn btn-gh btn-sm" style="font-size:11px;" onclick="selectAllValues(true)">All</button>
+                        <button class="btn btn-gh btn-sm" style="font-size:11px;" onclick="selectAllValues(false)">None</button>
+                        <button class="btn btn-gh btn-sm" style="font-size:11px;" onclick="clearColFilter()">Clear Filter</button>
+                    </div>
+                </div>
+
+                <!-- Value search -->
+                <div id="valueSearchWrap" style="display:none;padding:10px 18px;border-bottom:1px solid var(--border);">
+                    <input type="text" id="valueSearch" class="form-control"
+                           placeholder="Search values…"
+                           style="font-size:12px;padding:6px 10px;max-width:320px;"
+                           oninput="filterValueList()">
+                </div>
+
+                <!-- ★ Fixed-height scrollable value list -->
+                <div id="valueList"
+                     style="height:280px;overflow-y:auto;padding:10px 18px;
+                            display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;">
+                    <div style="color:var(--muted2);font-size:12px;width:100%;padding-top:50px;text-align:center;">
+                        <svg width="28" height="28" viewBox="0 0 16 16" fill="currentColor"
+                             style="display:block;margin:0 auto 10px;opacity:.3;">
+                            <path d="M6 10.5a.5.5 0 01.5-.5h3a.5.5 0 010 1h-3a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h7a.5.5 0 010 1h-7a.5.5 0 01-.5-.5zm-2-3a.5.5 0 01.5-.5h11a.5.5 0 010 1h-11a.5.5 0 01-.5-.5z"/>
+                        </svg>
+                        Select a column from the left to see its unique values
+                    </div>
+                </div>
+
+                <!-- Active filters summary strip -->
+                <div id="activeFilterStrip"
+                     style="display:none;padding:10px 18px;background:var(--g5);border-top:1px solid var(--g4);">
+                    <div style="font-size:11px;font-weight:700;color:var(--g1);
+                                text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Active Value Filters</div>
+                    <div id="filterChips" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+                </div>
+
+            </div>
+        </div><!-- /explorer grid -->
+
+        <!-- ══ Data Preview ══ -->
+        <div style="border-bottom:1px solid var(--border);">
+            <div style="padding:12px 18px;background:var(--bg-alt);
+                        display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:13px;font-weight:600;color:var(--text-md);">Data Preview</span>
+                    <span id="previewBadge"
+                          style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;"></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;">
+                        Rows:
+                        <select id="previewRows" class="form-control"
+                                style="font-size:11px;padding:3px 7px;width:auto;"
+                                onchange="refreshPreview()">
+                            <option value="10">10</option>
+                            <option value="25" selected>25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </label>
+                    <button class="btn btn-gh btn-sm" onclick="togglePreview()" id="previewToggleBtn">
+                        <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+                            <path d="M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 01.753 1.659l-4.796 5.48a1 1 0 01-1.506 0z"/>
+                        </svg>
+                        Show Preview
+                    </button>
+                </div>
+            </div>
+
+            <div id="previewPanel" style="display:none;">
+                <!-- Scrollable preview table wrapper -->
+                <div style="overflow-x:auto;overflow-y:auto;max-height:320px;border-top:1px solid var(--border);">
+                    <table id="previewTable"
+                           style="width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;">
+                        <thead id="previewHead"></thead>
+                        <tbody id="previewBody"></tbody>
+                    </table>
+                    <div id="previewEmpty"
+                         style="display:none;padding:40px;text-align:center;color:var(--muted2);font-size:12px;">
+                        No records match the current filters.
+                    </div>
+                </div>
+            </div>
+        </div><!-- /preview -->
+
+        <!-- ══ Export Action Bar ══ -->
+        <div style="padding:14px 22px;background:var(--bg-alt);
+                    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+                    border-radius:0 0 12px 12px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:12px;font-weight:600;color:var(--text-md);">Format:</span>
+                <label class="fmt-radio"><input type="radio" name="exportFmt" value="excel" checked> Excel (.xlsx)</label>
+                <label class="fmt-radio"><input type="radio" name="exportFmt" value="csv"> CSV (.csv)</label>
+            </div>
+            <button class="btn btn-pr" onclick="doAdvancedExport()" id="advExportBtn">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+                    <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+                </svg>
+                Export Filtered Data
+            </button>
+            <span style="font-size:12px;color:var(--muted);" id="exportSummary">Loading…</span>
+        </div>
+
+    </div><!-- /advPanel -->
+</div>
+
+
+<!-- ── Page-level styles ── -->
+<style>
+/* ── Export row button ── */
+.erb { display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:9px;border:1px solid var(--border-hi);background:var(--white);text-decoration:none;color:var(--text);font-size:13px;font-weight:500;transition:all .16s ease;box-shadow:var(--shadow-sm);cursor:pointer; }
+.erb:hover { background:var(--g5);border-color:var(--g1);color:var(--g1);transform:translateX(3px);box-shadow:var(--shadow-md); }
+.erb-primary { background:var(--g5);border-color:var(--g4);font-weight:700;color:var(--g1); }
+.erb-primary:hover { background:var(--g4); }
+.erb-ico { width:28px;height:28px;border-radius:7px;flex-shrink:0;background:linear-gradient(135deg,var(--g1),var(--b1));display:flex;align-items:center;justify-content:center;color:#fff; }
+.erb-ico-sm { background:var(--bg-alt);color:var(--muted);width:24px;height:24px;border-radius:6px; }
+.erb-lbl { flex:1; }
+.erb-cnt { font-family:'DM Mono',monospace;font-size:11px;color:var(--muted); }
+.erb-arr { color:var(--muted2);flex-shrink:0;opacity:.4;transition:opacity .16s; }
+.erb:hover .erb-arr { opacity:1; }
+
+/* ── Drop zone ── */
+.drop-zone { border:2px dashed var(--border-hi);border-radius:10px;padding:26px 20px;text-align:center;cursor:pointer;transition:all .18s;background:var(--bg); }
+.drop-zone:hover,.drop-zone.dz-active { border-color:var(--g1);background:var(--g5); }
+
+/* ── Column list row ── */
+.col-list-row { display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;border-left:3px solid transparent;transition:all .13s;user-select:none; }
+.col-list-row:hover { background:var(--bg-alt); }
+.col-list-row.active { background:var(--g5);border-left-color:var(--g1); }
+.col-list-check { display:flex;align-items:center;flex-shrink:0; }
+.col-list-check input { accent-color:var(--g1);width:13px;height:13px;cursor:pointer; }
+.col-list-label { flex:1;font-size:12px;font-weight:500;color:var(--text-md); }
+.col-list-row.active .col-list-label { color:var(--g1); }
+
+/* ── Column type badge ── */
+.col-type-badge { font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border-radius:10px;flex-shrink:0; }
+.col-type-category { background:#dbeafe;color:#1d4ed8; }
+.col-type-date     { background:#fef9c3;color:#a16207; }
+.col-type-number   { background:#fce7f3;color:#be185d; }
+.col-type-text     { background:#f3f4f6;color:#6b7280; }
+.col-type-id       { background:#ede9fe;color:#7c3aed; }
+
+/* ── Filter dot ── */
+.col-filter-dot { color:var(--g1);font-size:9px;flex-shrink:0; }
+
+/* ── Value chip ── */
+.val-chip { display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;border:1px solid var(--border-hi);background:var(--white);font-size:12px;color:var(--text-md);cursor:pointer;transition:all .13s;user-select:none;font-weight:500; }
+.val-chip:hover { border-color:var(--g1);color:var(--g1); }
+.val-chip:has(input:checked) { border-color:var(--g1);background:var(--g5);color:var(--g1); }
+.val-chip input { accent-color:var(--g1);width:11px;height:11px;cursor:pointer; }
+.val-chip-null { border-style:dashed;color:var(--muted);font-style:italic; }
+
+/* ── Filter chips in summary strip ── */
+.filter-chip { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;background:var(--white);border:1px solid var(--g4);font-size:11px;color:var(--g1);font-weight:600; }
+.filter-chip button { background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;line-height:1;padding:0 0 0 2px; }
+.filter-chip button:hover { color:var(--danger); }
+
+/* ── Preview table ── */
+#previewTable thead th {
+    position:sticky;top:0;z-index:2;
+    background:var(--g1);color:#fff;
+    font-size:11px;font-weight:700;
+    padding:8px 12px;text-align:left;
+    white-space:nowrap;border-right:1px solid rgba(255,255,255,.15);
+}
+#previewTable tbody tr { border-bottom:1px solid var(--border); }
+#previewTable tbody tr:nth-child(even) { background:var(--bg-alt); }
+#previewTable tbody tr:hover { background:var(--g5); }
+#previewTable tbody td {
+    padding:6px 12px;font-size:12px;color:var(--text-md);
+    border-right:1px solid var(--border);
+    max-width:220px;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ── Format radio ── */
+.fmt-radio { display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--text-md);cursor:pointer; }
+.fmt-radio input { accent-color:var(--g1);cursor:pointer; }
+
+/* ── Value panel actions ── */
+.value-panel-actions { display:flex !important; }
+</style>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+/* ═══════════════════════════════════════════════
+   State
+═══════════════════════════════════════════════ */
+let allSamples   = [];
+let activeColKey = null;
+let valueFilters = {};   // { col_key: Set(selected raw values) }
+let previewOpen  = false;
+
+/* ═══════════════════════════════════════════════
+   Bootstrap
+═══════════════════════════════════════════════ */
+fetch('/api/samples')
+    .then(r => r.json())
+    .then(samples => {
+        allSamples = samples;
+
+        // Quick-export counts
+        const counts = {};
+        samples.forEach(s => {
+            const k = (s.progress || '').toLowerCase().replace(/ /g, '-');
+            counts[k] = (counts[k] || 0) + 1;
+        });
+        const el = id => document.getElementById(id);
+        el('cnt-all').textContent = samples.length;
+        ['pending','in-progress','on-hold','completed','rejected'].forEach(k => {
+            const e = el('cnt-' + k); if (e) e.textContent = counts[k] || 0;
+        });
+
+        refreshSummary();
+    }).catch(() => {});
+
+/* ═══════════════════════════════════════════════
+   Panel toggle
+═══════════════════════════════════════════════ */
+let advOpen = false;
+function toggleAdv() {
+    advOpen = !advOpen;
+    document.getElementById('advPanel').style.display = advOpen ? 'block' : 'none';
+    document.getElementById('advBtn').innerHTML = advOpen
+        ? `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M7.247 4.86l-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 00.753-1.659l-4.796-5.48a1 1 0 00-1.506 0z"/></svg> Collapse`
+        : `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 01.753 1.659l-4.796 5.48a1 1 0 01-1.506 0z"/></svg> Expand`;
+    if (advOpen) refreshSummary();
+}
+
+/* ═══════════════════════════════════════════════
+   Column list helpers
+═══════════════════════════════════════════════ */
+function filterColList() {
+    const q = document.getElementById('colSearch').value.toLowerCase();
+    document.querySelectorAll('.col-list-row').forEach(row => {
+        row.style.display = row.dataset.label.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+
+function toggleAllCols(state) {
+    document.querySelectorAll('.col-check').forEach(cb => cb.checked = state);
+    refreshSummary();
+    refreshPreview();
+}
+
+/* ═══════════════════════════════════════════════
+   Select column → populate value panel
+═══════════════════════════════════════════════ */
+function selectCol(key, label, type) {
+    document.querySelectorAll('.col-list-row').forEach(r => r.classList.remove('active'));
+    document.querySelector(`.col-list-row[data-key="${key}"]`).classList.add('active');
+    activeColKey = key;
+
+    document.getElementById('valuePanelTitle').innerHTML =
+        `<span style="color:var(--muted);font-size:11px;font-weight:400;">Filter by</span>
+         <span style="margin-left:6px;">${escHtml(label)}</span>
+         <span class="col-type-badge col-type-${type}" style="margin-left:6px;">${type}</span>`;
+
+    document.getElementById('valuePanelActions').style.display = 'flex';
+    document.getElementById('valueSearchWrap').style.display   = 'block';
+    document.getElementById('valueSearch').value = '';
+
+    renderValueList(key);
+}
+
+/* ═══════════════════════════════════════════════
+   Render unique values
+═══════════════════════════════════════════════ */
+function normaliseVal(v) {
+    if (v === null || v === undefined || v === '') return '__null__';
+    if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+    if (typeof v === 'string' && v.match(/^\d{4}-\d{2}-\d{2}T/)) return v.slice(0, 10);
+    return String(v);
+}
+
+function renderValueList(key) {
+    const container = document.getElementById('valueList');
+    container.innerHTML = '';
+
+    const counts = {};
+    allSamples.forEach(s => {
+        const v = normaliseVal(s[key]);
+        counts[v] = (counts[v] || 0) + 1;
+    });
+
+    const sorted = Object.entries(counts).sort((a, b) => {
+        if (a[0] === '__null__') return 1;
+        if (b[0] === '__null__') return -1;
+        return b[1] - a[1];
+    });
+
+    if (!sorted.length) {
+        container.innerHTML = '<div style="color:var(--muted2);font-size:12px;padding:20px;">No data for this column.</div>';
+        return;
+    }
+
+    const activeSet = valueFilters[key];
+
+    sorted.forEach(([val, count]) => {
+        const isNull     = val === '__null__';
+        const displayVal = isNull ? '(empty)' : val;
+        const isChecked  = !activeSet || activeSet.has(val);
+
+        const chip = document.createElement('label');
+        chip.className   = 'val-chip' + (isNull ? ' val-chip-null' : '');
+        chip.dataset.val = val;
+        chip.innerHTML   = `
+            <input type="checkbox" ${isChecked ? 'checked' : ''}>
+            <span>${escHtml(displayVal)}</span>
+            <span style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;">${count}</span>`;
+        chip.querySelector('input').addEventListener('change', () => onValueChange(key));
+        container.appendChild(chip);
+    });
+}
+
+function filterValueList() {
+    const q = document.getElementById('valueSearch').value.toLowerCase();
+    document.querySelectorAll('#valueList .val-chip').forEach(chip => {
+        chip.style.display = chip.dataset.val.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+
+/* ═══════════════════════════════════════════════
+   Value selection → state
+═══════════════════════════════════════════════ */
+function onValueChange(key) {
+    const allChips  = [...document.querySelectorAll('#valueList .val-chip')];
+    const checked   = allChips.filter(c => c.querySelector('input').checked).map(c => c.dataset.val);
+
+    if (checked.length === allChips.length) {
+        delete valueFilters[key];
+    } else {
+        valueFilters[key] = new Set(checked);
+    }
+
+    updateFilterDot(key);
+    renderFilterChips();
+    refreshSummary();
+    refreshPreview();
+}
+
+function selectAllValues(state) {
+    if (!activeColKey) return;
+    document.querySelectorAll('#valueList .val-chip input').forEach(cb => cb.checked = state);
+    onValueChange(activeColKey);
+}
+
+function clearColFilter() {
+    if (!activeColKey) return;
+    delete valueFilters[activeColKey];
+    document.querySelectorAll('#valueList .val-chip input').forEach(cb => cb.checked = true);
+    updateFilterDot(activeColKey);
+    renderFilterChips();
+    refreshSummary();
+    refreshPreview();
+}
+
+/* ═══════════════════════════════════════════════
+   Filter dots, chips, summary
+═══════════════════════════════════════════════ */
+function updateFilterDot(key) {
+    const dot = document.getElementById(`dot-${key}`);
+    if (dot) dot.style.display = valueFilters[key] ? 'inline' : 'none';
+}
+
+function renderFilterChips() {
+    const strip = document.getElementById('activeFilterStrip');
+    const cont  = document.getElementById('filterChips');
+    cont.innerHTML = '';
+    const keys = Object.keys(valueFilters);
+    if (!keys.length) { strip.style.display = 'none'; return; }
+    strip.style.display = 'block';
+
+    keys.forEach(key => {
+        const row   = document.querySelector(`.col-list-row[data-key="${key}"]`);
+        const label = row ? row.dataset.label : key;
+        const vals  = [...valueFilters[key]];
+        const chip  = document.createElement('div');
+        chip.className = 'filter-chip';
+        chip.innerHTML = `
+            <strong>${escHtml(label)}:</strong>
+            ${escHtml(vals.slice(0,3).map(v => v === '__null__' ? '(empty)' : v).join(', '))}
+            ${vals.length > 3 ? `<em style="color:var(--muted);"> +${vals.length - 3} more</em>` : ''}
+            <button onclick="removeFilter('${key}')" title="Remove">×</button>`;
+        cont.appendChild(chip);
+    });
+
+    document.getElementById('advFilterBadge').textContent =
+        keys.length ? `${keys.length} filter${keys.length > 1 ? 's' : ''} active` : '';
+}
+
+function removeFilter(key) {
+    delete valueFilters[key];
+    updateFilterDot(key);
+    renderFilterChips();
+    refreshSummary();
+    refreshPreview();
+    if (activeColKey === key) renderValueList(key);
+}
+
+/* ═══════════════════════════════════════════════
+   Filtered rows (shared by summary + preview)
+═══════════════════════════════════════════════ */
+function getFilteredRows() {
+    if (!Object.keys(valueFilters).length) return allSamples;
+    return allSamples.filter(s =>
+        Object.entries(valueFilters).every(([key, allowed]) =>
+            allowed.has(normaliseVal(s[key]))
+        )
+    );
+}
+
+function refreshSummary() {
+    const sel   = document.querySelectorAll('.col-check:checked').length;
+    const total = document.querySelectorAll('.col-check').length;
+    document.getElementById('colCount').textContent = `${sel} / ${total}`;
+
+    const fCount  = Object.keys(valueFilters).length;
+    const matched = getFilteredRows().length;
+    const filtPart = fCount ? `${fCount} filter${fCount > 1 ? 's' : ''}` : 'No filters';
+
+    document.getElementById('exportSummary').textContent =
+        `${sel} column${sel !== 1 ? 's' : ''} · ${filtPart} · ${matched} row${matched !== 1 ? 's' : ''}`;
+}
+
+/* ═══════════════════════════════════════════════
+   Preview panel
+═══════════════════════════════════════════════ */
+function togglePreview() {
+    previewOpen = !previewOpen;
+    document.getElementById('previewPanel').style.display = previewOpen ? 'block' : 'none';
+    document.getElementById('previewToggleBtn').innerHTML = previewOpen
+        ? `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M7.247 4.86l-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 00.753-1.659l-4.796-5.48a1 1 0 00-1.506 0z"/></svg> Hide Preview`
+        : `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 01.753 1.659l-4.796 5.48a1 1 0 01-1.506 0z"/></svg> Show Preview`;
+    if (previewOpen) refreshPreview();
+}
+
+function refreshPreview() {
+    if (!previewOpen) return;
+
+    // Selected columns in order
+    const colKeys = [...document.querySelectorAll('.col-check:checked')].map(c => c.value);
+
+    // Column labels map
+    const labelMap = {};
+    document.querySelectorAll('.col-list-row').forEach(r => {
+        labelMap[r.dataset.key] = r.dataset.label;
+    });
+
+    const limit   = parseInt(document.getElementById('previewRows').value, 10) || 25;
+    const rows    = getFilteredRows();
+    const visible = rows.slice(0, limit);
+
+    const badge = document.getElementById('previewBadge');
+    badge.textContent = `${rows.length} row${rows.length !== 1 ? 's' : ''} · showing ${Math.min(limit, rows.length)}`;
+
+    const empty = document.getElementById('previewEmpty');
+    const table = document.getElementById('previewTable');
+
+    if (!rows.length) {
+        table.style.display = 'none';
+        empty.style.display = 'block';
+        return;
+    }
+    table.style.display = '';
+    empty.style.display = 'none';
+
+    // Header
+    const thead = document.getElementById('previewHead');
+    thead.innerHTML = '';
+    const hRow = document.createElement('tr');
+    // Row-number column
+    const thNum = document.createElement('th');
+    thNum.textContent = '#';
+    thNum.style.cssText = 'width:40px;text-align:center;';
+    hRow.appendChild(thNum);
+    colKeys.forEach(key => {
+        const th = document.createElement('th');
+        th.textContent = labelMap[key] || key;
+        // Highlight if this column has an active filter
+        if (valueFilters[key]) {
+            th.style.background = 'var(--b1)';
+            th.title = 'Filtered';
+        }
+        hRow.appendChild(th);
+    });
+    thead.appendChild(hRow);
+
+    // Body
+    const tbody = document.getElementById('previewBody');
+    tbody.innerHTML = '';
+    visible.forEach((s, idx) => {
+        const tr = document.createElement('tr');
+        // Row number
+        const tdNum = document.createElement('td');
+        tdNum.textContent = idx + 1;
+        tdNum.style.cssText = 'text-align:center;color:var(--muted2);font-family:"DM Mono",monospace;font-size:11px;';
+        tr.appendChild(tdNum);
+
+        colKeys.forEach(key => {
+            const td = document.createElement('td');
+            let v = s[key];
+            if (v === null || v === undefined) { v = ''; }
+            else if (typeof v === 'boolean')  { v = v ? 'Yes' : 'No'; }
+            else if (typeof v === 'string' && v.match(/^\d{4}-\d{2}-\d{2}T/)) { v = v.slice(0, 16).replace('T', ' '); }
+            td.textContent = v;
+            td.title       = v;   // tooltip for truncated text
+            // Highlight cells in filtered columns
+            if (valueFilters[key]) td.style.background = 'rgba(0,135,90,.06)';
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+}
+
+/* ═══════════════════════════════════════════════
+   Advanced Export — POST
+═══════════════════════════════════════════════ */
+async function doAdvancedExport() {
+    const columns = [...document.querySelectorAll('.col-check:checked')].map(c => c.value);
+    if (!columns.length) { showToast('Select at least one column', 'error'); return; }
+
+    const fmt = document.querySelector('input[name="exportFmt"]:checked').value;
+
+    const serialisedFilters = {};
+    Object.entries(valueFilters).forEach(([key, set]) => {
+        serialisedFilters[key] = [...set];
+    });
+
+    const btn = document.getElementById('advExportBtn');
+    btn.disabled = true; btn.textContent = 'Preparing…';
+    showToast('Building export…', 'success');
+
+    try {
+        const resp = await fetch('/api/export-samples', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ columns, value_filters: serialisedFilters, format: fmt }),
+        });
+
+        if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            showToast(err.error || 'Export failed', 'error'); return;
+        }
+
+        const blob  = await resp.blob();
+        const url   = URL.createObjectURL(blob);
+        const a     = document.createElement('a');
+        const disp  = resp.headers.get('Content-Disposition') || '';
+        const match = disp.match(/filename="?([^"]+)"?/);
+        a.download  = match ? match[1] : `samples_export.${fmt === 'csv' ? 'csv' : 'xlsx'}`;
+        a.href = url;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1000);
+        showToast('Downloaded successfully', 'success');
+
+    } catch (e) {
+        showToast('Network error during export', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M.5 9.9a.5.5 0 01.5.5v2.5a1 1 0 001 1h12a1 1 0 001-1v-2.5a.5.5 0 011 0v2.5a2 2 0 01-2 2H2a2 2 0 01-2-2V10.4a.5.5 0 01.5-.5z"/>
+            <path d="M7.646 11.854a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L8.5 10.293V1.5a.5.5 0 00-1 0v8.793L5.354 8.146a.5.5 0 10-.708.708l3 3z"/>
+        </svg> Export Filtered Data`;
+    }
+}
+
+/* Utility */
+function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* Bulk Upload (unchanged) */
+let selectedFile = null;
+function handleFileSelect(e) { setFile(e.target.files[0]); }
+function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('dropZone').classList.remove('dz-active');
+    setFile(e.dataTransfer.files[0]);
+}
+function setFile(file) {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { showToast('File exceeds 10 MB', 'error'); return; }
+    const n = file.name.toLowerCase();
+    if (!n.endsWith('.xlsx') && !n.endsWith('.xls')) { showToast('Only .xlsx / .xls supported', 'error'); return; }
+    selectedFile = file;
+    document.getElementById('dropLabel').innerHTML =
+        `<strong style="color:var(--g1);">${file.name}</strong>&ensp;
+         <span style="color:var(--muted2);font-size:11px;">${(file.size/1024).toFixed(1)} KB</span>`;
+    document.getElementById('uploadBtn').style.display = 'inline-flex';
+    document.getElementById('uploadResult').style.display = 'none';
+}
+async function doUpload() {
+    if (!selectedFile) { showToast('No file selected', 'error'); return; }
+    const fd = new FormData(); fd.append('file', selectedFile);
+    const prog = document.getElementById('uploadProgress');
+    const bar  = document.getElementById('progressBar');
+    const lbl  = document.getElementById('progressLabel');
+    prog.style.display = 'block'; bar.style.width = '12%'; lbl.textContent = 'Uploading…';
+    document.getElementById('uploadBtn').disabled = true;
+    let pct = 12;
+    const tick = setInterval(() => { pct = Math.min(pct + 7, 80); bar.style.width = pct + '%'; }, 280);
+    try {
+        const resp = await fetch('/api/samples/bulk-upload', { method: 'POST', body: fd });
+        clearInterval(tick); bar.style.width = '100%'; lbl.textContent = 'Processing…';
+        const data = await resp.json();
+        setTimeout(() => { prog.style.display = 'none'; bar.style.width = '0%'; }, 450);
+        const rd = document.getElementById('uploadResult'); rd.style.display = 'block';
+        if (resp.ok) {
+            rd.innerHTML = `<div style="background:var(--g5);border:1px solid var(--g4);border-radius:9px;padding:16px;">
+                <div style="font-size:13px;font-weight:700;color:var(--g1);margin-bottom:12px;">✓ Upload Complete</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;${data.errors&&data.errors.length?'margin-bottom:12px;':''}">
+                    <div style="background:var(--white);border:1px solid var(--g4);border-radius:7px;padding:10px;text-align:center;"><div style="font-size:22px;font-weight:700;color:var(--g1);font-family:'Playfair Display',serif;">${data.inserted}</div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);">Inserted</div></div>
+                    <div style="background:var(--white);border:1px solid #fde68a;border-radius:7px;padding:10px;text-align:center;"><div style="font-size:22px;font-weight:700;color:var(--warn);font-family:'Playfair Display',serif;">${data.skipped}</div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);">Skipped</div></div>
+                    <div style="background:var(--white);border:1px solid #fecaca;border-radius:7px;padding:10px;text-align:center;"><div style="font-size:22px;font-weight:700;color:var(--danger);font-family:'Playfair Display',serif;">${data.failed}</div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);">Failed</div></div>
+                </div>
+                ${data.errors&&data.errors.length?`<div style="background:var(--white);border:1px solid var(--border);border-radius:7px;padding:10px;max-height:110px;overflow-y:auto;"><div style="font-size:10px;font-weight:700;color:var(--danger);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">Row Errors</div>${data.errors.map(e=>`<div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);padding:2px 0;border-bottom:1px solid var(--border);">Row&nbsp;${e.row}: ${e.message}</div>`).join('')}</div>`:''}
+            </div>`;
+            showToast(`${data.inserted} sample(s) uploaded`, 'success');
+        } else {
+            rd.innerHTML = `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;font-size:13px;color:var(--danger);">✕ ${data.error||'Upload failed'}</div>`;
+            showToast(data.error || 'Upload failed', 'error');
+        }
+    } catch (err) {
+        clearInterval(tick); prog.style.display = 'none';
+        showToast('Network error during upload', 'error');
+    }
+    document.getElementById('uploadBtn').disabled = false;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Item{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-pencil-square"></i> Edit Item
+    </h1>
+    <a href="/products" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to items
+    </a>
+</div>
+
+<!-- Product Details Card -->
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p class="mb-1"><strong>Item ID:</strong> #{{ product.ProductID }}</p>
+                <p class="mb-0"><strong>Date Added:</strong> {{ product.DateAdded.strftime('%Y-%m-%d %H:%M') if product.DateAdded else 'N/A' }}</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <span class="badge bg-info">Editing</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Product Form Card -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-box-seam"></i> Item Information
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="/product/{{ product.ProductID }}">
+            <div class="row">
+                <!-- Basic Information -->
+                <!-- <div class="col-md-12 mb-3">
+                    <h6 class="text-primary border-bottom pb-2 mb-3">
+                        <i class="bi bi-info-circle"></i> Basic Information
+                    </h6>
+                </div> -->
+
+                <div class="col-md-6 mb-3">
+                    <label for="ProductName" class="form-label">Item Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="ProductName" name="ProductName" value="{{ product.ProductName }}" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="CategoryID" class="form-label">Category <span class="text-danger">*</span></label>
+                    <select class="form-select" id="CategoryID" name="CategoryID" required>
+                        <option value="">Select Category</option>
+                        {% for category in categories %}
+                            <option value="{{ category.CategoryID }}" {% if product.CategoryID == category.CategoryID %}selected{% endif %}>
+                                {{ category.CategoryName }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="BrandNameID" class="form-label">Brand</label>
+                    <select class="form-select" id="BrandNameID" name="BrandNameID">
+                        <option value="">Select Brand</option>
+                        {% for brand in brands %}
+                            <option value="{{ brand.BrandNameID }}" {% if product.BrandNameID == brand.BrandNameID %}selected{% endif %}>
+                                {{ brand.BrandNames }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="LotNumber" class="form-label">Lot Number</label>
+                    <input type="text" class="form-control" id="LotNumber" name="LotNumber" value="{{ product.LotNumber or '' }}">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="BatchNumber" class="form-label">Batch Number</label>
+                    <input type="text" class="form-control" id="BatchNumber" name="BatchNumber" value="{{ product.BatchNumber or '' }}">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="ExpiryDate" class="form-label">Expiry Date</label>
+                    <input type="date" class="form-control" id="ExpiryDate" name="ExpiryDate" value="{{ product.ExpiryDate.strftime('%Y-%m-%d') if product.ExpiryDate else '' }}">
+                </div>
+
+                <!-- Quantity & Pricing -->
+                <!-- <div class="col-md-12 mb-3 mt-3">
+                    <h6 class="text-primary border-bottom pb-2 mb-3">
+                        <i class="bi bi-123"></i> Quantity & Pricing
+                    </h6>
+                </div> -->
+
+                <div class="col-md-4 mb-3">
+                    <label for="Quantity" class="form-label">Current Quantity</label>
+                    <input type="number" step="0.01" class="form-control" id="Quantity" name="Quantity" value="{{ product.Quantity if product.Quantity else 0 }}">
+                </div>
+
+                <!-- <div class="col-md-4 mb-3">
+                    <label for="MinimumQuantity" class="form-label">Minimum Quantity</label>
+                    <input type="number" step="0.01" class="form-control" id="MinimumQuantity" name="MinimumQuantity" value="{{ product.MinimumQuantity if product.MinimumQuantity else '' }}">
+                </div> -->
+
+                <div class="col-md-4 mb-3">
+                    <label for="UnitID" class="form-label">Unit</label>
+                    <select class="form-select" id="UnitID" name="UnitID">
+                        <option value="">Select Unit</option>
+                        {% for unit in units %}
+                            <option value="{{ unit.UnitID }}" {% if product.UnitID == unit.UnitID %}selected{% endif %}>
+                                {{ unit.Units }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="QuantityperUnit" class="form-label">Quantity per Unit</label>
+                    <input type="text" class="form-control" id="QuantityperUnit" name="QuantityperUnit" value="{{ product.QuantityperUnit or '' }}" maxlength="50">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="UnitPrice" class="form-label">Unit Price (GHS)</label>
+                    <input type="number" step="0.01" class="form-control" id="UnitPrice" name="UnitPrice" value="{{ product.UnitPrice if product.UnitPrice else '' }}">
+                </div>
+
+                <!-- Storage & Safety -->
+                <!-- <div class="col-md-12 mb-3 mt-3">
+                    <h6 class="text-primary border-bottom pb-2 mb-3">
+                        <i class="bi bi-shield-check"></i> Storage & Safety
+                    </h6>
+                </div> -->
+
+                <div class="col-md-4 mb-3">
+                    <label for="HazardClassID" class="form-label">Hazard Class</label>
+                    <select class="form-select" id="HazardClassID" name="HazardClassID">
+                        <option value="">Select Hazard Class</option>
+                        {% for hazard in hazard_classes %}
+                            <option value="{{ hazard.HazardClassID }}" {% if product.HazardClassID == hazard.HazardClassID %}selected{% endif %}>
+                                {{ hazard.HazardClass }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="StorageConditionID" class="form-label">Storage Condition</label>
+                    <select class="form-select" id="StorageConditionID" name="StorageConditionID">
+                        <option value="">Select Storage Condition</option>
+                        {% for condition in storage_conditions %}
+                            <option value="{{ condition.StorageConditionID }}" {% if product.StorageConditionID == condition.StorageConditionID %}selected{% endif %}>
+                                {{ condition.StorageConditions }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="StorageLocationID" class="form-label">Storage Location</label>
+                    <select class="form-select" id="StorageLocationID" name="StorageLocationID">
+                        <option value="">Select Storage Location</option>
+                        {% for location in storage_locations %}
+                            <option value="{{ location.StorageLocationID }}" {% if product.StorageLocationID == location.StorageLocationID %}selected{% endif %}>
+                                {{ location.StorageLocation }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- NEW FIELDS SECTION -->
+                <!-- <div class="col-md-12 mb-3 mt-3">
+                    <h6 class="text-primary border-bottom pb-2 mb-3">
+                        <i class="bi bi-clipboard-check"></i> Inspection & Source
+                    </h6>
+                </div> -->
+
+                <div class="col-md-6 mb-3">
+                    <label for="InspectionDone" class="form-label">Was Inspection Done?</label>
+                    <select class="form-select" id="InspectionDone" name="InspectionDone">
+                        <option value="">Select Option</option>
+                        <option value="Yes" {% if product.InspectionDone == 'Yes' %}selected{% endif %}>Yes</option>
+                        <option value="No" {% if product.InspectionDone == 'No' %}selected{% endif %}>No</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="SourceOfItem" class="form-label">Source of Item</label>
+                    <select class="form-select" id="SourceOfItem" name="SourceOfItem" onchange="toggleSourceFieldsEdit()">
+                        <option value="">Select Source</option>
+                        <option value="Donated" {% if product.SourceOfItem == 'Donated' %}selected{% endif %}>Donated</option>
+                        <option value="Purchased" {% if product.SourceOfItem == 'Purchased' %}selected{% endif %}>Purchased</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3" id="donorNameFieldEdit" style="display: {% if product.SourceOfItem == 'Donated' %}block{% else %}none{% endif %};">
+                    <label for="DonorName" class="form-label">Name of Donor</label>
+                    <input type="text" class="form-control" id="DonorName" name="DonorName" value="{{ product.DonorName or '' }}">
+                </div>
+
+                <div class="col-md-6 mb-3" id="purchasedByFieldEdit" style="display: {% if product.SourceOfItem == 'Purchased' %}block{% else %}none{% endif %};">
+                    <label for="PurchasedBy" class="form-label">Purchased By Who?</label>
+                    <input type="text" class="form-control" id="PurchasedBy" name="PurchasedBy" value="{{ product.PurchasedBy or '' }}">
+                </div>
+
+                <!-- Supplier -->
+                <div class="col-md-6 mb-3">
+                    <label for="SupplierID" class="form-label">Supplier</label>
+                    <select class="form-select" id="SupplierID" name="SupplierID">
+                        <option value="">Select Supplier</option>
+                        {% for supplier in suppliers %}
+                            <option value="{{ supplier.SupplierID }}" {% if product.SupplierID == supplier.SupplierID %}selected{% endif %}>
+                                {{ supplier.SupplierName }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Description -->
+                <div class="col-md-12 mb-3">
+                    <label for="Description" class="form-label">Notes/Description</label>
+                    <textarea class="form-control" id="Description" name="Description" rows="3">{{ product.Description if product.Description else '' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between">
+                        <a href="#" class="btn btn-danger" onclick="deleteProduct(event, '{{ product.ProductID }}')">
+                            <i class="bi bi-trash"></i> Delete Item
+                        </a>
+                        <div class="d-flex gap-2">
+                            <a href="/products" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Update Item
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-label {
+        font-weight: 500;
+        color: #2c3e50;
+    }
+    
+    .form-control, .form-select {
+        border: 1px solid #ddd;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    .text-danger {
+        font-weight: bold;
+    }
+    
+    .gap-2 {
+        gap: 0.5rem;
+    }
+    
+    h6.text-primary {
+        font-weight: 600;
+    }
+</style>
+
+<script>
+function toggleSourceFieldsEdit() {
+    const sourceSelect = document.getElementById('SourceOfItem');
+    const donorField = document.getElementById('donorNameFieldEdit');
+    const purchasedField = document.getElementById('purchasedByFieldEdit');
+    const donorInput = document.getElementById('DonorName');
+    const purchasedInput = document.getElementById('PurchasedBy');
+    
+    // Hide both fields first
+    donorField.style.display = 'none';
+    purchasedField.style.display = 'none';
+    
+    // Clear values when switching
+    if (sourceSelect.value === 'Donated') {
+        donorField.style.display = 'block';
+        purchasedInput.value = '';
+    } else if (sourceSelect.value === 'Purchased') {
+        purchasedField.style.display = 'block';
+        donorInput.value = '';
+    } else {
+        // Clear both if neither selected
+        donorInput.value = '';
+        purchasedInput.value = '';
+    }
+}
+
+function deleteProduct(event, productId) {
+    event.preventDefault();
+
+    if (!confirm('Are you sure you want to delete this product? This action cannot be undone.')) return;
+
+    fetch(`/delete-product/${productId}`, { method: 'GET' })
+        .then(response => {
+            if (response.ok) {
+                // Remove the product card/row from the DOM instantly
+                const productElement = event.target.closest('.product-card') // adjust selector to match your product container
+                if (productElement) productElement.remove();
+            } else {
+                alert('Failed to delete product. Please try again.');
+            }
+        })
+        .catch(() => alert('An error occurred. Please try again.'));
+}
+</script>
+
+{% endblock %}

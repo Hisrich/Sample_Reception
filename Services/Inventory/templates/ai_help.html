@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}AI Help Assistant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-chat-dots"></i> AI Help Assistant
+    </h1>
+</div>
+
+<!-- Help Assistant Container -->
+<div class="row g-4">
+    <!-- Main Chat Area -->
+    <div class="col-lg-9">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-robot"></i> Platform Assistant
+                </h5>
+                <small class="text-white-50">Ask questions about using the NFSL Inventory Management System</small>
+            </div>
+            <div class="card-body">
+                <!-- Chat Messages Container -->
+                <div id="chatMessagesContainer" class="chat-messages-container mb-3">
+                    <div class="message-item bot-message mb-3">
+                        <div class="message-content">
+                            <div class="message-text">
+                                <strong>AI Assistant:</strong> Hello! 👋 I'm here to help you with the NFSL Inventory Management System. 
+                                <br><br>
+                                I can help you with:
+                                <ul>
+                                    <li>Managing inventory items</li>
+                                    <li>Receiving and issuing items</li>
+                                    <li>Viewing expired items</li>
+                                    <li>Generating reports</li>
+                                    <li>Using the dashboard</li>
+                                    <li>And much more!</li>
+                                </ul>
+                                <br>Feel free to ask me any questions!
+                            </div>
+                            <small class="text-muted">Just now</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Indicator (hidden by default) -->
+                <div id="loadingIndicator" class="mb-3" style="display: none;">
+                    <div class="message-item bot-message">
+                        <div class="message-content">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <span class="ms-2">AI Assistant is typing...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="card-footer bg-light border-top">
+                <form id="chatForm" class="d-flex gap-2">
+                    <input 
+                        type="text" 
+                        id="chatInput" 
+                        class="form-control" 
+                        placeholder="Ask me anything about the platform... (e.g., 'How do I add a new item?')"
+                        autocomplete="off"
+                    >
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i> Send
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar with Quick Links & Topics -->
+    <div class="col-lg-3">
+        <!-- Quick Questions Card -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning"></i> Quick Questions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm quick-question-btn text-start" data-question="How do I add a new item to inventory?">
+                        <i class="bi bi-plus-circle"></i> Add Item
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm quick-question-btn text-start" data-question="How do I issue items from inventory?">
+                        <i class="bi bi-box-arrow-right"></i> Issue Items
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm quick-question-btn text-start" data-question="How do I view expired items?">
+                        <i class="bi bi-exclamation-triangle"></i> Expired Items
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm quick-question-btn text-start" data-question="How do I generate a report?">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Generate Report
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm quick-question-btn text-start" data-question="How do I search for items?">
+                        <i class="bi bi-search"></i> Search Items
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm quick-question-btn text-start" data-question="What are the storage locations?">
+                        <i class="bi bi-pin-map"></i> Storage Locations
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Topics Card -->
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-book"></i> Help Topics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <button type="button" class="list-group-item list-group-item-action text-start help-topic-btn" data-topic="Getting Started">
+                        <i class="bi bi-arrow-right"></i> Getting Started
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action text-start help-topic-btn" data-topic="Dashboard">
+                        <i class="bi bi-arrow-right"></i> Dashboard
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action text-start help-topic-btn" data-topic="Inventory Management">
+                        <i class="bi bi-arrow-right"></i> Inventory Management
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action text-start help-topic-btn" data-topic="Receiving Items">
+                        <i class="bi bi-arrow-right"></i> Receiving Items
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action text-start help-topic-btn" data-topic="Issuing Items">
+                        <i class="bi bi-arrow-right"></i> Issuing Items
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action text-start help-topic-btn" data-topic="Reports & Analytics">
+                        <i class="bi bi-arrow-right"></i> Reports & Analytics
+                    </button>
+                    <button type="button" class="list-group-item list-group-item-action text-start help-topic-btn" data-topic="Troubleshooting">
+                        <i class="bi bi-arrow-right"></i> Troubleshooting
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .chat-messages-container {
+        height: 400px;
+        overflow-y: auto;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+    }
+
+    .message-item {
+        margin-bottom: 15px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .message-item.user-message {
+        justify-content: flex-end;
+    }
+
+    .message-item.user-message .message-content {
+        background-color: #3498db;
+        color: white;
+        border-radius: 12px;
+        padding: 10px 15px;
+        max-width: 70%;
+    }
+
+    .message-item.bot-message .message-content {
+        background-color: white;
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        padding: 10px 15px;
+        max-width: 70%;
+    }
+
+    .message-text {
+        margin-bottom: 5px;
+        word-wrap: break-word;
+    }
+
+    .message-text ul {
+        margin: 10px 0 10px 20px;
+        padding: 0;
+    }
+
+    .message-text li {
+        margin: 5px 0;
+    }
+
+    .message-content small {
+        display: block;
+        margin-top: 5px;
+    }
+
+    .chat-form {
+        border-top: 1px solid #dee2e6;
+        padding-top: 15px;
+    }
+
+    .quick-question-btn {
+        white-space: normal;
+        height: auto;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+    }
+
+    .help-topic-btn {
+        border-radius: 6px;
+        margin-bottom: 3px;
+    }
+
+    .help-topic-btn:hover {
+        background-color: #f8f9fa;
+    }
+
+    /* Scrollbar styling for chat container */
+    .chat-messages-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .chat-messages-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .chat-messages-container::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+
+    .chat-messages-container::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatMessagesContainer = document.getElementById('chatMessagesContainer');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+
+    // Handle form submission
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const userMessage = chatInput.value.trim();
+        if (!userMessage) return;
+
+        // Add user message to chat
+        addMessageToChat(userMessage, 'user');
+        chatInput.value = '';
+
+        // Show loading indicator
+        loadingIndicator.style.display = 'block';
+        scrollToBottom();
+
+        // Send message to AI (will implement later)
+        // For now, show a placeholder response
+        setTimeout(() => {
+            loadingIndicator.style.display = 'none';
+            addMessageToChat(
+                '🤖 AI response not yet configured. We\'ll train the AI agent soon!',
+                'bot'
+            );
+            scrollToBottom();
+        }, 1500);
+    });
+
+    // Handle quick questions
+    document.querySelectorAll('.quick-question-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const question = this.getAttribute('data-question');
+            chatInput.value = question;
+            chatInput.focus();
+        });
+    });
+
+    // Handle help topics
+    document.querySelectorAll('.help-topic-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const topic = this.getAttribute('data-topic');
+            const question = `Tell me about: ${topic}`;
+            chatInput.value = question;
+            chatInput.focus();
+        });
+    });
+
+    // Function to add message to chat
+    function addMessageToChat(message, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message-item ${sender}-message mb-3`;
+        
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        
+        const textDiv = document.createElement('div');
+        textDiv.className = 'message-text';
+        
+        if (sender === 'user') {
+            textDiv.textContent = message;
+        } else {
+            textDiv.innerHTML = message;
+        }
+        
+        const timeDiv = document.createElement('small');
+        timeDiv.className = 'text-muted';
+        timeDiv.textContent = 'Just now';
+        
+        contentDiv.appendChild(textDiv);
+        contentDiv.appendChild(timeDiv);
+        messageDiv.appendChild(contentDiv);
+        
+        chatMessagesContainer.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    // Function to scroll to bottom of chat
+    function scrollToBottom() {
+        chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+    }
+});
+</script>
+
+{% endblock %}

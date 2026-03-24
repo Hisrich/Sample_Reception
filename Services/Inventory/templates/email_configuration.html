@@ -1,0 +1,540 @@
+{% extends "base.html" %}
+
+{% block title %}Email Configuration{% endblock %}
+
+{% block content %}
+<style>
+    /* Toast Notification Styles */
+    .toast-container {
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        z-index: 10000;
+    }
+
+    .toast {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        padding: 16px 20px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 320px;
+        max-width: 500px;
+        animation: toastSlideIn 0.3s ease-out;
+    }
+
+    @keyframes toastSlideIn {
+        from {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes toastSlideOut {
+        to {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+    }
+
+    .toast.removing {
+        animation: toastSlideOut 0.3s ease-out forwards;
+    }
+
+    .toast-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .toast-content {
+        flex: 1;
+    }
+
+    .toast-title {
+        font-weight: 600;
+        margin-bottom: 4px;
+        font-size: 0.95rem;
+    }
+
+    .toast-message {
+        font-size: 0.85rem;
+        opacity: 0.8;
+        line-height: 1.4;
+    }
+
+    .toast.success {
+        border-left: 4px solid #28a745;
+        background: #f0f9f6;
+    }
+
+    .toast.success .toast-icon {
+        color: #28a745;
+    }
+
+    .toast.success .toast-title {
+        color: #155724;
+    }
+
+    .toast.success .toast-message {
+        color: #155724;
+    }
+
+    .toast.error {
+        border-left: 4px solid #dc3545;
+        background: #fdf5f5;
+    }
+
+    .toast.error .toast-icon {
+        color: #dc3545;
+    }
+
+    .toast.error .toast-title {
+        color: #721c24;
+    }
+
+    .toast.error .toast-message {
+        color: #721c24;
+    }
+
+    .toast.info {
+        border-left: 4px solid #17a2b8;
+        background: #f0f7f9;
+    }
+
+    .toast.info .toast-icon {
+        color: #17a2b8;
+    }
+
+    .toast.info .toast-title {
+        color: #0c5460;
+    }
+
+    .toast.info .toast-message {
+        color: #0c5460;
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+        opacity: 0.6;
+        padding: 0;
+        flex-shrink: 0;
+        transition: opacity 0.2s;
+        color: inherit;
+    }
+
+    .toast-close:hover {
+        opacity: 1;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+    <h2 class="page-title"><i class="fas fa-envelope-open-text"></i> Email Configuration</h2>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-cog"></i> Email Server Settings</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="emailConfigForm">
+                        <div class="mb-3">
+                            <label class="form-label">SMTP Server <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="smtp_server" 
+                                   value="{{ config.SMTPServer if config else '' }}"
+                                   placeholder="smtp.gmail.com" required>
+                            <small class="text-muted">Example: smtp.gmail.com, smtp.office365.com, smtp-mail.outlook.com</small>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">SMTP Port <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="smtp_port" 
+                                       value="{{ config.SMTPPort if config else '587' }}" required>
+                                <small class="text-muted">Common ports: 587 (TLS), 465 (SSL)</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Encryption <span class="text-danger">*</span></label>
+                                <select class="form-select" name="encryption" required>
+                                    <option value="tls" {{ 'selected' if config and config.Encryption == 'tls' else '' }}>TLS (Recommended)</option>
+                                    <option value="ssl" {{ 'selected' if config and config.Encryption == 'ssl' else '' }}>SSL</option>
+                                    <option value="none" {{ 'selected' if config and config.Encryption == 'none' else '' }}>None</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="email_address" 
+                                   value="{{ config.EmailAddress if config else '' }}"
+                                   placeholder="your-email@example.com" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" name="email_password" 
+                                   placeholder="{% if config %}••••••••{% else %}App password or email password{% endif %}" 
+                                   {{ 'required' if not config else '' }}>
+                            <small class="text-muted">
+                                For Gmail, use an App Password. 
+                                <a href="https://support.google.com/accounts/answer/185833" target="_blank">Learn more</a>
+                                {% if config %}<br><em>Leave blank to keep current password</em>{% endif %}
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">From Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="from_name" 
+                                   value="{{ config.FromName if config else 'NFSL Inventory System' }}" required>
+                        </div>
+
+                        <hr>
+
+                        <h6 class="mb-3"><i class="fas fa-bell"></i> Notification Settings</h6>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="notifyTransactions" 
+                                       name="notify_transactions" {{ 'checked' if not config or config.NotifyTransactions else '' }}>
+                                <label class="form-check-label" for="notifyTransactions">
+                                    Send email notifications for all transactions
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="notifyLowStock" 
+                                       name="notify_low_stock" {{ 'checked' if not config or config.NotifyLowStock else '' }}>
+                                <label class="form-check-label" for="notifyLowStock">
+                                    Send alerts for low stock items
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="notifyExpiry" 
+                                       name="notify_expiry" {{ 'checked' if not config or config.NotifyExpiry else '' }}>
+                                <label class="form-check-label" for="notifyExpiry">
+                                    Send alerts for expiring items (30 days before expiry)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Recipient Emails <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="recipient_emails" rows="3" 
+                                      placeholder="admin@example.com, manager@example.com" required>{{ config.RecipientEmails if config else '' }}</textarea>
+                            <small class="text-muted">Separate multiple email addresses with commas</small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Configuration
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="testEmailBtn">
+                                <i class="fas fa-paper-plane"></i> Send Test Email
+                            </button>
+                            {% if config %}
+                            <button type="button" class="btn btn-danger" id="deleteConfigBtn">
+                                <i class="fas fa-trash"></i> Delete Configuration
+                            </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Email Notification Types</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Transaction Notifications</h6>
+                    <p class="small text-muted">Receive emails whenever:</p>
+                    <ul class="small">
+                        <li>Items are received</li>
+                        <li>Items are issued</li>
+                        <li>Items are added or updated</li>
+                    </ul>
+
+                    <hr>
+
+                    <h6>Low Stock Alerts</h6>
+                    <p class="small text-muted">Get notified when item quantities fall below minimum thresholds.</p>
+
+                    <hr>
+
+                    <h6>Expiry Alerts</h6>
+                    <p class="small text-muted">Daily reminders about items expiring within 30 days.</p>
+
+                    <hr>
+
+                    <div class="alert alert-warning small">
+                        <i class="fas fa-exclamation-triangle"></i> <strong>Note:</strong> 
+                        Make sure your email provider allows SMTP access. Gmail users need to enable 
+                        "Less secure app access" or use App Passwords with 2FA enabled.
+                    </div>
+
+                    {% if config %}
+                    <div class="alert alert-success small">
+                        <i class="fas fa-check-circle"></i> <strong>Status:</strong> Email is configured and active.
+                        <br><small>Last updated: {{ config.UpdatedAt.strftime('%Y-%m-%d %H:%M') if config.UpdatedAt else 'N/A' }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Email Template Preview</h5>
+                </div>
+                <div class="card-body">
+                    <div class="border p-3 bg-light" style="font-size: 0.85rem;">
+                        <strong>Subject:</strong> New Transaction - Item Issued<br><br>
+                        <strong>From:</strong> {{ config.FromName if config else 'NFSL Inventory System' }}<br><br>
+                        
+                        <div class="mt-2">
+                            <p>Hello,</p>
+                            <p>A new transaction has been recorded in the inventory system:</p>
+                            <ul>
+                                <li><strong>Type:</strong> Issuing</li>
+                                <li><strong>Item:</strong> Item Name</li>
+                                <li><strong>Quantity:</strong> 10 units</li>
+                                <li><strong>Staff:</strong> EGA</li>
+                                <li><strong>Date:</strong> 2026-01-31</li>
+                            </ul>
+                            <p>Login to view details.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> Delete Configuration</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Are you sure you want to delete the email configuration? This will disable all email notifications.</p>
+                <p class="text-danger small mt-2"><i class="fas fa-exclamation-circle"></i> This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete Configuration</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Toast Notification System
+function displayToast(title, message, type = 'info', duration = 5000) {
+    // Create container if doesn't exist
+    let container = document.querySelector('.toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+    
+    // Create toast
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    const icons = {
+        success: 'fas fa-check-circle',
+        error: 'fas fa-exclamation-circle',
+        info: 'fas fa-info-circle'
+    };
+    
+    toast.innerHTML = `
+        <div class="toast-icon">
+            <i class="${icons[type]}"></i>
+        </div>
+        <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" type="button">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    
+    // Close button handler
+    toast.querySelector('.toast-close').addEventListener('click', function() {
+        toast.classList.add('removing');
+        setTimeout(() => toast.remove(), 300);
+    });
+    
+    container.appendChild(toast);
+    
+    // Auto-dismiss
+    if (duration > 0) {
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 300);
+            }
+        }, duration);
+    }
+}
+
+// Test Email Handler
+document.addEventListener('DOMContentLoaded', function() {
+    const testEmailBtn = document.getElementById('testEmailBtn');
+    const deleteConfigBtn = document.getElementById('deleteConfigBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    
+    if (testEmailBtn) {
+        testEmailBtn.addEventListener('click', function() {
+            const btn = this;
+            const originalHTML = btn.innerHTML;
+            
+            // Disable button and show spinner
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            
+            // Show loading message
+            displayToast(
+                'Sending Test Email',
+                'Please wait while we send the test email to your configured recipients...',
+                'info',
+                0
+            );
+            
+            // Send request
+            fetch('/admin/email-configuration/test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                
+                // Remove loading toast
+                document.querySelectorAll('.toast.info').forEach(t => {
+                    t.classList.add('removing');
+                    setTimeout(() => t.remove(), 300);
+                });
+                
+                // Show result
+                if (data.success) {
+                    displayToast(
+                        '✓ Test Email Sent',
+                        data.message || 'The test email has been successfully sent to your recipients.',
+                        'success',
+                        5000
+                    );
+                } else {
+                    displayToast(
+                        '✗ Failed to Send Email',
+                        data.message || 'There was an issue sending the test email. Please check your configuration.',
+                        'error',
+                        6000
+                    );
+                }
+            })
+            .catch(error => {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+                
+                // Remove loading toast
+                document.querySelectorAll('.toast.info').forEach(t => {
+                    t.classList.add('removing');
+                    setTimeout(() => t.remove(), 300);
+                });
+                
+                // Show error
+                displayToast(
+                    '✗ Error',
+                    'Failed to send test email: ' + error.message,
+                    'error',
+                    6000
+                );
+            });
+        });
+    }
+    
+    // Delete Configuration Button
+    if (deleteConfigBtn) {
+        deleteConfigBtn.addEventListener('click', function() {
+            // Remove any existing modal backdrops
+            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+            
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'), {
+                backdrop: 'static',
+                keyboard: true
+            });
+            deleteModal.show();
+        });
+    }
+    
+    // Confirm Delete Button
+    if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener('click', function() {
+            // Hide the modal first
+            const modalElement = document.getElementById('deleteConfirmModal');
+            const modal = bootstrap.Modal.getInstance(modalElement);
+            if (modal) {
+                modal.hide();
+            }
+            
+            // Remove backdrop
+            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+            
+            displayToast(
+                'Deleting Configuration',
+                'Please wait while we remove the email configuration...',
+                'info',
+                0
+            );
+            
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/admin/email-configuration/delete';
+            document.body.appendChild(form);
+            form.submit();
+        });
+    }
+    
+    // Handle modal close to remove backdrop
+    const deleteModal = document.getElementById('deleteConfirmModal');
+    if (deleteModal) {
+        deleteModal.addEventListener('hidden.bs.modal', function() {
+            // Remove any lingering backdrops
+            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = 'auto';
+        });
+    }
+});
+</script>
+{% endblock %}
+
+{% endblock %}

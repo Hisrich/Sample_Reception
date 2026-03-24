@@ -1,0 +1,21 @@
+{
+  "name": "inventory-report-generator",
+  "version": "1.0.0",
+  "description": "Word document generator for veterinary laboratory inventory reports",
+  "main": "generate_word_report.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "inventory",
+    "report",
+    "veterinary",
+    "laboratory",
+    "docx"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "docx": "^8.5.0"
+  }
+}

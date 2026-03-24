@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NFSL — Sample Reception Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f1a;--bg2:#111827;--bg3:#1a2235;
+  --sf:#151d2e;--sf2:#1e2a3e;--sf3:#243044;
+  --bd:#263047;--bd2:#2e3c56;
+  --pr:#3b82f6;--pr-dk:#2563eb;--pr-lt:#60a5fa;
+  --ac:#06d6a0;--ac2:#f59e0b;
+  --dg:#ef4444;--wn:#f59e0b;--ok:#10b981;
+  --tx:#e2e8f0;--tx2:#94a3b8;--tx3:#64748b;
+  --mono:'IBM Plex Mono',monospace;
+  --display:'Syne',sans-serif;
+  --body:'Inter',sans-serif;
+  --r:10px;--rl:16px;
+  --sh:0 4px 24px rgba(0,0,0,.45);
+  --glow:0 0 32px rgba(59,130,246,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--body);background:var(--bg);color:var(--tx);display:flex;min-height:100vh;overflow-x:hidden;}
+
+/* ═══════════════ SIDEBAR ═══════════════ */
+.sb{width:230px;background:var(--sf);border-right:1px solid var(--bd);display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:100;}
+.sb-logo{padding:1.4rem 1.2rem 1.2rem;border-bottom:1px solid var(--bd);}
+.logo-row{display:flex;align-items:center;gap:.65rem;}
+.logo-gem{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,var(--pr) 0%,var(--ac) 100%);display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 0 20px rgba(59,130,246,.3);flex-shrink:0;}
+.logo-name{font-family:var(--display);font-weight:800;font-size:1.05rem;color:var(--tx);letter-spacing:-.3px;line-height:1;}
+.logo-tag{font-family:var(--mono);font-size:.58rem;color:var(--tx3);text-transform:uppercase;letter-spacing:1.2px;margin-top:2px;}
+.sb-nav{padding:.9rem .7rem;flex:1;display:flex;flex-direction:column;gap:.1rem;overflow-y:auto;}
+.nav-sect{font-family:var(--mono);font-size:.58rem;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:1.4px;padding:.8rem .5rem .25rem;}
+.nl{display:flex;align-items:center;gap:.7rem;padding:.58rem .7rem;border-radius:8px;color:var(--tx2);text-decoration:none;font-size:.82rem;font-weight:500;transition:all .15s;position:relative;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;}
+.nl:hover{background:var(--sf2);color:var(--tx);}
+.nl.on{background:rgba(59,130,246,.12);color:var(--pr-lt);font-weight:600;}
+.nl.on::before{content:'';position:absolute;left:0;top:18%;bottom:18%;width:3px;border-radius:0 2px 2px 0;background:var(--pr);}
+.nl svg{width:16px;height:16px;flex-shrink:0;opacity:.65;}
+.nl.on svg{opacity:1;}
+.sb-foot{padding:.9rem .7rem;border-top:1px solid var(--bd);}
+.sb-user{display:flex;align-items:center;gap:.6rem;padding:.45rem .7rem;}
+.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--pr),var(--ac));display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#fff;flex-shrink:0;}
+.av-name{font-size:.78rem;font-weight:500;color:var(--tx2);}
+.av-role{font-family:var(--mono);font-size:.6rem;color:var(--tx3);}
+
+/* ═══════════════ MAIN ═══════════════ */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--sf);border-bottom:1px solid var(--bd);padding:.8rem 1.75rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.breadcrumb{font-family:var(--mono);font-size:.7rem;color:var(--tx3);}
+.breadcrumb em{color:var(--pr-lt);font-style:normal;}
+.tb-right{display:flex;align-items:center;gap:.7rem;}
+.sys-dot{display:flex;align-items:center;gap:.35rem;font-family:var(--mono);font-size:.68rem;color:var(--ok);}
+.sys-dot::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pls 2s infinite;}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.35}}
+.clk{font-family:var(--mono);font-size:.72rem;color:var(--tx3);background:var(--bg3);border:1px solid var(--bd);padding:.28rem .65rem;border-radius:6px;}
+.page{padding:1.75rem 2rem;flex:1;display:none;}
+.page.show{display:block;}
+
+/* ═══════════════ STAT CARDS ═══════════════ */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;}
+.stat-card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:1.25rem 1.4rem;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
+.stat-card:hover{border-color:var(--bd2);transform:translateY(-2px);}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 var(--rl) 0 60px;opacity:.06;}
+.stat-card.c-pr::after{background:var(--pr);}
+.stat-card.c-wn::after{background:var(--wn);}
+.stat-card.c-dg::after{background:var(--dg);}
+.stat-card.c-ok::after{background:var(--ok);}
+.stat-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;margin-bottom:.85rem;}
+.stat-icon.c-pr{background:rgba(59,130,246,.15);} .stat-icon.c-wn{background:rgba(245,158,11,.12);} .stat-icon.c-dg{background:rgba(239,68,68,.12);} .stat-icon.c-ok{background:rgba(16,185,129,.12);}
+.stat-val{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;color:var(--tx);}
+.stat-label{font-size:.75rem;color:var(--tx2);margin-top:.2rem;font-weight:500;}
+.stat-change{font-family:var(--mono);font-size:.65rem;margin-top:.5rem;}
+.stat-change.pos{color:var(--ok);} .stat-change.neg{color:var(--dg);} .stat-change.neu{color:var(--tx3);}
+
+/* ═══════════════ CHARTS ROW ═══════════════ */
+.charts-row{display:grid;grid-template-columns:1fr 340px;gap:1.25rem;margin-bottom:1.5rem;}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);padding:1.35rem 1.5rem;}
+.card-title{font-family:var(--display);font-size:.82rem;font-weight:700;color:var(--tx);margin-bottom:1.1rem;display:flex;align-items:center;justify-content:space-between;}
+.card-title-badge{font-family:var(--mono);font-size:.62rem;font-weight:500;color:var(--tx3);}
+
+/* Chart bars */
+.bar-chart{display:flex;flex-direction:column;gap:.7rem;}
+.bar-row{display:flex;align-items:center;gap:.75rem;}
+.bar-label{font-family:var(--mono);font-size:.68rem;color:var(--tx2);min-width:90px;text-align:right;}
+.bar-track{flex:1;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;transition:width 1s ease;}
+.bar-fill.pr{background:linear-gradient(90deg,var(--pr),var(--pr-lt));}
+.bar-fill.dg{background:linear-gradient(90deg,var(--dg),#f87171);}
+.bar-fill.wn{background:linear-gradient(90deg,var(--wn),#fbbf24);}
+.bar-fill.ok{background:linear-gradient(90deg,var(--ok),#34d399);}
+.bar-fill.ac{background:linear-gradient(90deg,var(--ac),#34d399);}
+.bar-pct{font-family:var(--mono);font-size:.65rem;color:var(--tx3);min-width:36px;text-align:right;}
+
+/* Organism list */
+.org-list{display:flex;flex-direction:column;gap:.6rem;}
+.org-item{display:flex;align-items:center;gap:.75rem;padding:.65rem .85rem;background:var(--bg3);border:1px solid var(--bd);border-radius:8px;transition:border-color .15s;}
+.org-item:hover{border-color:var(--bd2);}
+.org-rank{font-family:var(--mono);font-size:.65rem;color:var(--tx3);min-width:18px;}
+.org-name{flex:1;font-size:.8rem;font-weight:500;color:var(--tx);font-style:italic;}
+.org-pct{font-family:var(--mono);font-size:.72rem;font-weight:600;}
+.org-pct.high{color:var(--dg);}
+.org-pct.med{color:var(--wn);}
+.org-pct.low{color:var(--ok);}
+.org-bar-mini{width:50px;height:4px;background:var(--bg2);border-radius:2px;overflow:hidden;}
+.org-bar-mini-fill{height:100%;border-radius:2px;background:var(--dg);}
+
+/* ═══════════════ TABLE ═══════════════ */
+.table-wrap{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;}
+.table-toolbar{padding:1rem 1.35rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.table-title{font-family:var(--display);font-size:.85rem;font-weight:700;color:var(--tx);}
+.table-actions{display:flex;align-items:center;gap:.6rem;}
+.search-box{display:flex;align-items:center;gap:.5rem;background:var(--bg3);border:1px solid var(--bd);border-radius:8px;padding:.38rem .75rem;}
+.search-box input{background:transparent;border:none;outline:none;color:var(--tx);font-size:.8rem;width:180px;font-family:var(--body);}
+.search-box svg{width:14px;height:14px;color:var(--tx3);}
+table{width:100%;border-collapse:collapse;font-size:.82rem;}
+thead th{background:var(--bg3);text-align:left;padding:.65rem 1rem;font-family:var(--mono);font-size:.65rem;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--bd);white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--bd);transition:background .12s;}
+tbody tr:hover{background:var(--sf2);}
+tbody tr:last-child{border-bottom:none;}
+tbody td{padding:.7rem 1rem;color:var(--tx2);vertical-align:middle;}
+.mono{font-family:var(--mono);font-size:.75rem;}
+.td-primary{color:var(--pr-lt);font-weight:600;}
+.td-actions{display:flex;gap:.4rem;}
+
+/* ═══════════════ BADGES ═══════════════ */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.18rem .6rem;border-radius:20px;font-size:.63rem;font-weight:700;font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.b-reg{background:rgba(148,163,184,.1);color:#94a3b8;} .b-reg::before{background:#94a3b8;}
+.b-test{background:rgba(59,130,246,.12);color:#60a5fa;} .b-test::before{background:#60a5fa;}
+.b-done{background:rgba(16,185,129,.12);color:#34d399;} .b-done::before{background:#34d399;}
+.b-rep{background:rgba(6,214,160,.1);color:#06d6a0;} .b-rep::before{background:#06d6a0;}
+.b-crit{background:rgba(239,68,68,.15);color:#f87171;} .b-crit::before{background:#f87171;box-shadow:0 0 4px #ef4444;}
+.b-high{background:rgba(245,158,11,.12);color:#fbbf24;} .b-high::before{background:#fbbf24;}
+.b-med{background:rgba(59,130,246,.12);color:#60a5fa;} .b-med::before{background:#60a5fa;}
+.b-low{background:rgba(16,185,129,.12);color:#34d399;} .b-low::before{background:#34d399;}
+
+/* ═══════════════ WORKFLOW KANBAN ═══════════════ */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.kanban-col{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;}
+.kanban-header{padding:.9rem 1.1rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:.65rem;}
+.kh-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+.kh-title{font-family:var(--display);font-size:.82rem;font-weight:700;color:var(--tx);}
+.kh-count{font-family:var(--mono);font-size:.65rem;color:var(--tx3);}
+.kanban-body{padding:.75rem;display:flex;flex-direction:column;gap:.5rem;min-height:240px;}
+.kcard{background:var(--bg3);border:1px solid var(--bd);border-radius:8px;padding:.75rem .9rem;transition:border-color .15s,transform .15s;cursor:pointer;}
+.kcard:hover{border-color:var(--bd2);transform:translateY(-1px);}
+.kcard-id{font-family:var(--mono);font-size:.7rem;font-weight:600;color:var(--pr-lt);margin-bottom:.25rem;}
+.kcard-org{font-size:.75rem;color:var(--tx2);font-style:italic;margin-bottom:.2rem;}
+.kcard-who{font-size:.7rem;color:var(--tx3);}
+.kcard-foot{display:flex;align-items:center;justify-content:space-between;margin-top:.5rem;}
+.kcard-temp{font-family:var(--mono);font-size:.63rem;color:var(--ac2);}
+.k-empty{text-align:center;color:var(--tx3);font-size:.75rem;padding:1.5rem;font-style:italic;}
+
+/* ═══════════════ MODAL / FORM ═══════════════ */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:500;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-ov.open{opacity:1;pointer-events:all;}
+.modal{background:var(--sf);border:1px solid var(--bd2);border-radius:var(--rl);width:92%;max-width:760px;max-height:90vh;overflow-y:auto;box-shadow:var(--sh),var(--glow);transform:translateY(18px) scale(.97);transition:transform .25s ease;}
+.modal-ov.open .modal{transform:none;}
+.m-head{padding:1.4rem 1.65rem 1.1rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;}
+.m-title{font-family:var(--display);font-weight:800;font-size:1.05rem;color:var(--tx);}
+.m-close{width:28px;height:28px;border-radius:6px;background:var(--sf2);border:1px solid var(--bd);color:var(--tx2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:1rem;}
+.m-close:hover{background:var(--bg3);color:var(--tx);}
+.m-body{padding:1.4rem 1.65rem;}
+.m-foot{padding:1rem 1.65rem;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:.7rem;}
+.form-sec{font-family:var(--display);font-weight:700;font-size:.72rem;color:var(--pr-lt);text-transform:uppercase;letter-spacing:1px;padding-bottom:.45rem;border-bottom:1px solid var(--bd);margin:1.1rem 0 .75rem;grid-column:1/-1;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;}
+.fg .full{grid-column:1/-1;}
+.ff{display:flex;flex-direction:column;gap:.35rem;}
+.ff label{font-family:var(--mono);font-size:.63rem;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;}
+.ff label .req{color:var(--dg);}
+.ff input,.ff select,.ff textarea{background:var(--bg3);border:1.5px solid var(--bd);border-radius:8px;color:var(--tx);padding:.58rem .8rem;font-size:.84rem;font-family:var(--body);width:100%;transition:border-color .15s,box-shadow .15s;}
+.ff input:focus,.ff select:focus,.ff textarea:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px rgba(59,130,246,.15);}
+.ff input[readonly]{opacity:.5;cursor:not-allowed;}
+.ff select{cursor:pointer;appearance:auto;}
+.ff textarea{resize:vertical;min-height:68px;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.52rem 1.05rem;border-radius:8px;font-size:.81rem;font-weight:600;cursor:pointer;border:none;transition:all .15s;text-decoration:none;font-family:var(--body);}
+.btn-pr{background:var(--pr);color:#fff;box-shadow:0 0 14px rgba(59,130,246,.28);}
+.btn-pr:hover{background:var(--pr-dk);}
+.btn-gh{background:var(--sf2);color:var(--tx2);border:1px solid var(--bd);}
+.btn-gh:hover{background:var(--bg3);color:var(--tx);}
+.btn-ok{background:rgba(16,185,129,.14);color:#34d399;border:1px solid rgba(16,185,129,.22);}
+.btn-ok:hover{background:rgba(16,185,129,.24);}
+.btn-sm{padding:.34rem .7rem;font-size:.73rem;}
+
+/* Page header */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;}
+.ph-title{font-family:var(--display);font-size:1.5rem;font-weight:800;color:var(--tx);line-height:1.1;}
+.ph-sub{font-size:.8rem;color:var(--tx3);margin-top:.25rem;}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--sf2);color:var(--tx);border:1px solid var(--bd2);padding:.72rem 1.2rem;border-radius:10px;font-size:.82rem;font-weight:500;box-shadow:var(--sh);transform:translateY(20px);opacity:0;transition:all .3s;pointer-events:none;z-index:999;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-color:rgba(16,185,129,.4);color:#6ee7b7;}
+.toast.err{border-color:rgba(239,68,68,.4);color:#fca5a5;}
+
+/* Misc */
+.divider{height:1px;background:var(--bd);margin:1.25rem 0;}
+.filter-bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem;}
+.filter-bar select{background:var(--sf2);border:1px solid var(--bd);border-radius:7px;color:var(--tx2);padding:.38rem .7rem;font-size:.78rem;font-family:var(--body);cursor:pointer;}
+.filter-bar select:focus{outline:none;border-color:var(--pr);}
+.empty-state{text-align:center;padding:3rem;color:var(--tx3);font-size:.82rem;}
+.empty-state svg{opacity:.2;margin-bottom:.75rem;}
+
+/* View link */
+.view-link{color:var(--pr-lt);font-family:var(--mono);font-size:.68rem;text-decoration:none;}
+.view-link:hover{text-decoration:underline;}
+
+@media(max-width:900px){.stat-grid{grid-template-columns:1fr 1fr;}.charts-row{grid-template-columns:1fr;}.kanban{grid-template-columns:1fr 1fr;}.main{margin-left:0;}}
+@media(max-width:600px){.stat-grid{grid-template-columns:1fr;}.kanban{grid-template-columns:1fr;}.fg{grid-template-columns:1fr;}.fg .full{grid-column:1;}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="logo-row">
+      <div class="logo-gem">🧫</div>
+      <div>
+        <div class="logo-name">NFSL</div>
+        <div class="logo-tag">AMR Reference Lab</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-sect">Main</div>
+    <button class="nl on" id="nav-dash" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 6a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zm10 0a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+      Dashboard
+    </button>
+    <button class="nl" id="nav-samples" onclick="showPage('samples')">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3zm11.707 4.707a1 1 0 00-1.414-1.414L10 9.586 8.707 8.293a1 1 0 00-1.414 0l-2 2a1 1 0 101.414 1.414L8 10.414l1.293 1.293a1 1 0 001.414 0l4-4z"/></svg>
+      Samples
+    </button>
+    <button class="nl" id="nav-workflows" onclick="showPage('workflows')">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM14 11a1 1 0 011 1v1h1a1 1 0 110 2h-1v1a1 1 0 11-2 0v-1h-1a1 1 0 110-2h1v-1a1 1 0 011-1z"/></svg>
+      Workflows
+    </button>
+    <div class="nav-sect" style="margin-top:.4rem;">Reception</div>
+    <button class="nl" onclick="openRegister()">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/></svg>
+      New Reception
+    </button>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user">
+      <div class="av">LA</div>
+      <div>
+        <div class="av-name">Lab Admin</div>
+        <div class="av-role">Reception Officer</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+  <div class="topbar">
+    <div class="breadcrumb">NFSL / <em id="bc-label">Dashboard</em></div>
+    <div class="tb-right">
+      <div class="sys-dot">System Online</div>
+      <div class="clk" id="clock">--:--</div>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div class="page show" id="page-dashboard">
+    <div class="ph">
+      <div>
+        <div class="ph-title">Dashboard</div>
+        <div class="ph-sub">NFSL AMR Reference Laboratory Overview</div>
+      </div>
+      <button class="btn btn-pr" onclick="openRegister()">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/></svg>
+        Register Sample
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-grid" id="stat-grid"></div>
+
+    <!-- Charts row -->
+    <div class="charts-row">
+      <div class="card">
+        <div class="card-title">AMR Resistance Trends — Top Pathogens <span class="card-title-badge">6 MONTHS</span></div>
+        <div class="bar-chart" id="amr-chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top Organisms <span class="card-title-badge">RESISTANCE RATE</span></div>
+        <div class="org-list" id="org-list"></div>
+      </div>
+    </div>
+
+    <!-- Recent samples -->
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <div class="table-title">Recent Samples</div>
+        <button class="btn btn-gh btn-sm" onclick="showPage('samples')">View all →</button>
+      </div>
+      <div id="dash-table-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══ SAMPLES ═══ -->
+  <div class="page" id="page-samples">
+    <div class="ph">
+      <div>
+        <div class="ph-title">Sample Registry</div>
+        <div class="ph-sub">Track and manage all laboratory samples</div>
+      </div>
+      <button class="btn btn-pr" onclick="openRegister()">
+        <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/></svg>
+        Register Sample
+      </button>
+    </div>
+    <div class="table-wrap">
+      <div class="table-toolbar">
+        <div class="table-title">All Samples</div>
+        <div class="table-actions">
+          <div class="search-box">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"/></svg>
+            <input type="text" placeholder="Search samples…" id="sample-search" oninput="renderSamplesTable()">
+          </div>
+          <select id="filter-status" onchange="renderSamplesTable()">
+            <option value="">All Status</option>
+            <option>Registered</option><option>In Testing</option><option>Completed</option><option>Reported</option>
+          </select>
+          <select id="filter-priority" onchange="renderSamplesTable()">
+            <option value="">All Priority</option>
+            <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+          </select>
+        </div>
+      </div>
+      <div id="samples-table-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══ WORKFLOWS ═══ -->
+  <div class="page" id="page-workflows">
+    <div class="ph">
+      <div>
+        <div class="ph-title">Workflows</div>
+        <div class="ph-sub">Monitor test progress across all samples</div>
+      </div>
+    </div>
+    <div class="kanban" id="kanban-board"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ REGISTER MODAL ═══════════════ -->
+<div class="modal-ov" id="register-modal">
+  <div class="modal">
+    <div class="m-head">
+      <div class="m-title">🧫 Register New Sample</div>
+      <button class="m-close" onclick="closeRegister()">✕</button>
+    </div>
+    <div class="m-body">
+      <form id="register-form" onsubmit="submitSample(event)">
+        <div class="fg">
+          <!-- Identification -->
+          <div class="form-sec">Identification</div>
+          <div class="ff">
+            <label>S/N <span style="color:var(--tx3);font-size:.58rem;">(Auto)</span></label>
+            <input type="text" id="f-sn" readonly/>
+          </div>
+          <div class="ff">
+            <label>Lab ID <span style="color:var(--tx3);font-size:.58rem;">(Auto)</span></label>
+            <input type="text" id="f-labid" readonly/>
+          </div>
+          <div class="ff">
+            <label>Sample ID <span class="req">*</span></label>
+            <input type="text" id="f-sampleid" placeholder="Scan barcode or enter manually" required/>
+          </div>
+          <div class="ff">
+            <label>Origin / Source</label>
+            <input type="text" id="f-origin" placeholder="Institution or field site"/>
+          </div>
+
+          <!-- Sender -->
+          <div class="form-sec">Sender Information</div>
+          <div class="ff">
+            <label>Sender Name <span class="req">*</span></label>
+            <input type="text" id="f-sender" placeholder="Full name" required/>
+          </div>
+          <div class="ff">
+            <label>Sender Contact</label>
+            <input type="tel" id="f-sendertel" placeholder="+233 XX XXX XXXX"/>
+          </div>
+          <div class="ff">
+            <label>Email</label>
+            <input type="email" id="f-email" placeholder="sender@example.com"/>
+          </div>
+          <div class="ff">
+            <label>Owner Name</label>
+            <input type="text" id="f-owner" placeholder="Animal / product owner"/>
+          </div>
+
+          <!-- Location -->
+          <div class="form-sec">Location</div>
+          <div class="ff">
+            <label>Country</label>
+            <select id="f-country">
+              <option value="">— Select —</option>
+              <option selected>Ghana</option><option>Nigeria</option><option>Kenya</option><option>Other</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>Region</label>
+            <select id="f-region">
+              <option value="">— Select —</option>
+              <option>Greater Accra</option><option>Ashanti</option><option>Western</option>
+              <option>Eastern</option><option>Northern</option><option>Upper East</option>
+              <option>Upper West</option><option>Volta</option><option>Central</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>Town / MMDA</label>
+            <input type="text" id="f-town" placeholder="Town or MMDA"/>
+          </div>
+          <div class="ff">
+            <label>Place of Collection</label>
+            <input type="text" id="f-place" placeholder="e.g. Farm name"/>
+          </div>
+
+          <!-- Sample Details -->
+          <div class="form-sec">Sample Details</div>
+          <div class="ff">
+            <label>Sample Type <span class="req">*</span></label>
+            <select id="f-type" required>
+              <option value="">— Select —</option>
+              <option>Blood</option><option>Swab (Nasal)</option><option>Swab (Rectal)</option>
+              <option>Swab (Wound)</option><option>Tissue</option><option>Faeces</option>
+              <option>Urine</option><option>Milk</option><option>Feed</option>
+              <option>Water</option><option>Soil</option><option>Food Product</option><option>Other</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>Animal Species / Category</label>
+            <select id="f-species">
+              <option value="">— Select —</option>
+              <option>Cattle (Cow)</option><option>Sheep</option><option>Goat</option>
+              <option>Pig</option><option>Chicken (Broiler)</option><option>Chicken (Layer)</option>
+              <option>Turkey</option><option>Duck</option><option>Dog</option><option>Cat</option>
+              <option>Dairy Product</option><option>Meat Product</option><option>Other</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>No. of Samples <span class="req">*</span></label>
+            <input type="number" id="f-num" min="1" value="1" required/>
+          </div>
+          <div class="ff">
+            <label>Test Request</label>
+            <select id="f-test">
+              <option value="">— Select —</option>
+              <option>Salmonella Culture</option><option>E. coli Identification</option>
+              <option>Brucella Serology</option><option>AST (Antimicrobial Susceptibility)</option>
+              <option>Full Bacteriology Panel</option><option>PCR — Specific Pathogen</option>
+              <option>Mycobacterium spp.</option><option>Other</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>Reason for Examination</label>
+            <select id="f-reason">
+              <option value="">— Select —</option>
+              <option>Clinical</option><option>Subclinical</option><option>Mortality Investigation</option>
+              <option>Routine Check</option><option>Export/Import Certification</option><option>Research</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>Purpose</label>
+            <select id="f-purpose">
+              <option value="">— Select —</option>
+              <option>Diagnostic</option><option>Surveillance</option><option>Research</option>
+              <option>Export Certification</option><option>Monitoring</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>Priority</label>
+            <select id="f-priority">
+              <option>Medium</option><option>Low</option><option>High</option><option>Critical</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>Temperature at Reception (°C)</label>
+            <input type="number" id="f-temp" step="0.1" placeholder="e.g. 4.0"/>
+          </div>
+          <div class="ff">
+            <label>Section Assigned</label>
+            <select id="f-section">
+              <option>Bacteriology</option><option>Salmonella</option><option>E. coli</option>
+              <option>Virology</option><option>Serology</option>
+            </select>
+          </div>
+          <div class="ff">
+            <label>Assigned To</label>
+            <input type="text" id="f-assignee" placeholder="Staff member name"/>
+          </div>
+          <div class="ff full">
+            <label>Remarks / History</label>
+            <textarea id="f-remarks" placeholder="Clinical history, product description, special instructions…"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-gh" onclick="closeRegister()">Cancel</button>
+      <button class="btn btn-ok" onclick="saveDraft()">💾 Save Draft</button>
+      <button class="btn btn-pr" onclick="submitSample(event)">✅ Register Sample</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════ DATA ═══════════════
+let samples = [
+  {id:1,sn:'SN-2024-00001',labId:'LAB-2024-00001',sampleId:'SAM-A1B2C',sender:'Dr. Kofi Mensah',origin:'KATH, Kumasi',country:'Ghana',region:'Ashanti',town:'Kumasi',sampleType:'Blood',species:'Cattle (Cow)',numSamples:3,testRequest:'Full Bacteriology Panel',reason:'Clinical',purpose:'Diagnostic',priority:'Critical',temperature:4.2,section:'Bacteriology',assignedTo:'Dr. Asante',organism:'E. coli O157',status:'In Testing',progress:'In Progress',receivedAt:'2024-01-15T08:30:00',remarks:'Severe haemorrhagic diarrhoea. Urgent.'},
+  {id:2,sn:'SN-2024-00002',labId:'LAB-2024-00002',sampleId:'SAM-D3E4F',sender:'Dr. Ama Owusu',origin:'Ridge Hospital, Accra',country:'Ghana',region:'Greater Accra',town:'Accra',sampleType:'Swab (Rectal)',species:'Chicken (Broiler)',numSamples:10,testRequest:'Salmonella Culture',reason:'Routine Check',purpose:'Surveillance',priority:'High',temperature:2.8,section:'Salmonella',assignedTo:'Mr. Boateng',organism:'Salmonella Typhi',status:'Completed',progress:'Completed',receivedAt:'2024-01-14T10:15:00',remarks:'Routine farm surveillance.'},
+  {id:3,sn:'SN-2024-00003',labId:'LAB-2024-00003',sampleId:'SAM-G5H6I',sender:'Nana Akosua Darko',origin:'Tamale Teaching Hospital',country:'Ghana',region:'Northern',town:'Tamale',sampleType:'Milk',species:'Dairy Product',numSamples:5,testRequest:'AST (Antimicrobial Susceptibility)',reason:'Research',purpose:'Research',priority:'Medium',temperature:6.0,section:'Bacteriology',assignedTo:'Dr. Asante',organism:'Staphylococcus aureus',status:'Registered',progress:'Pending',receivedAt:'2024-01-15T14:00:00',remarks:'University research collaboration.'},
+  {id:4,sn:'SN-2024-00004',labId:'LAB-2024-00004',sampleId:'SAM-J7K8L',sender:'Mr. Kwesi Appiah',origin:'Bolgatanga Regional Hospital',country:'Ghana',region:'Upper East',town:'Bolgatanga',sampleType:'Tissue',species:'Goat',numSamples:2,testRequest:'Mycobacterium spp.',reason:'Mortality Investigation',purpose:'Diagnostic',priority:'High',temperature:3.5,section:'Bacteriology',assignedTo:'Dr. Mensah-Attah',organism:'Mycobacterium bovis',status:'In Testing',progress:'In Progress',receivedAt:'2024-01-13T09:00:00',remarks:'Multiple goat deaths in herd.'},
+  {id:5,sn:'SN-2024-00005',labId:'LAB-2024-00005',sampleId:'SAM-M9N0P',sender:'Dr. Efua Asante',origin:'Cape Coast Teaching Hospital',country:'Ghana',region:'Central',town:'Cape Coast',sampleType:'Water',species:'',numSamples:8,testRequest:'E. coli Identification',reason:'Routine Check',purpose:'Monitoring',priority:'Low',temperature:null,section:'E. coli',assignedTo:'Mrs. Sarpong',organism:'E. coli',status:'Reported',progress:'Completed',receivedAt:'2024-01-10T11:30:00',remarks:'Water quality monitoring.'},
+  {id:6,sn:'SN-2024-00006',labId:'LAB-2024-00006',sampleId:'SAM-Q1R2S',sender:'Dr. Yaw Boahen',origin:'Korle-Bu Teaching Hospital',country:'Ghana',region:'Greater Accra',town:'Accra',sampleType:'Swab (Wound)',species:'',numSamples:1,testRequest:'AST (Antimicrobial Susceptibility)',reason:'Clinical',purpose:'Diagnostic',priority:'Critical',temperature:5.1,section:'Bacteriology',assignedTo:'Dr. Asante',organism:'MRSA',status:'In Testing',progress:'In Progress',receivedAt:'2024-01-15T07:45:00',remarks:'Post-operative wound infection, resistant to standard antibiotics.'},
+];
+
+let nextSeq = samples.length + 1;
+
+// ═══════════════ AMR DATA ═══════════════
+const amrData = [
+  {label:'E. coli', pct:72, cls:'dg'},
+  {label:'MRSA', pct:68, cls:'dg'},
+  {label:'Salmonella spp.', pct:55, cls:'wn'},
+  {label:'Klebsiella pneum.', pct:61, cls:'wn'},
+  {label:'Pseudomonas aer.', pct:44, cls:'pr'},
+  {label:'Enterococcus spp.', pct:38, cls:'ok'},
+];
+const orgData = [
+  {name:'E. coli O157',pct:72,tier:'high'},
+  {name:'Staphylococcus aureus',pct:68,tier:'high'},
+  {name:'Salmonella Typhi',pct:55,tier:'med'},
+  {name:'Klebsiella pneumoniae',pct:61,tier:'high'},
+  {name:'Mycobacterium bovis',pct:31,tier:'low'},
+];
+
+// ═══════════════ NAVIGATION ═══════════════
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.nl').forEach(n=>n.classList.remove('on'));
+  document.getElementById('page-'+name).classList.add('show');
+  document.getElementById('nav-'+name).classList.add('on');
+  const labels={dashboard:'Dashboard',samples:'Sample Registry',workflows:'Workflows'};
+  document.getElementById('bc-label').textContent=labels[name]||name;
+  if(name==='samples') renderSamplesTable();
+  if(name==='workflows') renderKanban();
+  if(name==='dashboard') renderDashboard();
+}
+
+// ═══════════════ DASHBOARD ═══════════════
+function renderDashboard(){
+  const total=samples.length;
+  const testing=samples.filter(s=>s.status==='In Testing').length;
+  const critical=samples.filter(s=>s.priority==='Critical').length;
+  const done=samples.filter(s=>s.status==='Completed'||s.status==='Reported').length;
+
+  document.getElementById('stat-grid').innerHTML=`
+    <div class="stat-card c-pr"><div class="stat-icon c-pr">🧫</div><div class="stat-val">${total}</div><div class="stat-label">Total Samples</div><div class="stat-change pos">+${Math.max(1,total-5)} this week</div></div>
+    <div class="stat-card c-wn"><div class="stat-icon c-wn">⚗️</div><div class="stat-val">${testing}</div><div class="stat-label">In Testing</div><div class="stat-change neu">${testing} active workflows</div></div>
+    <div class="stat-card c-dg"><div class="stat-icon c-dg">⚠️</div><div class="stat-val">${critical}</div><div class="stat-label">Critical Priority</div><div class="stat-change neg">Requires attention</div></div>
+    <div class="stat-card c-ok"><div class="stat-icon c-ok">✅</div><div class="stat-val">${done}</div><div class="stat-label">Completed</div><div class="stat-change pos">This month</div></div>
+  `;
+
+  document.getElementById('amr-chart').innerHTML=amrData.map(d=>`
+    <div class="bar-row">
+      <div class="bar-label">${d.label}</div>
+      <div class="bar-track"><div class="bar-fill ${d.cls}" style="width:0%" data-w="${d.pct}%"></div></div>
+      <div class="bar-pct">${d.pct}%</div>
+    </div>`).join('');
+  setTimeout(()=>document.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.w),80);
+
+  document.getElementById('org-list').innerHTML=orgData.map((o,i)=>`
+    <div class="org-item">
+      <span class="org-rank">${i+1}</span>
+      <span class="org-name">${o.name}</span>
+      <div class="org-bar-mini"><div class="org-bar-mini-fill" style="width:${o.pct}%;background:${o.tier==='high'?'var(--dg)':o.tier==='med'?'var(--wn)':'var(--ok)'}"></div></div>
+      <span class="org-pct ${o.tier}">${o.pct}%</span>
+    </div>`).join('');
+
+  const recent=samples.slice(-5).reverse();
+  document.getElementById('dash-table-body').innerHTML=renderTable(recent);
+}
+
+// ═══════════════ SAMPLES TABLE ═══════════════
+function renderSamplesTable(){
+  const q=(document.getElementById('sample-search').value||'').toLowerCase();
+  const fs=document.getElementById('filter-status').value;
+  const fp=document.getElementById('filter-priority').value;
+  let data=samples.filter(s=>{
+    if(fs&&s.status!==fs)return false;
+    if(fp&&s.priority!==fp)return false;
+    if(q&&!JSON.stringify(s).toLowerCase().includes(q))return false;
+    return true;
+  }).reverse();
+  document.getElementById('samples-table-body').innerHTML=renderTable(data,true);
+}
+
+function renderTable(data,full=false){
+  if(!data.length)return`<div class="empty-state"><svg width="48" height="48" viewBox="0 0 48 48" fill="none"><rect x="8" y="6" width="32" height="36" rx="3" stroke="#475569" stroke-width="1.5"/><path d="M16 16h16M16 22h16M16 28h10" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/></svg><p>No samples found</p></div>`;
+  return`<table><thead><tr>
+    <th>S/N</th><th>Sample ID</th><th>Type</th>${full?'<th>Sender</th><th>Origin</th>':''}<th>Organism</th>
+    <th>Section</th><th>Priority</th><th>Status</th><th>Received</th>${full?'<th>Actions</th>':''}
+  </tr></thead><tbody>
+  ${data.map(s=>`<tr>
+    <td class="mono" style="color:var(--tx3)">${s.sn}</td>
+    <td><span class="mono td-primary">${s.sampleId}</span></td>
+    <td style="color:var(--tx)">${s.sampleType}</td>
+    ${full?`<td>${s.sender}</td><td style="color:var(--tx3);font-size:.75rem;">${s.origin}</td>`:''}
+    <td style="font-style:italic;font-size:.78rem;">${s.organism||'—'}</td>
+    <td style="font-size:.75rem;">${s.section}</td>
+    <td>${priorityBadge(s.priority)}</td>
+    <td>${statusBadge(s.status)}</td>
+    <td class="mono" style="color:var(--tx3);font-size:.7rem;">${fmtDate(s.receivedAt)}</td>
+    ${full?`<td><div class="td-actions">
+      <button class="btn btn-gh btn-sm" onclick='viewSample(${s.id})'>View</button>
+    </div></td>`:''}
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+
+// ═══════════════ WORKFLOWS (KANBAN) ═══════════════
+const stages=[
+  {status:'Registered', icon:'📋', col:'rgba(148,163,184,.08)', border:'rgba(148,163,184,.2)'},
+  {status:'In Testing',  icon:'⚗️',  col:'rgba(59,130,246,.06)',  border:'rgba(59,130,246,.2)'},
+  {status:'Completed',   icon:'✅',  col:'rgba(16,185,129,.06)',  border:'rgba(16,185,129,.2)'},
+  {status:'Reported',    icon:'📄',  col:'rgba(6,214,160,.06)',   border:'rgba(6,214,160,.2)'},
+];
+
+function renderKanban(){
+  document.getElementById('kanban-board').innerHTML=stages.map(stage=>{
+    const items=samples.filter(s=>s.status===stage.status);
+    return`<div class="kanban-col" style="border-color:${stage.border};background:${stage.col}">
+      <div class="kanban-header" style="border-color:${stage.border}">
+        <div class="kh-icon">${stage.icon}</div>
+        <div>
+          <div class="kh-title">${stage.status}</div>
+          <div class="kh-count">${items.length} sample${items.length!==1?'s':''}</div>
+        </div>
+      </div>
+      <div class="kanban-body">
+        ${items.length?items.map(s=>`
+          <div class="kcard" onclick='viewSample(${s.id})'>
+            <div class="kcard-id">${s.sampleId}</div>
+            <div class="kcard-org">${s.organism||s.sampleType}</div>
+            <div class="kcard-who">${s.assignedTo||'Unassigned'}</div>
+            <div class="kcard-foot">
+              ${priorityBadge(s.priority)}
+              ${s.temperature!=null?`<span class="kcard-temp">🌡 ${s.temperature}°C</span>`:''}
+            </div>
+          </div>`).join('')
+        :`<div class="k-empty">No samples</div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════ REGISTER MODAL ═══════════════
+function openRegister(){
+  const y=new Date().getFullYear();
+  const seq=String(nextSeq).padStart(5,'0');
+  document.getElementById('f-sn').value=`SN-${y}-${seq}`;
+  document.getElementById('f-labid').value=`LAB-${y}-${seq}`;
+  document.getElementById('f-sampleid').value='';
+  ['f-origin','f-sender','f-sendertel','f-email','f-owner','f-town','f-place','f-assignee','f-remarks'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['f-country','f-region','f-type','f-species','f-test','f-reason','f-purpose','f-section'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('f-num').value='1';
+  document.getElementById('f-priority').value='Medium';
+  document.getElementById('f-temp').value='';
+  document.getElementById('register-modal').classList.add('open');
+}
+function closeRegister(){document.getElementById('register-modal').classList.remove('open');}
+
+function submitSample(e){
+  if(e&&e.preventDefault)e.preventDefault();
+  const sid=document.getElementById('f-sampleid').value.trim();
+  const snd=document.getElementById('f-sender').value.trim();
+  const stp=document.getElementById('f-type').value;
+  if(!sid||!snd||!stp){showToast('Fill all required fields (*)','err');return;}
+  if(samples.find(s=>s.sampleId===sid)){showToast('Sample ID already exists','err');return;}
+
+  const y=new Date().getFullYear(),seq=String(nextSeq).padStart(5,'0');
+  const newS={
+    id:Date.now(),sn:`SN-${y}-${seq}`,labId:`LAB-${y}-${seq}`,
+    sampleId:sid,sender:snd,
+    origin:document.getElementById('f-origin').value,
+    country:document.getElementById('f-country').value,
+    region:document.getElementById('f-region').value,
+    town:document.getElementById('f-town').value,
+    sampleType:stp,
+    species:document.getElementById('f-species').value,
+    numSamples:parseInt(document.getElementById('f-num').value)||1,
+    testRequest:document.getElementById('f-test').value,
+    reason:document.getElementById('f-reason').value,
+    purpose:document.getElementById('f-purpose').value,
+    priority:document.getElementById('f-priority').value,
+    temperature:parseFloat(document.getElementById('f-temp').value)||null,
+    section:document.getElementById('f-section').value,
+    assignedTo:document.getElementById('f-assignee').value,
+    organism:'',
+    status:'Registered',progress:'Pending',
+    receivedAt:new Date().toISOString(),
+    remarks:document.getElementById('f-remarks').value,
+  };
+  samples.push(newS);
+  nextSeq++;
+  closeRegister();
+  renderDashboard();
+  showToast(`Sample ${newS.sampleId} registered ✓`,'ok');
+
+  // In Flask: replace above with:
+  // fetch('/reception/api/samples',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(newS)})
+  //   .then(r=>r.json()).then(d=>{...})
+}
+
+function saveDraft(){
+  const sid=document.getElementById('f-sampleid').value.trim()||'(draft)';
+  closeRegister();
+  showToast(`Draft saved for ${sid}`,'ok');
+}
+
+function viewSample(id){
+  const s=samples.find(x=>x.id===id);if(!s)return;
+  alert(`Sample: ${s.sampleId}\nType: ${s.sampleType}\nSender: ${s.sender}\nStatus: ${s.status}\nPriority: ${s.priority}\nOrganism: ${s.organism||'TBD'}\nSection: ${s.section}\nAssigned To: ${s.assignedTo||'Unassigned'}\nTemperature: ${s.temperature!=null?s.temperature+'°C':'N/A'}\nReceived: ${fmtDate(s.receivedAt)}`);
+}
+
+// ═══════════════ HELPERS ═══════════════
+function statusBadge(s){
+  const m={Registered:'b-reg',['In Testing']:'b-test',Completed:'b-done',Reported:'b-rep'};
+  return`<span class="badge ${m[s]||'b-reg'}">${s}</span>`;
+}
+function priorityBadge(p){
+  const m={Critical:'b-crit',High:'b-high',Medium:'b-med',Low:'b-low'};
+  return`<span class="badge ${m[p]||'b-med'}">${p}</span>`;
+}
+function fmtDate(d){
+  if(!d)return'—';
+  return new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function updateClock(){document.getElementById('clock').textContent=new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+setInterval(updateClock,1000);updateClock();
+let _tt;
+function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(type?' '+type:'');clearTimeout(_tt);_tt=setTimeout(()=>t.className='toast',3500);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-ov.open').forEach(m=>m.classList.remove('open'));});
+document.querySelectorAll('.modal-ov').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');}));
+
+// Init
+renderDashboard();
+</script>
+</body>
+</html>

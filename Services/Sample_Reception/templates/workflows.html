@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+{% set active_page = 'workflows' %}
+
+{% block title %}Workflows — NFSL AMR Reference Lab{% endblock %}
+{% block breadcrumb %}Workflows{% endblock %}
+
+{% block head %}
+<style>
+/* ── Search / filter bar ── */
+.wf-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.wf-filter-select {
+    background: var(--white);
+    border: 1px solid var(--border-hi);
+    border-radius: 7px;
+    padding: 7px 28px 7px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    transition: .2s;
+    box-shadow: var(--shadow-sm);
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236a9080' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+.wf-filter-select:focus {
+    outline: none;
+    border-color: var(--g1);
+    box-shadow: 0 0 0 3px rgba(0,135,90,.12);
+}
+.wf-record-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 4px 11px;
+    border-radius: 20px;
+    margin-left: auto;
+}
+
+/* ── Checkbox cell ── */
+.wf-check-cell { text-align: center; vertical-align: middle; }
+.wf-checkbox-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+.wf-checkbox {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--g1);
+    cursor: pointer;
+}
+.wf-checkbox:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+.wf-ts {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted2);
+    white-space: nowrap;
+}
+
+/* ── Save button ── */
+.btn-wf-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 14px;
+    background: var(--g1);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    transition: background .15s, transform .1s, opacity .15s;
+    white-space: nowrap;
+    box-shadow: 0 1px 4px rgba(0,135,90,.2);
+}
+.btn-wf-save:hover  { background: var(--g2); }
+.btn-wf-save:active { transform: scale(.96); }
+.btn-wf-save:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+    transform: none;
+    background: var(--g1);
+}
+.btn-wf-save.saved { background: #15803d; }
+
+/* ── Dirty (unsaved change) row highlight ── */
+.wf-row.dirty { background: #fffbeb !important; }
+.wf-row.dirty:hover { background: #fef9c3 !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ph">
+    <div>
+        <div class="ph-title">Workflows</div>
+        <div class="ph-sub">Tick Work Started or Work Ended to update a sample's status, then press Save</div>
+    </div>
+</div>
+
+<!-- Search + filter bar -->
+<div class="wf-search-bar">
+    <input class="search-input"
+           type="text"
+           id="wfSearch"
+           placeholder="Search Lab ID, Sample ID or Section…"
+           oninput="filterTable()">
+
+    <select class="wf-filter-select" id="wfStatusFilter" onchange="filterTable()">
+        <option value="">All Statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="On Hold">On Hold</option>
+        <option value="Completed">Completed</option>
+        <option value="Rejected">Rejected</option>
+    </select>
+
+    <select class="wf-filter-select" id="wfSectionFilter" onchange="filterTable()">
+        <option value="">All Sections</option>
+        {% set sections = [] %}
+        {% for s in samples %}
+            {% if s.section_assigned and s.section_assigned not in sections %}
+                {% set _ = sections.append(s.section_assigned) %}
+                <option value="{{ s.section_assigned }}">{{ s.section_assigned }}</option>
+            {% endif %}
+        {% endfor %}
+    </select>
+
+    <div class="wf-record-count" id="wfCount">
+        {{ samples|length }} record{{ 's' if samples|length != 1 }}
+    </div>
+</div>
+
+<!-- Workflow table -->
+<div class="table-wrap">
+    <div class="table-header">
+        <div class="table-title">Workflow Queue</div>
+    </div>
+    <table id="wfTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Lab ID</th>
+                <th>Sample ID</th>
+                <th>Section Assigned</th>
+                <th>Status</th>
+                <th style="text-align:center">Work Started</th>
+                <th style="text-align:center">Work Ended</th>
+                <th style="text-align:center">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in samples %}
+            <tr class="wf-row"
+                data-id="{{ s.id }}"
+                data-status="{{ s.progress or 'Pending' }}"
+                data-section="{{ s.section_assigned or '' }}"
+                data-labid="{{ s.lab_id or '' }}"
+                data-sampleid="{{ s.sample_id or '' }}"
+                {% if s.work_started_at %}data-started-at="{{ s.work_started_at.isoformat() }}"{% endif %}
+                {% if s.work_ended_at %}data-ended-at="{{ s.work_ended_at.isoformat() }}"{% endif %}>
+
+                <!-- # -->
+                <td class="mono" style="color:#8892a4;">{{ loop.index }}</td>
+
+                <!-- Lab ID -->
+                <td class="mono td-primary">{{ s.lab_id }}</td>
+
+                <!-- Sample ID -->
+                <td class="mono">{{ s.sample_id }}</td>
+
+                <!-- Section -->
+                <td>
+                    {% if s.section_assigned %}
+                        <span class="badge badge-section">{{ s.section_assigned }}</span>
+                    {% else %}
+                        <span style="color:var(--muted2);font-size:12px;">—</span>
+                    {% endif %}
+                </td>
+
+                <!-- Status badge -->
+                <td class="wf-status-cell">
+                    {% if s.progress == 'Completed' %}
+                        <span class="badge badge-completed">Completed</span>
+                    {% elif s.progress == 'In Progress' %}
+                        <span class="badge badge-progress">In Progress</span>
+                    {% elif s.progress == 'Rejected' %}
+                        <span class="badge badge-rejected">Rejected</span>
+                    {% elif s.progress == 'On Hold' %}
+                        <span class="badge badge-hold">On Hold</span>
+                    {% else %}
+                        <span class="badge badge-pending">{{ s.progress or 'Pending' }}</span>
+                    {% endif %}
+                </td>
+
+                <!-- Work Started checkbox — locked once saved to DB -->
+                <td class="wf-check-cell">
+                    <div class="wf-checkbox-wrap">
+                        <input type="checkbox"
+                               class="wf-checkbox wf-started"
+                               {% if s.work_started_at %}checked disabled{% endif %}
+                               onchange="onCheckChange({{ s.id }})">
+                        {% if s.work_started_at %}
+                            <span class="wf-ts">{{ s.work_started_at.strftime('%d %b %y %H:%M') }}</span>
+                        {% endif %}
+                    </div>
+                </td>
+
+                <!-- Work Ended checkbox — only disabled if work has never been started -->
+                <td class="wf-check-cell">
+                    <div class="wf-checkbox-wrap">
+                        <input type="checkbox"
+                               class="wf-checkbox wf-ended"
+                               {% if s.work_ended_at %}checked{% endif %}
+                               {% if not s.work_started_at %}disabled{% endif %}
+                               onchange="onCheckChange({{ s.id }})">
+                        {% if s.work_ended_at %}
+                            <span class="wf-ts">{{ s.work_ended_at.strftime('%d %b %y %H:%M') }}</span>
+                        {% endif %}
+                    </div>
+                </td>
+
+                <!-- Save button -->
+                <td style="text-align:center">
+                    <button class="btn-wf-save"
+                            id="saveBtn-{{ s.id }}"
+                            onclick="saveRow({{ s.id }})"
+                            disabled>
+                        Save
+                    </button>
+                </td>
+
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8">
+                    <div class="empty-state"><p>No workflow items yet.</p></div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* ═══════════════════════════════════════════════════
+   Status badge HTML
+═══════════════════════════════════════════════════ */
+function statusBadge(status) {
+    const cls = {
+        'Completed':   'badge-completed',
+        'In Progress': 'badge-progress',
+        'Rejected':    'badge-rejected',
+        'On Hold':     'badge-hold',
+        'Pending':     'badge-pending',
+    }[status] || 'badge-pending';
+    return `<span class="badge ${cls}">${status}</span>`;
+}
+
+/* ═══════════════════════════════════════════════════
+   Checkbox change handler
+   Rules:
+     started=✓  ended=✗  →  In Progress
+     started=✓  ended=✓  →  Completed
+     started=✗  ended=✗  →  Pending  (force-untick ended)
+
+   If work_started_at is already persisted (data-started-at
+   exists on the row), Work Started is locked and we never
+   re-disable Work Ended.
+═══════════════════════════════════════════════════ */
+function onCheckChange(id) {
+    const row     = document.querySelector(`tr[data-id="${id}"]`);
+    const started = row.querySelector('.wf-started');
+    const ended   = row.querySelector('.wf-ended');
+    const saveBtn = document.getElementById(`saveBtn-${id}`);
+
+    // Only gate ended on started if no saved start timestamp exists yet
+    if (!started.checked && !row.dataset.startedAt) {
+        ended.checked  = false;
+        ended.disabled = true;
+    } else {
+        ended.disabled = false;
+    }
+
+    row.classList.add('dirty');
+    saveBtn.disabled    = false;
+    saveBtn.textContent = 'Save';
+    saveBtn.classList.remove('saved');
+}
+
+/* ═══════════════════════════════════════════════════
+   Save a single row via PUT /api/samples/:id
+═══════════════════════════════════════════════════ */
+async function saveRow(id) {
+    const row     = document.querySelector(`tr[data-id="${id}"]`);
+    const started = row.querySelector('.wf-started').checked;
+    const ended   = row.querySelector('.wf-ended').checked;
+    const saveBtn = document.getElementById(`saveBtn-${id}`);
+
+    // Determine new progress status
+    let newProgress = 'Pending';
+    if (started && ended)  newProgress = 'Completed';
+    else if (started)      newProgress = 'In Progress';
+
+    const now = new Date().toISOString();
+
+    // Preserve previously saved timestamps; only stamp "now" on first tick
+    const payload = {
+        progress:        newProgress,
+        work_started_at: started ? (row.dataset.startedAt || now) : null,
+        work_ended_at:   ended   ? (row.dataset.endedAt   || now) : null,
+    };
+
+    saveBtn.disabled    = true;
+    saveBtn.textContent = 'Saving…';
+
+    try {
+        const res = await fetch(`/api/samples/${id}`, {
+            method:  'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body:    JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+
+        // Update status badge in the row
+        row.querySelector('.wf-status-cell').innerHTML = statusBadge(data.progress);
+        row.dataset.status = data.progress;
+
+        // Update timestamps under checkboxes
+        refreshTimestamp(row, '.wf-started', data.work_started_at);
+        refreshTimestamp(row, '.wf-ended',   data.work_ended_at);
+
+        // Cache returned ISO timestamps so re-saves don't overwrite them
+        if (data.work_started_at) {
+            row.dataset.startedAt = data.work_started_at;
+            // Lock the Work Started checkbox now that it's persisted
+            const startedCb = row.querySelector('.wf-started');
+            startedCb.disabled = true;
+            // Ensure Work Ended is enabled
+            row.querySelector('.wf-ended').disabled = false;
+        }
+        if (data.work_ended_at) row.dataset.endedAt = data.work_ended_at;
+
+        row.classList.remove('dirty');
+        saveBtn.classList.add('saved');
+        saveBtn.textContent = 'Saved ✓';
+        saveBtn.disabled    = true;
+
+        showToast(`${data.lab_id || 'Sample'} — status updated to "${data.progress}"`, 'success');
+
+    } catch {
+        saveBtn.disabled    = false;
+        saveBtn.textContent = 'Retry';
+        showToast('Save failed — please try again.', 'error');
+    }
+}
+
+/* ── Refresh the small timestamp label under a checkbox ── */
+function refreshTimestamp(row, selector, isoString) {
+    const wrap = row.querySelector(selector).closest('.wf-checkbox-wrap');
+    const old  = wrap.querySelector('.wf-ts');
+    if (old) old.remove();
+    if (isoString) {
+        const d   = new Date(isoString);
+        const fmt = d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'2-digit' })
+                  + ' '
+                  + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+        const span       = document.createElement('span');
+        span.className   = 'wf-ts';
+        span.textContent = fmt;
+        wrap.appendChild(span);
+    }
+}
+
+/* ═══════════════════════════════════════════════════
+   Search + filter
+═══════════════════════════════════════════════════ */
+function filterTable() {
+    const q       = document.getElementById('wfSearch').value.toLowerCase();
+    const status  = document.getElementById('wfStatusFilter').value;
+    const section = document.getElementById('wfSectionFilter').value;
+    const rows    = document.querySelectorAll('#wfTable tbody .wf-row');
+    let   visible = 0;
+
+    rows.forEach(row => {
+        const matchQ = !q
+            || row.dataset.labid.toLowerCase().includes(q)
+            || row.dataset.sampleid.toLowerCase().includes(q)
+            || row.dataset.section.toLowerCase().includes(q);
+        const matchStatus  = !status  || row.dataset.status  === status;
+        const matchSection = !section || row.dataset.section === section;
+
+        const show = matchQ && matchStatus && matchSection;
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
+
+    document.getElementById('wfCount').textContent =
+        `${visible} record${visible !== 1 ? 's' : ''}`;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Receiving Form{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="page-title">
+        <i class="bi bi-plus-circle"></i> Add New Item
+    </h1>
+    <a href="/products" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Items
+    </a>
+</div>
+
+<!-- Add Product Form Card -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-box-seam"></i> Item Information
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="/product/new">
+            <!-- Hidden field for Staff ID (auto-populated with logged-in user) -->
+            <input type="hidden" id="StaffID" name="StaffID" value="{{ current_user.StaffID }}">
+            
+            <div class="row">
+                <!-- Basic Information -->
+
+                <div class="col-md-6 mb-3">
+                    <label for="ProductName" class="form-label">Item Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="ProductName" name="ProductName" required placeholder="Enter item name">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="CategoryID" class="form-label">Category <span class="text-danger">*</span></label>
+                    <select class="form-select" id="CategoryID" name="CategoryID" required>
+                        <option value="">Select Category</option>
+                        {% for category in categories %}
+                            <option value="{{ category.CategoryID }}">{{ category.CategoryName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="BrandNameID" class="form-label">Brand</label>
+                    <select class="form-select" id="BrandNameID" name="BrandNameID">
+                        <option value="">Select Brand</option>
+                        {% for brand in brands %}
+                            <option value="{{ brand.BrandNameID }}">{{ brand.BrandNames }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="LotNumber" class="form-label">Lot Number</label>
+                    <input type="text" class="form-control" id="LotNumber" name="LotNumber" placeholder="Enter lot number">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="BatchNumber" class="form-label">Batch Number</label>
+                    <input type="text" class="form-control" id="BatchNumber" name="BatchNumber" placeholder="Enter batch number">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="ExpiryDate" class="form-label">Expiry Date</label>
+                    <input type="date" class="form-control" id="ExpiryDate" name="ExpiryDate">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="QuantityReceived" class="form-label">Quantity Received</label>
+                    <input type="number" step="0.01" class="form-control" id="QuantityReceived" name="QuantityReceived" placeholder="0" min="0">
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="UnitID" class="form-label">Unit of Measure</label>
+                    <select class="form-select" id="UnitID" name="UnitID">
+                        <option value="">Select Unit</option>
+                        {% for unit in units %}
+                            <option value="{{ unit.UnitID }}">{{ unit.Units }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="QuantityperUnit" class="form-label">Quantity per Unit</label>
+                    <input type="text" class="form-control" id="QuantityperUnit" name="QuantityperUnit" placeholder="e.g., 500g, 10 pcs, 250mL" maxlength="50">
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="UnitPrice" class="form-label">Unit Price (GHS)</label>
+                    <input type="number" step="1" class="form-control" id="UnitPrice" name="UnitPrice" placeholder="0.00" min="0" >
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="DateReceived" class="form-label">Date Received</label>
+                    <input type="date" class="form-control" id="DateReceived" name="DateReceived">
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="HazardClassID" class="form-label">Hazard Class</label>
+                    <select class="form-select" id="HazardClassID" name="HazardClassID">
+                        <option value="">Select Hazard Class</option>
+                        {% for hazard in hazard_classes %}
+                            <option value="{{ hazard.HazardClassID }}">{{ hazard.HazardClass }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label for="StorageConditionID" class="form-label">Storage Condition</label>
+                    <select class="form-select" id="StorageConditionID" name="StorageConditionID">
+                        <option value="">Select Storage Condition</option>
+                        {% for condition in storage_conditions %}
+                            <option value="{{ condition.StorageConditionID }}">{{ condition.StorageConditions }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="StorageLocationID" class="form-label">Storage Location</label>
+                    <select class="form-select" id="StorageLocationID" name="StorageLocationID">
+                        <option value="">Select Storage Location</option>
+                        {% for location in storage_locations %}
+                            <option value="{{ location.StorageLocationID }}">{{ location.StorageLocation }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- NEW FIELDS START HERE -->
+                
+                <!-- Inspection Question -->
+                <div class="col-md-6 mb-3">
+                    <label for="InspectionDone" class="form-label">Was Inspection Done?</label>
+                    <select class="form-select" id="InspectionDone" name="InspectionDone">
+                        <option value="">Select Option</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+
+                <!-- Source of Item -->
+                <div class="col-md-6 mb-3">
+                    <label for="SourceOfItem" class="form-label">Source of Item</label>
+                    <select class="form-select" id="SourceOfItem" name="SourceOfItem" onchange="toggleSourceFields()">
+                        <option value="">Select Source</option>
+                        <option value="Donated">Donated</option>
+                        <option value="Purchased">Purchased</option>
+                    </select>
+                </div>
+
+                <!-- Donor Name (shown when Donated is selected) -->
+                <div class="col-md-6 mb-3" id="donorNameField" style="display: none;">
+                    <label for="DonorName" class="form-label">Name of Donor</label>
+                    <input type="text" class="form-control" id="DonorName" name="DonorName" placeholder="Enter donor name">
+                </div>
+
+                <!-- Purchased By (shown when Purchased is selected) -->
+                <div class="col-md-6 mb-3" id="purchasedByField" style="display: none;">
+                    <label for="PurchasedBy" class="form-label">Purchased By Who?</label>
+                    <input type="text" class="form-control" id="PurchasedBy" name="PurchasedBy" placeholder="Enter purchaser name">
+                </div>
+
+                <!-- NEW FIELDS END HERE -->
+
+                <div class="col-md-6 mb-3">
+                    <label for="SupplierID" class="form-label">Supplier</label>
+                    <select class="form-select" id="SupplierID" name="SupplierID">
+                        <option value="">Select Supplier</option>
+                        {% for supplier in suppliers %}
+                            <option value="{{ supplier.SupplierID }}">{{ supplier.SupplierName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Received By - Display Only -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Received By</label>
+                    <div class="form-control" style="background-color: #f8f9fa; border: 1px solid #dee2e6; cursor: default;">
+                        <i class="bi bi-check-circle-fill" style="color: #28a745;"></i> <strong id="receiverDisplay">{{ current_user.StaffInitials }}</strong> (Current User)
+                    </div>
+                </div>
+
+                <!-- Notes/Remarks Section -->
+                <div class="col-md-12 mb-3">
+                    <label for="Description" class="form-label">Notes/Remarks</label>
+                    <textarea class="form-control" id="Description" name="Description" rows="4" placeholder="Enter any additional notes or remarks about this item..."></textarea>
+                    <small class="form-text text-muted">Optional: Add any special instructions, observations, or additional information.</small>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/products" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="reset" class="btn btn-outline-secondary" onclick="resetSourceFields()">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Add Item
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Help Card -->
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h6 class="mb-0">
+            <i class="bi bi-question-circle"></i> Help & Tips
+        </h6>
+    </div>
+    <div class="card-body">
+        <ul class="mb-0">
+            <li><strong>Required fields</strong> are marked with <span class="text-danger">*</span></li>
+            <li><strong>Product Name</strong> and <strong>Category</strong> are mandatory</li>
+            <li><strong>Total Cost</strong> is automatically calculated based on Quantity Received × Unit Price</li>
+            <li><strong>Receiver Information</strong> is automatically set to the currently logged-in user</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    .form-label {
+        font-weight: 500;
+        color: #2c3e50;
+    }
+    
+    .form-control, .form-select, textarea.form-control {
+        border: 1px solid #ddd;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus, .form-select:focus, textarea.form-control:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .text-danger {
+        font-weight: bold;
+    }
+    
+    .gap-2 {
+        gap: 0.5rem;
+    }
+    
+    h6.text-primary {
+        font-weight: 600;
+    }
+    
+    .card-header h6 {
+        font-weight: 600;
+    }
+    
+    .form-text {
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+    }
+    
+    .alert-primary {
+        border-left: 4px solid #3498db;
+    }
+    
+    @media (max-width: 768px) {
+        .d-flex.gap-2 {
+            flex-direction: column;
+        }
+        
+        .d-flex.gap-2 .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+function toggleSourceFields() {
+    const sourceSelect = document.getElementById('SourceOfItem');
+    const donorField = document.getElementById('donorNameField');
+    const purchasedField = document.getElementById('purchasedByField');
+    const donorInput = document.getElementById('DonorName');
+    const purchasedInput = document.getElementById('PurchasedBy');
+    
+    // Hide both fields first
+    donorField.style.display = 'none';
+    purchasedField.style.display = 'none';
+    
+    // Clear values
+    donorInput.value = '';
+    purchasedInput.value = '';
+    
+    // Show appropriate field based on selection
+    if (sourceSelect.value === 'Donated') {
+        donorField.style.display = 'block';
+    } else if (sourceSelect.value === 'Purchased') {
+        purchasedField.style.display = 'block';
+    }
+}
+
+function resetSourceFields() {
+    // Reset the source fields when form is reset
+    document.getElementById('donorNameField').style.display = 'none';
+    document.getElementById('purchasedByField').style.display = 'none';
+    document.getElementById('DonorName').value = '';
+    document.getElementById('PurchasedBy').value = '';
+}
+</script>
+
+{% endblock %}

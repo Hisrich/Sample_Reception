@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/NFSL_logo.png') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 50%, #a5d6a7 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .login-container {
+            max-width: 650px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 10px 20px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            background: linear-gradient(to bottom, #ffffff 0%, #fafafa 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+            width: 100%;
+        }
+        .login-header {
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 50%, #4caf50 100%);
+            color: white;
+            padding: 20px 25px;
+            text-align: center;
+            position: relative;
+        }
+        .btn-home {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            color: white;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-home:hover {
+            background: rgba(255, 255, 255, 0.35);
+            border-color: white;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .login-header img {
+            height: 65px;
+            margin-bottom: 8px;
+        }
+        .login-header h2 {
+            margin: 0;
+            font-weight: 800;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .login-header p {
+            margin: 6px 0 0 0;
+            opacity: 0.95;
+            font-size: 0.92rem;
+        }
+        .login-body {
+            padding: 24px 40px;
+        }
+        .role-selection {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+        .role-option {
+            flex: 1;
+            padding: 18px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(to bottom, #ffffff 0%, #f9f9f9 100%);
+        }
+        .role-option:hover {
+            border-color: #81c784;
+            background: linear-gradient(to bottom, #f1f8f4 0%, #e8f5e9 100%);
+            transform: translateY(-2px);
+        }
+        .role-option.active {
+            border-color: #66bb6a;
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 50%, #4caf50 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        .role-option i {
+            font-size: 2.3rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .role-option strong {
+            font-size: 1rem;
+        }
+        .role-option input[type="radio"] {
+            display: none;
+        }
+        .form-control {
+            border-radius: 8px;
+            padding: 10px 14px;
+            border: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+            background: linear-gradient(to bottom, #ffffff 0%, #fafafa 100%);
+        }
+        .form-control:focus {
+            border-color: #81c784;
+            box-shadow: 0 0 0 0.2rem rgba(129, 199, 132, 0.25);
+            background: white;
+        }
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #455a64;
+            font-size: 0.9rem;
+        }
+        .mb-3 {
+            margin-bottom: 12px !important;
+        }
+        .mb-4 {
+            margin-bottom: 15px !important;
+        }
+        .btn-login {
+            background: linear-gradient(135deg, #81c784 0%, #66bb6a 50%, #4caf50 100%);
+            border: none;
+            padding: 11px;
+            border-radius: 8px;
+            font-weight: 600;
+            width: 100%;
+            color: white;
+            transition: all 0.3s;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(76, 175, 80, 0.35);
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 50%, #43a047 100%);
+        }
+        .alert {
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+        }
+        .login-footer-text {
+            text-align: center;
+            margin-top: 12px;
+            background: linear-gradient(135deg, #66bb6a, #4caf50);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+        .login-footer-text i {
+            margin-right: 5px;
+            -webkit-text-fill-color: #66bb6a;
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #37474f 0%, #455a64 100%);
+            color: rgba(255, 255, 255, 0.85);
+            text-align: center;
+            padding: 10px 20px;
+            font-size: 0.82rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .login-container {
+                max-width: 100%;
+                padding: 10px 15px;
+            }
+            .login-body {
+                padding: 22px 25px;
+            }
+            .login-header {
+                padding: 20px;
+            }
+            .login-header h2 {
+                font-size: 1.4rem;
+            }
+            .role-selection {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .role-option {
+                padding: 18px;
+            }
+            .role-option i {
+                font-size: 2.2rem;
+            }
+            .btn-home {
+                font-size: 0.78rem;
+                padding: 6px 10px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .login-container {
+                max-width: 700px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .login-header {
+                padding: 20px;
+            }
+            .login-header h2 {
+                font-size: 1.4rem;
+            }
+            .login-body {
+                padding: 22px 35px;
+            }
+            .role-option {
+                padding: 16px;
+            }
+            .role-option i {
+                font-size: 2.2rem;
+                margin-bottom: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <!-- Home Button -->
+                <a href="http://192.168.100.131:5000" class="btn-home">
+                    <i class="fas fa-home"></i> Home
+                </a>
+
+                <img src="{{ url_for('static', filename='images/NFSL_logo.png') }}" alt="NFSL Logo">
+                <h2>National Food Safety Laboratory</h2>
+                <h2>Sample Reception</h2>
+                <p>Please sign in to continue</p>
+            </div>
+            <div class="login-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="role-selection">
+                        <label class="role-option active" id="staff-option">
+                            <input type="radio" name="role" value="staff" checked>
+                            <i class="fas fa-user"></i>
+                            <strong>Staff</strong>
+                        </label>
+                        <label class="role-option" id="reviewer-option">
+                            <input type="radio" name="role" value="reviewer">
+                            <i class="fas fa-user-check"></i>
+                            <strong>Reviewer</strong>
+                        </label>
+                        <label class="role-option" id="admin-option">
+                            <input type="radio" name="role" value="admin">
+                            <i class="fas fa-user-shield"></i>
+                            <strong>Admin</strong>
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user-tag"></i> Username
+                        </label>
+                        <input type="text" class="form-control" id="username" name="username"
+                               placeholder="Enter your username" required autofocus>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div style="position:relative;">
+                            <input type="password" class="form-control" id="password" name="password"
+                                placeholder="Enter your password" required style="padding-right:42px;">
+                            <button type="button" id="togglePassword"
+                                    style="position:absolute;top:50%;right:12px;transform:translateY(-50%);
+                                        background:none;border:none;cursor:pointer;color:#90a4ae;padding:0;
+                                        display:flex;align-items:center;transition:color .2s;">
+                                <i class="fas fa-eye" id="eyeIcon" style="font-size:15px;"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-login">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+
+                <div class="login-footer-text">
+                    <i class="fas fa-shield-alt"></i> Secure Login Protected
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <strong>© 2026 National Food Safety Laboratory (AMR Reference). All Rights Reserved.</strong>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Handle role selection UI
+        document.querySelectorAll('.role-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                this.querySelector('input[type="radio"]').checked = true;
+            });
+        });
+
+        // Password visibility toggle
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const input = document.getElementById('password');
+            const icon  = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+                this.style.color = '#66bb6a';
+            } else {
+                input.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+                this.style.color = '#90a4ae';
+            }
+        });
+    </script>
+</body>
+</html>
